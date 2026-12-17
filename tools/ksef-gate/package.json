@@ -1,0 +1,1 @@
+{ "name": "@ksiegowosc/ksef-gate", "private": true, "type": "module", "bin": { "ksef-gate": "./src/cli.ts" }, "dependencies": { "@ksiegowosc/domain": "workspace:*", "@ksiegowosc/xml": "workspace:*" } }

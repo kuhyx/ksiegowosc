@@ -1,0 +1,78 @@
+# `Zmiana konta firmowego` shows the steps of `bank switch`
+
+- It shows the steps of `ksiegowosc bank switch` (`docs/bank.md`).
+- You type the new bank account in the app (`POST /api/bank-switch`).
+- It checks the account, and keeps it as `bank switch NUMBER` does.
+- It gives you the note to your client, to copy.
+- `Wysłałem` marks that the client knows (`POST /api/bank-switch/told`).
+- For the rest, it asks the VAT white list and the bank link.
+- It also reads the last provider invoice.
+- Each path needs a session, and no cache keeps what it sends.
+
+## Each step not done shows each screen
+
+- Each step not done has the key `Krok po kroku`, as the tax form step does.
+- `apps/server/src/bank-guide.ts` writes the guides of steps 1 and 2.
+- Step 1 starts the mBank form for a firm account.
+- You open it only once the firm is on ryczałt, so its answers on tax and books stay true.
+- Till the books show ryczałt for the coming year, step 1 starts on 1 January (`from`, `ryczaltFrom`).
+- So `Kontrola` puts it on its timeline from 1 January, and the step says why.
+- You bank at mBank already, so you pick `Tak, jestem` and log in.
+- A shot shows that page, with `zaloguj się` in a red frame.
+- The server takes that shot as `mbank-start`.
+- Past the sign in, the guide draws each screen.
+- Its pages follow the form as it was on the phone on 12 December 2026.
+- They look like the form in the phone's browser, too.
+- `apps/server/src/mbank-form-pages.ts` writes them with the look `mbank`.
+- The app draws that look in `apps/app/lib/ui/mbank_form_mock.dart`.
+- It has the dark bar of `form.mbank.pl`, the bar of `33%` or `44%`, and grey frames.
+- The bank knows some data, so those are plain text.
+- A blue `?` sits beside the fields where mBank has one (`help`).
+- The field you type in has a blue frame (`focus`), and the short name counts its letters up to 19 (`max`).
+- `Tak` and `Nie` sit on one line, as in the form.
+- The keys are the red `dalej` and the framed `cofnij`.
+- `Dane podstawowe` asks the phone, the legal form and the `NIP`.
+- The phone comes from the provider's account (`phone_number`), as mBank takes it after `+48` (`600-100-200`).
+- `Dane firmy` asks the start day, the `REGON`, the books, the `PKD` and much more.
+- The law against money laundering asks for the rest of that page.
+- The page at `44%` is long, so the guide shows it in three: `Dane firmy`, `Skąd pieniądze`, `Adres siedziby`.
+- The address of `company.json` comes split into mBank's fields, each one to copy.
+- The guide gives each answer, and the start day, the `REGON` and the address to copy.
+- It reads the `REGON` from the provider, and the address from `company.json`.
+- The books follow the tax form of the year, not who keeps them.
+- On skala or liniowy they are `Książka przychodów i rozchodów`.
+- On ryczałt they are `Ryczałt ewidencjonowany`, a list of sales.
+- The `PKD` is `62.10.B`.
+- The money in and out of a month is twice the invoice in `contract.json`.
+- The guide picks mBank's range for that sum.
+- You add the country your client pays from, next to Polska.
+- The guide names it, in Polish as in mBank's list (`Stany Zjednoczone`).
+- It takes it from the buyer of the newest sale from abroad in the provider's invoices (`countryOf`).
+- It tells you to skip the loan and the paid book tools.
+- mBank runs a deal for young firms from 1 December 2026.
+- You can join it till 31 March 2027.
+- It wants a firm that is not yet 12 months old.
+- Then the account costs 0 zł for 24 months.
+- The guide names the deal and its last day while you can join.
+- It reads the start day of the firm from the books.
+- With no deal, it shows the fees.
+- Step 2 adds the account in `CEIDG`, in field `22.1`.
+- It shows the two `CEIDG` shots of the tax form guide.
+- It gives you the account code and the date to copy.
+- You have 7 days from the day the account starts.
+- `apps/server/src/bank-switch-guides.ts` writes the guides of steps 3 to 5.
+- Step 3 draws the e-mail to the client, with the new IBAN.
+- Step 4 gives the command to copy and draws the mBank yes page.
+- Step 5 shows two provider help pages, with the key in a red frame.
+- In the provider the path is `Ustawienia` > `Faktury` > `Konta bankowe` > `dodaj nowe konto`.
+- Then `Edytuj` > `Ustaw jako konto domyślne`.
+- The phone app of the provider takes five screens, drawn with the look `provider` (seen on the phone 12 and 13.12.2026).
+- `Start`: the round person key at the top left (`avatar`), not `Konto` in the bottom bar.
+- The account screen: the firm's name and address, the provider's plan, then a list ending in `Ustawienia`.
+- The plan comes from the provider's account (`current_subscription`: `name`, `expired_on`).
+- `Ustawienia` > `Faktury`: `Numer konta na fakturze`, beside the end of the account now (`****9012`).
+- Its neighbours show the newest invoice's days to pay and way to pay (`newestInvoice`: `term`, `method`).
+- The app draws the new parts in `lib/ui/mock_looks.dart`: `avatar`, `tile` (the round keys), `row` (a white list with `>`) and `tab` (the bottom bar).
+- `Konta bankowe` has `Dodaj nowe konto`, then the default account.
+- That account is the one on the newest invoice, with the provider's name for it (`newestInvoice`: `account`, `bank`).
+- `Dane konta` has the bank, the number to copy, the switch and the blue `Zapisz`.

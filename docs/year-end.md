@@ -1,0 +1,213 @@
+# The app lists the steps at the end of the year
+
+## The app has two lists of steps
+
+- `Koniec roku` lists what the end of a tax year asks of the firm.
+- `Zmiana konta firmowego` moves the firm off the provider bank account.
+- You reach both lists from `Moja firma`, by the keys at the top.
+- You reach `Koniec roku` from `Terminy` too.
+- Each step shows a tick once you did it.
+- It shows its count while you still have to do it.
+- It shows an `i` when it is just for you to know.
+- The app shows the first step left to do in full.
+- A step that waits for a day says from when you can do it (`from`).
+- `Kontrola` puts each step left to do in its calendar, by that day (`docs/app.md`).
+- Each step gives you the last day for it.
+- It has keys that load a page or copy a value.
+- Some steps have one key that does the step for you.
+- Then the app loads the list once more.
+- The server makes the lists in `apps/server/src/year-end-route.ts` and `bank-switch-route.ts`.
+
+## `Koniec roku` has these steps
+
+- In December the list takes this year (`GET /api/year-end`).
+- In each other month the list takes the last year.
+- `Spis z natury`: a firm with a tax book counts its stock on 31 December.
+- It must, even with no goods: § 20 ust. 1 of the `KPiR` rule (Dz.U. 2025 poz. 1299).
+- You hold no goods, so you make a zero count.
+- The count is goods on 31 December, not bills: the December bill does not change it.
+- So you do not wait for that bill; you sign it from 31 December.
+- The key `Zrób spis z natury (PDF)` makes it (`POST /api/year-end/remanent`).
+- The app puts the PDF in `Dokumenty firmy`.
+- From 1 December the app makes it on its own when you load the list.
+- You sign it from 31 December: it states what the firm held that day.
+- You sign it one way: in `mObywatel` (docs/spis-one-tap.md).
+- On the PC you sign it with `podpis zaufany` on `moj.gov.pl`.
+- The key `Podpisz w mObywatelu` shows the steps.
+- The phone sends the signed file back (`POST /api/year-end/remanent/signed`).
+- On the PC, `Sprawdź` finds the signed file in `~/Downloads`.
+- The server keeps it as `spis-z-natury-YYYY-12-31-podpisany.pdf` next to the first one.
+- Then it mails it to her at once from your `Gmail`.
+- The server takes no signed count till 31 December.
+- From 31 December the note of each day says the count waits for you.
+- The note drops the line once the count went, or when January ends.
+- On 5 January the line shows `TODAY`, and then `LATE`.
+- A year on ryczałt keeps no tax book, so it drops this step.
+- `Dokumenty`: it counts the sales, costs and bank slips of the year in the provider.
+- It names the costs from firms out of Poland.
+- Those firms send no `KSeF` file.
+- `Kody PKD`: it shows the code of the firm, from its `CEIDG-1` form.
+- The firm has the code `62.10.B`, from `PKD 2025`, so you do no more.
+- Her mail asks you to check the code in the `PKD` tool of gofin (`kalkulatory.gofin.pl/kalkulatory/kalkulator-pkd`).
+- The step links that tool.
+- On 12 December 2026 it gave, for the old `62.01.Z` of `PKD 2007`: `62.10.A` (games) and `62.10.B` (other programs).
+- So `62.10.B` is the right new code.
+- `Skrzynka e-Doręczeń`: each firm needs that box from 1 October 2026.
+- With a key for the `CEIDG` API, the app reads the box from `CEIDG`.
+- You get that key once, for free, on `dane.biznes.gov.pl` (`Profil Zaufany`).
+- You paste it with `Wklej klucz API CEIDG` (`POST /api/year-end/ceidg-key`).
+- The server keeps it in `~/.config/ksiegowosc/ceidg-token` (600).
+- With no key, the server asks the public `Wyszukiwarka firm` of `CEIDG` (`ceidg-public.ts`).
+- That site blocks plain HTTP calls.
+- So the server starts `Chromium` with no window on that page.
+- `Chromium` then asks the site for the data.
+- The server asks the site once a day, no more.
+- When the site fails, the server asks it once more an hour on.
+- It keeps what it gets in `~/.local/share/ksiegowosc/ceidg-public.json`.
+- On 12 December 2026 that site showed `Przerwa serwisowa`.
+- So we have not yet seen real data from it.
+- With no answer from `CEIDG`, the server reads your Gmail (`ade-mail.ts`).
+- It runs `~/.claude/scripts/gmail_mcp.py`, which only reads and marks no mail as read.
+- The mail from `edoreczenia.gov.pl` gives the address and the day it was made.
+- The mails from Poczta Polska say the day the box works, and the days letters came.
+- The server reads Gmail once a day and keeps it in `~/.local/share/ksiegowosc/ade-mail.json`.
+- The step names each letter still in the box, and the last day to open it.
+- The box deletes a letter 180 days after it came.
+- After 14 days the letter counts as delivered, opened or not.
+- The firm box `AE:PL-22902-69717-VBJHT-23` was made on 2 June 2026 and works from 22 June 2026.
+- Each mail names its letter by number (`PPSA-E-…`); the app keeps that number.
+- Gmail cannot tell if you opened a letter; the box can.
+- `~/.local/share/ksiegowosc/ade-box.json` keeps what the box showed (`ade-box.ts`): each letter, its sender, and the day it was opened.
+- A letter the box shows opened leaves the daily note; the step names it, with its file in `Dokumenty firmy > e-doreczenia`.
+- The letter of 22 June 2026 was only the note `Skrzynka do e-Doręczeń jest aktywna`; it was opened on 1 July 2026.
+- The key `Sprawdź skrzynkę` (`POST /api/year-end/ade/check`, `ade-box-check.ts`) reads the box for you.
+- The server opens the firm's box in a headless Chromium (`/usr/lib/chromium/chromium`), with a fresh profile each time.
+- It goes in from `edoreczenia.gov.pl`: `Przejdź do skrzynki` by `Działalność gospodarcza`.
+- Opened by its own address, the box shows its page but no letters (`Nie posiadasz dostępu do tego folderu wiadomości`).
+- So it asks mObywatel twice: once for `edoreczenia.gov.pl`, once for `biznes.gov.pl`.
+- It logs in on `login.gov.pl` with the mObywatel app.
+- It sends the app's link (`mobywatel://…`, good for 5 minutes) to the phone over `adb`.
+- With no phone on `adb`, the step shows the link as `Zaloguj w mObywatelu`; tap it on the phone.
+- In mObywatel you tap `Udostępnij dane`; that is all you do.
+- The server opens each letter in `Odebrane` and saves its zip in `Dokumenty firmy > e-doreczenia`.
+- Opening a letter is receiving it, as in the browser.
+- It then writes `ade-box.json`; the step says where the check is (waiting for mObywatel, reading, done or the error).
+- With no address, it says what the `CEIDG-1` form asked for.
+- It also says where you check the box.
+- `Forma opodatkowania`: it says how you pick ryczałt for next year (`docs/ryczalt.md`).
+- It says you file it from 1 January, not before.
+- `CEIDG` takes no day of change from the future.
+- Its key `Krok po kroku` shows the change in `CEIDG`, step by step.
+- Each step takes its words from the `CEIDG-1` guide of 22 October 2026.
+- They name each field, as in field 16 for the tax form.
+- You can copy the day of the change: 1 January of next year.
+- The red frame marks what you tap on each step.
+- Two steps show a shot of a site: the form and the sign in.
+- Past the sign in, the app draws the screen, with the word `Schemat`.
+- `apps/server/src/ryczalt-guide.ts` holds the steps.
+- `apps/app/lib/ui/guide_screen.dart` shows them.
+- The step `E-mail do księgowej biura` writes her a mail.
+- Her mail had the name `Koniec roku`.
+- She sent that mail on 11 December 2026, with five points.
+- Our mail takes her points in the same way, one by one.
+- It says the books of the year are all in the provider.
+- It lists each bill of the year: its code, day and sum.
+- So she finds each one in the provider, with no file sent.
+- It marks the costs from firms out of Poland.
+- In December it says you send the last bill on 31 December.
+- It says you had no grants, gifts or rent that year.
+- If you had them, you change that line before you tap `Wyślij`.
+- It says the count of 31 December is zero.
+- In December it says the December bill does not change it, so you sign it on 31 December.
+- It gives the code from `CEIDG`.
+- It says you checked the code in the tool her mail links, and it is right.
+- A code from `PKD 2007` would make it say you change it in `CEIDG` before the year ends.
+- It gives the `e-Doręczenia` box, and from Gmail the day the box works.
+- With no box found, it gives the day you asked for it in `CEIDG-1`.
+- It says you take ryczałt next year.
+- It says you file that in `CEIDG` in January, dated 1 January, by the deadline.
+- From 1 January the daily note (PC and phone) reminds you of it until it is filed (`remind.ts ryczaltNote`).
+- ZUS may move you to a new plan on 1 January.
+- Then our mail asks her to send the `ZWUA` and `ZUA` (`docs/dra-kedu.md`).
+- She may have said yes to that by mail already.
+- Then `accountant.json` keeps the day she said it: `"zusAgreed": { "2026": "2026-12-07" }`.
+- Our mail then only sums up what she will send, by which day, and thanks her.
+- The app asks you for her mail once (`POST /api/year-end/accountant`).
+- It keeps it in `~/.config/ksiegowosc/accountant.json`.
+- You can send our mail at once, in December.
+- The step shows our mail word for word, with its head and file.
+- So you read it in the app first.
+- The phone shows it in its mail app, all filled in.
+- You just tap `Wyślij`.
+- Our mail does not add the count: the app sends it once signed.
+- So our mail tells her the count comes on its own.
+- Or our mail gives her the day the count went.
+- The app notes the day of our mail (`POST /api/year-end/accountant/mailed`).
+- The step is done once our mail has gone, sent from the app or written by hand.
+- The server looks for it in Gmail's Sent: to her, `Koniec roku YYYY` in the subject, not the count's own mail.
+- It looks when `Koniec roku` loads, at most once an hour, till it finds it (`apps/server/src/sent-mail.ts`).
+- `accountant.json` keeps the day: `"sent": { "2026": "2026-12-12" }`.
+- Then the step says `wysłana 12 grudnia 2026 (Gmail, Wysłane).`, and the count still waiting is only noted.
+- `apps/server/src/accountant.ts` writes both mails; `remanent-send.ts` sends the count.
+
+## `PIT-36 za YYYY` is the last step
+
+- The provider's plan has no yearly PIT, so you send ours (`docs/test-month.md`).
+- Till December is closed and the `PIT-11` is in, the step says what it waits for.
+- It shows today's result too: what you would pay, or get back.
+- Then the server fills `PIT-36` with `PIT/B` on its own (`PIT-36-YYYY.pdf`).
+- The step says `Gotowy do wysłania` and links `e-Urząd Skarbowy`.
+- `Krok po kroku` walks `Twój e-PIT`, which opens on 15 February.
+- Each page gives the sums to copy: the firm, each month's advance, the ZUS, the result.
+- The last page says how to pay, with the tax micro account, or that a refund comes.
+- `Wysłałem PIT-36` keeps the day (`POST /api/pit36/filed/YYYY`, `pit36-filed.json`).
+- From 15 February to 30 April the note of each day says it is ready to send.
+- The code is in `pit36-file.ts` and `pit36-guide.ts`.
+
+## The guides show fresh shots of public sites
+
+- `GET /api/guides/NAME` gives a shot of a public site (`guide-pictures.ts`).
+- The server takes it with `Chromium`, as a phone would show the site.
+- It frames in red what you tap.
+- It keeps each shot in `~/.local/share/ksiegowosc/guides`.
+- A week on, the server takes each shot once more, in the back.
+- At start, and each 6 hours, it takes each shot that is missing or old, one by one.
+- So no guide waits for `Chromium` when you open it.
+- The app gets all the shots of each guide when the steps load, and keeps them.
+- So a page of a guide shows its shot at once.
+- So the guide shows the new look of a site.
+- With no shot, the app says so; the steps still help you.
+- `apps/server/src/cdp.ts` runs `Chromium` for this and for `ceidg-public.ts`.
+
+## The app reads each `PIT-11` on its own
+
+- The payer sends the `PIT-11` by the end of February.
+- `e-Urząd Skarbowy` has it from about 15 February.
+- You save it, as XML or PDF, to `~/Downloads`.
+- Or you send it from the phone: `Dokumenty firmy`, `Wyślij plik`.
+- The server checks both spots before each `PIT-36 (podgląd)`.
+- It reads the XML by its form code (`PIT-11 (29)`).
+- It reads the text of a PDF with `pdftotext`.
+- It keeps the payer, the year, the pay and the costs in `tax.json` `jobs`.
+- It keeps the ZUS and the tax paid there too.
+- A `korekta` takes the place of the one before it.
+- It reads each file once, and leaves the file where it is.
+- `ksiegowosc pit11` does the same at the PC.
+- With no file yet, it starts `e-Urząd Skarbowy` and waits 30 minutes for the file.
+- You find the code in `tools/provider-export/src/pit11.ts`, `pit11-sync.ts` and `pit11-cli.ts`.
+- The note of each day shows a line for the `PIT-11` from 15 February.
+- The note drops the line once `tax.json` holds it, or after 30 April.
+- On the phone, the step key `Pobierz z e-Urzędu` shows `e-Urząd Skarbowy` in the app.
+- You sign in and go to `Twój e-PIT`, then `Dokumenty`.
+- The app sends each file you take there to `Dokumenty firmy` (`Z telefonu`).
+- The app hooks the page to catch each file, as the phone keeps none.
+- You find that hook in `apps/app/lib/web_download.dart`.
+- When you shut the page, the app sends `POST /api/year-end/pit11`.
+- The server reads the new files and names the `PIT-11` it now holds.
+- On the PC, the key starts a new tab; `Sprawdź` sends the same `POST`.
+- The 2024 guide of the tax office says you may only view the file there.
+- Then you send the payer's own copy from the phone.
+
+## `Zmiana konta firmowego` has its own doc
+
+- The steps to a firm account of your own, and their guides, are in `docs/bank-switch.md`.

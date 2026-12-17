@@ -1,0 +1,17 @@
+#!/bin/sh
+# ksiegowosc is public on GitHub. Refuse the push while any commit (code or message) holds a value
+# from the private list: the real NIP, accounts, address and amounts (docs/coverage.md).
+list="${KSIEGOWOSC_PRIVATE_LIST:-$HOME/.config/ksiegowosc/private-values.txt}"
+if [ ! -s "$list" ]; then
+  echo "pre-push: no private list at $list; push refused." >&2; exit 1
+fi
+if git log --all -p --format=%B | grep -qF -f "$list"; then
+  echo "pre-push: a commit holds a value from $list; push refused." >&2; exit 1
+fi
+# Then the coverage gate (docs/coverage.md), as in pre-commit.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+set --
+[ -n "$KSIEGOWOSC_NO_FLUTTER" ] && set -- "$@" --no-flutter
+[ -n "$KSIEGOWOSC_NO_SHELL" ] && set -- "$@" --no-shell
+[ -n "$KSIEGOWOSC_NO_KOTLIN" ] && set -- "$@" --no-kotlin
+exec bun run scripts/coverage-gate.ts "$@"

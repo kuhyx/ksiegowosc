@@ -1,0 +1,167 @@
+import 'package:design_system/design_system.dart';
+import 'package:ksiegowosc_app/guide.dart';
+import 'package:ksiegowosc_app/mail.dart';
+import 'package:ksiegowosc_app/steps.dart';
+import 'package:ksiegowosc_app/taxes.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// One step of a list (steps_screen.dart): its mark (or, in Kontrola's
+/// calendar, its days), its title and, on a tap, its lines and keys.
+class StepCard extends StatelessWidget {
+  const new({
+    super.key,
+    required this.n,
+    required this.step,
+    required this.open,
+    required this.busy,
+    required this.onLink,
+    required this.onGuide,
+    required this.onCopy,
+    required this.onAction,
+    required this.onOpen,
+    this.compact = false,
+  });
+
+  final int n;
+  final FirmStep step;
+  final bool open;
+  final bool compact;
+  final bool busy;
+  final void Function(({String label, String url})) onLink;
+  final void Function(Guide) onGuide;
+  final void Function(String label, String value) onCopy;
+  final void Function(StepAction) onAction;
+  final void Function(({String label, String path, String title})) onOpen;
+
+  Widget _mark(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return switch (step.state) {
+      StepMark.done => Icon(Icons.check_circle, color: Colors.green.shade700),
+      StepMark.info => Icon(Icons.info_outline, color: c.secondary),
+      StepMark.todo => CircleAvatar(
+        radius: 13,
+        backgroundColor: c.primary,
+        foregroundColor: c.onPrimary,
+        child: Text('$n'),
+      ),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final a = step.action;
+    final due = step.due;
+    final when = step.when;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      margin: compact ? const EdgeInsets.symmetric(vertical: 1) : null,
+      child: ExpansionTile(
+        initiallyExpanded: open,
+        dense: compact,
+        visualDensity: compact
+            ? const VisualDensity(horizontal: -4, vertical: -4)
+            : null,
+        minTileHeight: compact ? 34 : null,
+        leading: when == null
+            ? _mark(context)
+            : SizedBox(
+                width: 84,
+                child: Text(
+                  when,
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+              ),
+        title: compact
+            ? Text(step.title, maxLines: 1, overflow: TextOverflow.ellipsis)
+            : Text(step.title),
+        subtitle: compact || due == null || step.state == StepMark.done
+            ? null
+            : Text('do ${plDate(due)}'),
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        childrenPadding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          0,
+          AppSpacing.md,
+          AppSpacing.sm,
+        ),
+        children: [
+          for (final l in step.lines)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+              child: SelectableText(l),
+            ),
+          if (a?.mail case final m?) MailPreview(m),
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            children: [
+              if (step.guide case final g?)
+                FilledButton.tonalIcon(
+                  onPressed: () => onGuide(g),
+                  icon: const Icon(Icons.menu_book),
+                  label: Text(g.label),
+                ),
+              if (step.open case final o?)
+                FilledButton.tonalIcon(
+                  onPressed: () => onOpen(o),
+                  icon: const Icon(Icons.arrow_forward),
+                  label: Text(o.label),
+                ),
+              for (final l in step.links)
+                OutlinedButton.icon(
+                  onPressed: () => onLink(l),
+                  icon: const Icon(Icons.open_in_new),
+                  label: Text(l.label),
+                ),
+              for (final c in step.copies)
+                OutlinedButton.icon(
+                  onPressed: () => onCopy(c.label, c.value),
+                  icon: const Icon(Icons.copy),
+                  label: Text(c.label),
+                ),
+              if (a != null)
+                FilledButton(
+                  onPressed: busy ? null : () => onAction(a),
+                  child: Text(a.label),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The e-mail a step's key opens, word for word: to whom, the subject, the
+/// file it carries and the text, so you read what you send before you tap.
+class MailPreview extends StatelessWidget {
+  const new(this.mail, {super.key});
+
+  final StepMail mail;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final head = t.textTheme.bodySmall;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      decoration: BoxDecoration(
+        border: Border.all(color: t.colorScheme.outlineVariant),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SelectableText('Do: ${mail.to}', style: head),
+          SelectableText('Temat: ${mail.subject}', style: head),
+          if (mail.name case final n?)
+            SelectableText('Załącznik: $n', style: head),
+          const Divider(),
+          SelectableText(mail.text),
+        ],
+      ),
+    );
+  }
+}

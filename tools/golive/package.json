@@ -1,0 +1,2 @@
+{ "name": "@ksiegowosc/golive", "private": true, "type": "module", "bin": { "go-live": "./src/cli.ts", "ksef": "./src/ksef-cli.ts" },
+  "dependencies": { "@ksiegowosc/xml": "workspace:*" } }

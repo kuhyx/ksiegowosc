@@ -1,0 +1,127 @@
+PROJEKT WNIOSKU ORD-IN (interpretacja indywidualna, podatek od towarów i usług)
+==============================================================================
+Przygotowany 2026-12-08 przez ksiegowosc (docs/legal/interpretacja.md mówi kiedy i jak go złożyć).
+Poprawiony 2026-12-10: wnioskodawca NIE jest czynnym podatnikiem VAT, tylko korzysta ze zwolnienia
+podmiotowego (art. 113 ust. 9, potem ust. 1). Dawne pytanie o odliczenie VAT (art. 86 ust. 8 pkt 1)
+usunięte: podatnik niezarejestrowany jako czynny nie odlicza (art. 88 ust. 4). Wraca, jeśli
+zrezygnujesz ze zwolnienia (art. 113 ust. 4), jako osobne zdarzenie przyszłe (kolejne 40 zł).
+Przed złożeniem: uzupełnij pola [UZUPEŁNIJ: ...] i sprawdź każdy fakt. Interpretacja chroni tylko
+w granicach opisanego stanu faktycznego (art. 14k-14n Ordynacji podatkowej), więc opis musi być
+zgodny z rzeczywistością i z umową z kontrahentem.
+Formularz: ORD-IN do Dyrektora KIS: Kreator https://ord-in.podatki.gov.pl/ , wysyłka przez
+           e-Urząd Skarbowy, ePUAP, e-Doręczenia albo papierowo (ul. Warszawska 5, 43-300 Bielsko-Biała).
+Opłata: 40 zł za jeden stan faktyczny, w ciągu 7 dni od złożenia (art. 14f § 1 i § 2 OP).
+Źródła: ustawa o VAT, Dz.U. 2026 poz. 1263 (tekst jednolity z 2026-09-28);
+        Ordynacja podatkowa, Dz.U. 2026 poz. 622 (tekst jednolity z 2026-05-11);
+
+------------------------------------------------------------------------------
+A. ADRESAT
+   Dyrektor Krajowej Informacji Skarbowej (art. 14b § 1 Ordynacji podatkowej)
+
+B. WNIOSKODAWCA
+   Imię i nazwisko: [UZUPEŁNIJ]
+   NIP: [UZUPEŁNIJ]   (nie wpisuj PESEL, gdy podajesz NIP)
+   Adres: [UZUPEŁNIJ]
+   Adres do doręczeń elektronicznych / e-Urząd: [UZUPEŁNIJ]
+
+C. RODZAJ SPRAWY
+   Stan faktyczny (zaistniały) – podatek od towarów i usług.
+   Przepisy, które mają być przedmiotem interpretacji: art. 2 pkt 22, art. 28b ust. 1 i 2 oraz
+   art. 113 ust. 1, 5, 9 i 10 ustawy z dnia 11 marca 2004 r. o podatku od towarów i usług.
+
+------------------------------------------------------------------------------
+D. OPIS STANU FAKTYCZNEGO (art. 14b § 3 OP: wyczerpujący opis)
+
+1. Jestem osobą fizyczną prowadzącą jednoosobową działalność gospodarczą wpisaną do CEIDG
+   od 2 czerwca 2026 r. Mam siedzibę działalności gospodarczej w Polsce. Nie jestem
+   zarejestrowany jako podatnik VAT czynny. Od rozpoczęcia działalności korzystam ze zwolnienia
+   podmiotowego z art. 113 ust. 9 ustawy o VAT, a od 1 stycznia 2027 r. zamierzam korzystać
+   ze zwolnienia z art. 113 ust. 1. Nie składałem zawiadomienia o rezygnacji ze zwolnienia
+   (art. 113 ust. 4). [SPRAWDŹ: czy złożyłeś VAT-R jako podatnik VAT zwolniony; czy jesteś
+   zarejestrowany jako podatnik VAT-UE (art. 97 ust. 3) i od kiedy.]
+   Przeważający rodzaj działalności (PKD): [UZUPEŁNIJ: np. 62.01.Z Działalność związana
+   z oprogramowaniem]. Dochód z działalności opodatkowuję na zasadach ogólnych (skala podatkowa).
+
+2. Świadczę usługi informatyczne (programistyczne) – tworzenie i rozwój oprogramowania –
+   na rzecz jednego kontrahenta: spółki [UZUPEŁNIJ: nazwa i forma prawna], która ma siedzibę
+   działalności gospodarczej w Stanach Zjednoczonych Ameryki ([UZUPEŁNIJ: stan]). Usługi
+   świadczę na podstawie umowy z dnia [UZUPEŁNIJ] zawartej z tą spółką. Nie świadczę usług
+   prawniczych, doradczych, jubilerskich ani ściągania długów i nie dostarczam towarów
+   wymienionych w art. 113 ust. 13 ustawy o VAT.
+
+3. Kontrahent prowadzi działalność gospodarczą i nabywa usługi na potrzeby tej działalności.
+   Jest podatnikiem w rozumieniu art. 28a ustawy o VAT. [UZUPEŁNIJ: jaki dokument to
+   potwierdza, np. numer EIN / zaświadczenie / umowa.]
+
+4. Kontrahent nie posiada w Polsce stałego miejsca prowadzenia działalności gospodarczej,
+   oddziału ani przedstawicielstwa, nie zatrudnia w Polsce personelu i nie posiada w Polsce
+   zaplecza technicznego. Usługi nie są świadczone dla żadnego stałego miejsca prowadzenia
+   działalności kontrahenta położonego poza miejscem jego siedziby.
+   [UZUPEŁNIJ/POTWIERDŹ – to kluczowy element: gdyby usługi trafiały do polskiego stałego
+   miejsca prowadzenia działalności kontrahenta, miejscem świadczenia byłaby Polska
+   (art. 28b ust. 2 ustawy o VAT).]
+
+5. Usługi wykonuję osobiście, zdalnie, z terytorium Polski, przy użyciu własnego sprzętu
+   i oprogramowania. Nie jestem powiązany z kontrahentem w rozumieniu art. 32 ust. 2
+   ustawy o VAT.
+
+6. Usługi rozliczam w okresach miesięcznych. Za każdy miesiąc wystawiam fakturę bez kwoty
+   podatku VAT, ze wskazaniem, że usługa nie podlega opodatkowaniu w Polsce ("np").
+   Od czerwca do listopada 2026 r. wystawiłem 6 takich faktur na łączną kwotę netto
+   [UZUPEŁNIJ] zł. Wynagrodzenie może wzrosnąć; w 2027 r. wartość tych usług może przekroczyć
+   240 000 zł. [SPRAWDŹ z biura, co wykazuje składany za Ciebie co miesiąc JPK_V7M, np. import
+   usług, i dopisz to tutaj.]
+
+7. Poza usługami opisanymi w pkt 2 nie dokonuję odpłatnych dostaw towarów ani odpłatnego
+   świadczenia usług na terytorium kraju, eksportu towarów ani wewnątrzwspólnotowych dostaw
+   towarów. [SPRAWDŹ: jeśli była inna sprzedaż w Polsce, podaj jej wartość.]
+
+------------------------------------------------------------------------------
+E. PYTANIA
+
+1. Czy miejscem świadczenia opisanych usług informatycznych na rzecz kontrahenta z siedzibą
+   w USA jest, na podstawie art. 28b ust. 1 ustawy o VAT, terytorium Stanów Zjednoczonych,
+   a w konsekwencji usługi te nie podlegają opodatkowaniu VAT w Polsce?
+
+2. Czy wartość tych usług nie wlicza się do wartości sprzedaży, od której zależy zwolnienie
+   podmiotowe z art. 113 ust. 1 i 9 ustawy o VAT (240 000 zł, a w roku rozpoczęcia
+   działalności ta kwota w proporcji do okresu jej prowadzenia), a w konsekwencji czy
+   przekroczenie tej kwoty przez wartość tych usług nie powoduje utraty zwolnienia
+   (art. 113 ust. 5 i 10)?
+
+------------------------------------------------------------------------------
+F. WŁASNE STANOWISKO (art. 14b § 3 OP)
+
+Ad 1. Tak. Zgodnie z art. 28b ust. 1 ustawy o VAT miejscem świadczenia usług na rzecz
+podatnika jest miejsce, w którym usługobiorca posiada siedzibę działalności gospodarczej.
+Kontrahent jest podatnikiem w rozumieniu art. 28a i ma siedzibę w USA, a usługi nie są
+świadczone dla jego stałego miejsca prowadzenia działalności w innym państwie (art. 28b
+ust. 2). Do usług informatycznych nie stosuje się żaden z wyjątków wymienionych w art. 28b
+ust. 1 (art. 28e, 28f, 28g, 28i, 28j, 28n). Usługi nie podlegają więc opodatkowaniu VAT
+w Polsce.
+
+Ad 2. Tak, nie wlicza się. Art. 113 ust. 1 i 9 ustawy o VAT odnoszą zwolnienie do "wartości
+sprzedaży". Zgodnie z art. 2 pkt 22 ustawy o VAT sprzedaż to odpłatna dostawa towarów
+i odpłatne świadczenie usług na terytorium kraju, eksport towarów oraz wewnątrzwspólnotowa
+dostawa towarów. Usługi, których miejscem świadczenia na podstawie art. 28b ust. 1 nie jest
+terytorium kraju (Ad 1), nie są świadczone na terytorium kraju, więc nie są sprzedażą w tym
+rozumieniu i nie wchodzą do wartości sprzedaży z art. 113 ust. 1 i 9. Ich wartość nie może
+więc spowodować przekroczenia kwoty ani utraty zwolnienia (art. 113 ust. 5 i 10). Art. 113
+ust. 2 wymienia czynności wyłączone z wartości sprzedaży; nie musi wymieniać usług
+świadczonych poza krajem, bo te w ogóle nie są sprzedażą.
+
+------------------------------------------------------------------------------
+G. OŚWIADCZENIA
+
+1. Oświadczam, pod rygorem odpowiedzialności karnej za fałszywe zeznania, że elementy stanu
+   faktycznego objęte wnioskiem w dniu złożenia wniosku nie są przedmiotem toczącego się
+   postępowania podatkowego, kontroli podatkowej, kontroli celno-skarbowej oraz że w tym
+   zakresie sprawa nie została rozstrzygnięta co do jej istoty w decyzji lub postanowieniu
+   organu podatkowego (art. 14b § 4 Ordynacji podatkowej).
+   [SPRAWDŹ przed podpisaniem: czy trwa jakakolwiek kontrola lub postępowanie VAT.]
+
+2. Opłatę 40 zł uiszczam na rachunek KIS w NBP 25 1010 1212 0064 6422 3100 0000
+   (podatki.gov.pl, sprawdzone 2026-12-08), tytuł: "za wydanie interpretacji indywidualnej" + NIP
+   w terminie 7 dni od złożenia wniosku (art. 14f § 1 Ordynacji podatkowej).
+
+Data i podpis (kwalifikowany / profil zaufany): [UZUPEŁNIJ]

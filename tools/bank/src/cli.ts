@@ -1,0 +1,110 @@
+#!/usr/bin/env bun
+// Bank statements (docs/bank.md): mBank CSV files, or any bank Enable Banking reaches (PSD2, read-only).
+//   bun tools/bank/src/cli.ts link [BANK] [business|personal]  once: PSD2 access (BANK: mBank, UniCredit; enable.ts)
+//   bun tools/bank/src/cli.ts switch [NUMBER | told]     move the firm's money off the provider's account, step by step
+//   bun tools/bank/src/cli.ts unlink [NEXT]          ends the access, moves the lines aside (NEXT: the bank for the next link)
+//   bun tools/bank/src/cli.ts fetch [quiet]          new lines over PSD2 (the daily timer runs it)
+//   bun tools/bank/src/cli.ts import [FILE.csv ...]  no FILE: fetch when linked, else the newest mBank CSV in ~/Downloads (none fresh: opens mBank, waits)
+//   bun tools/bank/src/cli.ts report [YYYY-MM]        taxes/ZUS paid, invoices paid, what does not add up
+//   bun tools/bank/src/cli.ts sums                    money in and out per month
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { basename, join } from "node:path";
+import { formatPln, gr, taxMicroAccount } from "@ksiegowosc/domain";
+import { dueRows } from "@ksiegowosc/provider-export/due";
+import { payIds } from "@ksiegowosc/provider-export/pay";
+import { latestSnapshot, loadBooks, readJson } from "@ksiegowosc/provider-export/snapshot";
+import { type Invoice, formatReport, mask, matchBank, monthSums } from "./match";
+import { type BankOp, decode, mergeOps, parseMbankCsv } from "./mbank";
+import { fetchCmd, linkCmd, unlinkCmd } from "./link-cli";
+import { type Io, defaultIo, open, paths, settingsOf, today as todayOf } from "./io";
+
+/** mBank names its export aaaabbbb_yymmdd_hhmmss.csv; take the newest such file in Downloads. */
+function newestExport(home: string): string | undefined {
+  const dl = paths(home).downloads;
+  if (!existsSync(dl)) return undefined;
+  return readdirSync(dl).filter((n) => /^\d{8}_\d{6}_\d{6}\.csv$/i.test(n) || /mbank.*\.csv$/i.test(n))
+    .map((n) => join(dl, n)).sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0];
+}
+
+/** The exit code; an error throws (exit 1 with its message), as before. */
+export async function run(argv: string[], io: Io = defaultIo()): Promise<number> {
+  const [cmd, ...args] = argv;
+  const BANK = paths(io.home).bank, STORE = paths(io.home).store;
+  const today = todayOf(io.now());
+  const load = (): { account?: string; ops: BankOp[] } => (existsSync(STORE) ? JSON.parse(readFileSync(STORE, "utf8")) : { ops: [] });
+  if (cmd === "link") {
+    await linkCmd(io, args).finally(io.closeInput);
+    return 0;
+  } else if (cmd === "switch") {
+    // the move away from the provider's account, step by step (switch-cli.ts)
+    return io.spawnSync(["bun", join(import.meta.dir, "switch-cli.ts"), ...args], { stdio: ["inherit", "inherit", "inherit"] }).exitCode ?? 0;
+  } else if (cmd === "unlink") {
+    await unlinkCmd(io, args[0]);
+  } else if (cmd === "fetch") {
+    await fetchCmd(io, args[0] === "quiet");
+  } else if (cmd === "import" && !args.length && (await fetchCmd(io, true))) {
+    io.log("next: ksiegowosc bank report");
+  } else if (cmd === "import") {
+    let newest = args.length ? undefined : newestExport(io.home);
+    // No export from the last 12 hours: open mBank and wait (15 min) for the CSV to land in ~/Downloads.
+    if (!args.length && io.stdoutTTY && (!newest || io.now() - statSync(newest).mtimeMs > 12 * 3600_000)) {
+      io.log("mBank opens now: log in, Historia > Eksport > CSV, from the firm's first day (or the last import) to today.");
+      io.log("Waiting for the file in ~/Downloads (15 min; Ctrl+C stops)...");
+      open(io, "https://online.mbank.pl/");
+      const start = io.now(), old = newest;
+      while (io.now() - start < 15 * 60_000 && newestExport(io.home) === old) await io.sleep(2000);
+      newest = newestExport(io.home);
+      if (newest !== old) await io.sleep(1000); // let the browser finish writing it
+    }
+    const files = args.length ? args : [newest].filter((f): f is string => !!f);
+    if (!files.length) throw new Error("no file: export the history as CSV in mBank (Historia -> Eksport -> CSV), then run again");
+    mkdirSync(join(BANK, "raw"), { recursive: true, mode: 0o700 });
+    let store = load();
+    for (const f of files) {
+      const st = parseMbankCsv(decode(readFileSync(f)));
+      if (st.account && store.account && st.account !== store.account) {
+        io.log(`! ${basename(f)} is for another account (${mask(st.account)}); kept apart is safer, so skipped`);
+        continue;
+      }
+      const keep = join(BANK, "raw", `${today}-${basename(f)}`);
+      copyFileSync(f, keep);
+      chmodSync(keep, 0o600);
+      const m = mergeOps(store.ops, st.ops);
+      store = { account: store.account ?? st.account, ops: m.ops };
+      io.log(`${basename(f)}: ${st.ops.length} lines, ${m.added} new (${st.ops[0]?.date ?? "-"} .. ${st.ops.at(-1)?.date ?? "-"})`);
+    }
+    writeFileSync(STORE, JSON.stringify(store, null, 1), { mode: 0o600 });
+    io.log(`${store.ops.length} lines in ${STORE}; the copies of the files stay in ${join(BANK, "raw")}`);
+    io.log("next: ksiegowosc bank report");
+  } else if (cmd === "report") {
+    const { ops } = load();
+    if (!ops.length) throw new Error("no bank data: run `import` first");
+    const dir = latestSnapshot(paths(io.home).snapshots);
+    if (!dir) throw new Error("no provider snapshot: run `bun tools/provider-export/src/cli.ts export` first");
+    const s = settingsOf(io.home);
+    const inf = { saf: readJson(dir, "saf_v7_files.json"), pit: readJson(dir, "income_taxes.json"), zus: readJson(dir, "insurance_fees.json") };
+    const dues = dueRows(await loadBooks(dir, s.firmStart), inf, s, today, 0).map((r) => ({ ...r, providerDone: r.provider?.done }));
+    const ids = payIds(readJson(dir, "account.json"), s);
+    const invoices: Invoice[] = readJson(dir, "invoices.json").filter((i: any) => i.status !== "draft").map((i: any) => ({
+      number: String(i.number), gross: gr(Number(i.gross_price)), currency: i.currency ?? "PLN", date: i.invoice_date,
+      status: i.status, paidDate: i.paid_date ?? undefined,
+    }));
+    const r = matchBank(ops, { taxAccount: taxMicroAccount(ids.nip), zusAccount: ids.zusAccount, dues, invoices, today });
+    const month = args[0];
+    if (month) {
+      r.paid = r.paid.filter((p) => p.op.date.startsWith(month));
+      r.received = r.received.filter((p) => p.op.date.startsWith(month));
+      r.warnings = r.warnings.filter((w) => w.includes(month));
+    }
+    io.log(formatReport(r));
+    return r.warnings.length ? 1 : 0;
+  } else if (cmd === "sums") {
+    for (const m of monthSums(load().ops)) io.log(`${m.month}  ${m.currency}  in ${formatPln(m.in).padStart(11)}  out ${formatPln(m.out).padStart(11)}  (${m.n} lines)`);
+  } else {
+    io.error("usage: cli.ts link [BANK] [business|personal] | switch [NUMBER|told] | unlink [NEXT] | fetch [quiet] | import [FILE.csv ...] | report [YYYY-MM] | sums");
+    return 2;
+  }
+  return 0;
+}
+
+if (import.meta.main) process.exit(await run(process.argv.slice(2)));

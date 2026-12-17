@@ -1,0 +1,2 @@
+{ "name": "@ksiegowosc/invoice", "private": true, "type": "module", "bin": { "invoice": "./src/cli.ts" },
+  "dependencies": { "@ksiegowosc/domain": "workspace:*", "@ksiegowosc/xml": "workspace:*", "@ksiegowosc/provider-export": "workspace:*" } }

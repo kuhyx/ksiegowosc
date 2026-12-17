@@ -1,0 +1,15 @@
+{
+  "name": "@ksiegowosc/server",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@ksiegowosc/bank": "workspace:*",
+    "@ksiegowosc/domain": "workspace:*",
+    "@ksiegowosc/provider-export": "workspace:*",
+    "@ksiegowosc/legal-rag": "workspace:*",
+    "@ksiegowosc/test-month": "workspace:*",
+    "@ksiegowosc/xml": "workspace:*",
+    "@simplewebauthn/server": "^14.1.0",
+    "hono": "^4.13.23"
+  }
+}

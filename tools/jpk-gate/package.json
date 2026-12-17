@@ -1,0 +1,1 @@
+{ "name": "@ksiegowosc/jpk-gate", "private": true, "type": "module", "bin": { "jpk-gate": "./src/cli.ts" }, "dependencies": { "@ksiegowosc/domain": "workspace:*", "@ksiegowosc/xml": "workspace:*" } }

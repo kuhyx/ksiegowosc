@@ -1,0 +1,165 @@
+#!/usr/bin/env bun
+// bun apps/server/src/main.ts  ->  http://127.0.0.1:8787 (local only): the API, and the Flutter web build from apps/app/build/web.
+// Caddy on this PC publishes it as https://ksiegowosc.kuhy.duckdns.org for the Android app (scripts/phone-setup.sh).
+import { latestSnapshot, loadBooks, loadSettings, readJson } from "@ksiegowosc/provider-export/snapshot";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { openDb } from "@ksiegowosc/legal-rag/db";
+import type { Database } from "bun:sqlite";
+import { gateData } from "@ksiegowosc/test-month/gate-cli";
+import { readContract } from "@ksiegowosc/provider-export/contract";
+import { defaultIo } from "@ksiegowosc/bank/io";
+import { relinkFinish, relinkStart, relinkState } from "@ksiegowosc/bank/relink";
+import { type AppOpts, createApp, type Source } from "./app";
+import { ask, readKey } from "./ask";
+import { askCli, findClaude } from "./ask-cli";
+import { keptPrinter } from "./cdp";
+import { takeShot } from "./guide-pictures";
+import { gmailCli, mailAdeNow } from "./ade-mail";
+import { readAdeBox } from "./ade-box";
+import { adbOpen, adeChecker, runAdeCheck } from "./ade-box-check";
+import { gmailSend } from "./smtp";
+import { refreshSent } from "./sent-mail";
+import { publicAdeNow } from "./ceidg-public";
+import { type AuthConfig, createAuth } from "./auth";
+import { ksefUpoHtml } from "../../../tools/invoice/src/ksef-upo-pdf";
+import { renderPdf } from "../../../tools/invoice/src/pdf";
+import { upoHtml } from "../../../tools/jpk-gate/src/upo-pdf";
+import { drukTools } from "./druk";
+import type { FileFolders } from "./files-route";
+import { syncPit11 } from "@ksiegowosc/provider-export/pit11-sync";
+import { defaultDirs } from "@ksiegowosc/provider-export/pit11-cli";
+import { pdfToText } from "@ksiegowosc/provider-export/pit-income-cli";
+
+export const HOST = "127.0.0.1";
+// The Android app's signing key (the shared release key in apps/app/android/key.properties). Public: every copy of
+// the APK carries it. Check: apksigner verify --print-certs app-release.apk
+const APP_CERT = "9D:CC:2E:6C:05:3C:44:BB:05:07:90:3B:9D:D3:51:01:5E:A7:D4:31:5B:6E:E6:C8:53:DD:8D:80:7B:98:F8:46";
+
+type Serve = (o: { hostname: string; port: number; fetch: (req: Request) => Response | Promise<Response> }) =>
+  { hostname?: string; port?: number };
+
+/** What the server reaches outside itself; tests pass a temp HOME and fakes. */
+export interface MainDeps {
+  env?: Record<string, string | undefined>;
+  home?: string;
+  serve?: Serve;
+  log?: (line: string) => void;
+  which?: (cmd: string) => string | null;
+  ask?: typeof ask;
+  askCli?: typeof askCli;
+  gateData?: typeof gateData;
+  /** The Chromium that opens the e-Doręczenia box (ade-box-check.ts), takes the guides' photos and prints the
+   *  invoice preview (cdp.ts); none: Chromium's own binary. */
+  chromium?: string;
+}
+
+/** The source, the passkey config and the app options, with every path under `home`. */
+export function serverParts(deps: MainDeps = {}): { src: Source; auth: AuthConfig; opts: AppOpts } {
+  const env = deps.env ?? process.env, home = deps.home ?? homedir(), now = () => new Date();
+  const askApi = deps.ask ?? ask, viaCli = deps.askCli ?? askCli, gate = deps.gateData ?? gateData;
+  const bankIo = () => ({ ...defaultIo(), home }); // the bank tool's own paths under the same home
+  let legal: Database | undefined; // the tax agent's library, opened on the first question
+  const src: Source = {
+    today: () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Warsaw" }) as never,
+    async load() {
+      const dir = latestSnapshot(join(home, ".local/share/ksiegowosc/provider"));
+      if (!dir) throw new Error("no snapshot: run `provider-export export` first");
+      const settings = loadSettings(join(home, ".config/ksiegowosc/tax.json"), dir);
+      return {
+        snapshot: dir, settings, books: await loadBooks(dir, settings.firmStart), account: readJson(dir, "account.json"),
+        inf: { saf: readJson(dir, "saf_v7_files.json"), pit: readJson(dir, "income_taxes.json"), zus: readJson(dir, "insurance_fees.json") },
+      };
+    },
+  };
+  const auth: AuthConfig = {
+    file: env.KSIEGOWOSC_PASSKEYS || join(home, ".config/ksiegowosc/passkeys.json"),
+    sessions: join(home, ".config/ksiegowosc/sessions.json"),
+    publicHost: env.KSIEGOWOSC_PUBLIC_HOST ?? "ksiegowosc.kuhy.duckdns.org", // "" = this PC only
+    localOrigins: [`http://localhost:${env.PORT ?? 8787}`],
+    android: { package: "com.kuhy.ksiegowosc_app", certSha256: (env.KSIEGOWOSC_APP_CERT ?? APP_CERT).split(",") },
+  };
+  const opts: AppOpts = {
+    web: join(import.meta.dir, "../../app/build/web"),
+    gate: (d, today) => gate(d.snapshot, d.settings, today),
+    leaveConfirms: join(home, ".config/ksiegowosc/gate.json"),
+    checklist: join(home, ".config/ksiegowosc/checklist.json"),
+    backups: join(home, "data/ksiegowosc-backups"),
+    bank: join(home, ".local/share/ksiegowosc/bank"),
+    relink: { state: () => relinkState(bankIo()), start: () => relinkStart(bankIo()), finish: (code) => relinkFinish(bankIo(), code) },
+    notes: { note: join(home, ".local/share/ksiegowosc/note.json"), phones: join(home, ".local/share/ksiegowosc/phones.json") },
+    files: firmFolders(join(home, ".local/share/ksiegowosc")),
+    invoices: { config: join(home, ".config/ksiegowosc"), share: join(home, ".local/share/ksiegowosc"), printer: keptPrinter({ chromium: deps.chromium }) },
+    official: { manual: join(home, ".local/share/ksiegowosc/provider-manual"), config: join(home, ".config/ksiegowosc") },
+    pit11: () => void syncPit11({ dirs: defaultDirs(home), settings: join(home, ".config/ksiegowosc/tax.json"), pdfToText }),
+    yearEnd: { config: join(home, ".config/ksiegowosc"), manual: join(home, ".local/share/ksiegowosc/provider-manual"),
+      documents: join(home, ".local/share/ksiegowosc/documents"), downloads: join(home, "Downloads"), pdf: renderPdf,
+      publicAde: (nip, today) => publicAdeNow(join(home, ".local/share/ksiegowosc/ceidg-public.json"), nip, today),
+      mailAde: (today, since) => mailAdeNow(join(home, ".local/share/ksiegowosc/ade-mail.json"), today, gmailCli(join(home, ".claude/scripts/gmail_mcp.py")), since),
+      sentMail: (year) => void refreshSent(join(home, ".config/ksiegowosc"), year, gmailCli(join(home, ".claude/scripts/gmail_mcp.py"))),
+      adeBox: () => readAdeBox(join(home, ".local/share/ksiegowosc/ade-box.json")),
+      // The real binary, not the /usr/bin wrapper (it loads extensions). A fresh profile each time: a kept biznes.gov.pl
+      // login opens the box's page but not its letters ("Nie posiadasz dostępu"); gov.pl logins do not outlive Chromium.
+      adeCheck: adeChecker((ade, status) => runAdeCheck({ ade, documents: join(home, ".local/share/ksiegowosc/documents"),
+        file: join(home, ".local/share/ksiegowosc/ade-box.json"), phone: adbOpen, status, now,
+        page: { chromium: deps.chromium ?? "/usr/lib/chromium/chromium" } }), now),
+      // The signed spis to the accountant from your Gmail (the app password gmail_mcp.py keeps).
+      send: (m) => gmailSend(m, join(home, ".config/gmail-mcp/account.json")) },
+    pit36Pdf: { documents: join(home, ".local/share/ksiegowosc/documents"), druki: join(home, ".local/share/ksiegowosc/druki"),
+      manual: join(home, ".local/share/ksiegowosc/provider-manual"), tools: drukTools(renderPdf),
+      checkFile: join(home, ".local/share/ksiegowosc/druki/check.json") },
+    bankSwitch: { io: bankIo },
+    guides: { dir: join(home, ".local/share/ksiegowosc/guides"), warm: 6 * 3600 * 1000,
+      shoot: (s) => takeShot(s, { chromium: deps.chromium }) },
+    contract: () => readContract(join(home, ".config/ksiegowosc/contract.json")),
+    // The agent runs on Claude Code (the user's subscription, Opus) if the CLI is here, unless
+    // KSIEGOWOSC_AGENT=api picks the API key route (~/.config/ksiegowosc/anthropic_key).
+    ask: (q, history) => {
+      const claude = env.KSIEGOWOSC_AGENT === "api" ? undefined : findClaude(env, home, deps.which ?? Bun.which);
+      return claude ? viaCli({ claude }, q, history)
+        : askApi({ db: () => (legal ??= openDb(join(home, ".local/share/ksiegowosc/legal.db"))),
+          key: () => readKey(join(home, ".config/ksiegowosc/anthropic_key")) }, q, history);
+    },
+  };
+  return { src, auth, opts };
+}
+
+/** "Dokumenty firmy": what we keep that is of any use to read on the phone. The provider archive's newest run gives
+ * the invoices, costs, e-invoices and KPiR; the DRA and JPK are the drafts made here (never sent). */
+export function firmFolders(share: string): FileFolders {
+  const arch = join(share, "provider-archive");
+  return {
+    shown: {
+      firma: { label: "Dokumenty firmy", dir: join(share, "documents") },
+      faktury: { label: "Faktury sprzedaży", dir: arch, newest: "pdf", deep: true, only: [".pdf"] },
+      koszty: { label: "Faktury kosztowe", dir: arch, newest: "costs", deep: true, only: [".pdf"] },
+      ksef: { label: "E-faktury z KSeF (XML)", dir: arch, newest: "ksef", deep: true, only: [".xml"] },
+      kpir: { label: "Księga (KPiR) z biura", dir: arch, newest: "kpir", only: [".pdf"] },
+      zus: { label: "Kopie z biura i ZUS, UPO", dir: join(share, "provider-manual"), deep: true },
+      bank: { label: "Bank: operacje i wyciągi", dir: join(share, "bank") },
+      dra: { label: "DRA przygotowane tutaj (nie wysłane)", dir: join(share, "dra"), only: [".xml", ".pdf"] },
+      upo: { label: "UPO z bramki MF (JPK, test)", dir: join(share, "jpk-test"), deep: true, only: [".xml", ".pdf"], print: upoHtml },
+      wystawione: { label: "Faktury wystawione tutaj (KSeF)", dir: join(share, "invoices"), deep: true, only: [".xml", ".pdf"],
+        print: ksefUpoHtml },
+      ksefupo: { label: "Faktury i UPO z KSeF (test)", dir: join(share, "invoice-test"), deep: true, only: [".xml", ".pdf"],
+        print: ksefUpoHtml },
+      jpk: { label: "JPK przygotowane tutaj (nie wysłane)", dir: join(share, "jpk-year"), only: [".xml"] },
+      telefon: { label: "Z telefonu", dir: join(share, "documents/z-telefonu") },
+    },
+    upload: "telefon",
+    pdf: renderPdf,
+    warm: true,
+  };
+}
+
+/** Builds the app and listens on 127.0.0.1 only. */
+export function start(deps: MainDeps = {}): { hostname?: string; port?: number } {
+  const env = deps.env ?? process.env;
+  const { src, auth, opts } = serverParts(deps);
+  const app = createApp(src, createAuth(auth), opts);
+  const server = (deps.serve ?? (Bun.serve as unknown as Serve))({ hostname: HOST, port: Number(env.PORT ?? 8787), fetch: app.fetch });
+  (deps.log ?? console.log)(`listening on http://${server.hostname}:${server.port} (local only)`);
+  return server;
+}
+
+if (import.meta.main) start();

@@ -1,0 +1,112 @@
+// The bank CLI in a temp home: CSV import, report, sums, and the routes to link/fetch/unlink/switch. No network.
+import { expect, test } from "bun:test";
+import { existsSync, readdirSync, utimesSync } from "node:fs";
+import { join } from "node:path";
+import { taxMicroAccount } from "@ksiegowosc/domain";
+import { run } from "./cli";
+import { ACC1, APP, PEM, T0, bankFetch, fakeIo, tx } from "./fake-io";
+
+const NIP = "1234563218"; // made up, passes the check sum
+const US = taxMicroAccount(NIP);
+const STORE = ".local/share/ksiegowosc/bank/ops.json";
+const csv = (account: string, rows: string[]) => [
+  "#Numer rachunku;", `'${account}';`, "",
+  "#Data operacji;#Data księgowania;#Opis operacji;#Tytuł;#Nadawca/Odbiorca;#Numer konta;#Kwota;#Saldo po operacji;", ...rows,
+].join("\r\n");
+const ROWS = [
+  `2026-11-09;2026-11-09;"PRZELEW";"Invoice 1/10/2026";"ACME INC";'22 1140 2004 0000 3002 0135 0000';10 000,00;20 000,00;`,
+  `2026-11-20;2026-11-20;"PRZELEW PODATKOWY";"/TI/N${NIP}/OKR/26M10/SFP/PIT/";"US";'${US}';-512,00;19 488,00;`,
+];
+const setup = (over = {}) => {
+  const x = fakeIo(over);
+  x.put(".config/ksiegowosc/tax.json", { firmStart: "2026-10-01" });
+  return x;
+};
+
+test("usage: exit 2; switch runs switch-cli.ts and passes its exit code on", async () => {
+  const x = setup();
+  expect(await run([], x.io)).toBe(2);
+  expect(x.out[0]).toStartWith("E usage: cli.ts link");
+  expect(await run(["switch", "told"], x.io)).toBe(3);
+  expect(x.spawned[0]!.slice(1)).toEqual([join(import.meta.dir, "switch-cli.ts"), "told"]);
+  x.io.spawnSync = () => ({ exitCode: null });
+  expect(await run(["switch"], x.io)).toBe(0);
+  x.done();
+});
+
+test("no link: unlink, fetch and link say so; link closes the input even when it fails", async () => {
+  const x = setup();
+  expect(await run(["unlink"], x.io)).toBe(0);
+  expect(await run(["fetch"], x.io)).toBe(0);
+  expect(x.out).toEqual(["no bank link", "no bank link yet: run `ksiegowosc bank link` once"]);
+  await expect(run(["link"], x.io)).rejects.toThrow(/no .pem came/);
+  expect(x.spawned.at(-1)).toEqual(["closeInput"]);
+  x.done();
+});
+
+test("link, then import with no file fetches over PSD2", async () => {
+  const bank = bankFetch({ tx: [[tx("a", "2026-12-01", 100)], [tx("b", "2026-12-02", 5)]] });
+  const x = setup({ fetch: bank.f });
+  x.put(`Downloads/${APP}.pem`, PEM);
+  x.answers.push(() => ` https://x/cb?state=${x.get(".local/share/ksiegowosc/bank/eb-pending.json").state}&code=c`);
+  expect(await run(["link"], x.io)).toBe(0);
+  expect(await run(["import"], x.io)).toBe(0);
+  expect(x.out.at(-1)).toBe("next: ksiegowosc bank report");
+  expect(x.get(STORE).ops).toHaveLength(2);
+  x.done();
+});
+
+test("import: no file is an error; at the terminal it opens mBank and waits for the export in Downloads", async () => {
+  const x = setup();
+  await expect(run(["import"], x.io)).rejects.toThrow(/no file: export the history/);
+  x.io.stdoutTTY = true;
+  const old = x.put("Downloads/mbank-old.csv", csv(ACC1, ROWS.slice(0, 1)));
+  utimesSync(old, new Date(T0 - 86_400_000), new Date(T0 - 86_400_000));
+  x.onSleep.push(() => {}, () => void x.put("Downloads/12345678_261209_100000.csv", csv(ACC1, ROWS)));
+  expect(await run(["import"], x.io)).toBe(0);
+  expect(x.spawned).toContainEqual(["xdg-open", "https://online.mbank.pl/"]);
+  expect(x.t.now - T0).toBe(5000);
+  expect(x.out).toContain("12345678_261209_100000.csv: 2 lines, 2 new (2026-11-09 .. 2026-11-20)");
+  expect(readdirSync(join(x.home, ".local/share/ksiegowosc/bank/raw"))).toEqual(["2026-12-09-12345678_261209_100000.csv"]);
+  x.done();
+});
+
+test("import: given files; another account's file is skipped; a fresh export needs no wait", async () => {
+  const x = setup({ stdoutTTY: true });
+  const a = x.put("in/a.csv", csv(ACC1, ROWS)), b = x.put("in/b.csv", csv("33 1140 2004 0000 3002 0135 1111", ROWS));
+  expect(await run(["import", a, b], x.io)).toBe(0);
+  expect(x.out.join("\n")).toMatch(/! b\.csv is for another account \(\*+1111\)/);
+  x.put("Downloads/mbank-new.csv", csv(ACC1, ROWS));
+  expect(await run(["import"], x.io)).toBe(0);
+  expect(x.out).toContain("mbank-new.csv: 2 lines, 0 new (2026-11-09 .. 2026-11-20)");
+  expect(x.spawned).toEqual([]);
+  x.put("in/c.csv", csv("", []));
+  expect(await run(["import", join(x.home, "in/c.csv")], x.io)).toBe(0);
+  expect(x.out).toContain("c.csv: 0 lines, 0 new (- .. -)");
+  x.done();
+});
+
+test("report and sums: the bank against the newest provider snapshot; a month filter; exit 1 on a warning", async () => {
+  const x = setup();
+  await expect(run(["report"], x.io)).rejects.toThrow(/no bank data/);
+  x.put("in/a.csv", csv(ACC1, ROWS));
+  await run(["import", join(x.home, "in/a.csv")], x.io);
+  await expect(run(["report"], x.io)).rejects.toThrow(/no provider snapshot/);
+  const snap = ".local/share/ksiegowosc/provider/2026-12-09/";
+  const inv = (number: string, status: string) => ({ number, status, currency: "PLN", tax_price: 0, services: [{ tax_symbol: "np" }],
+    invoice_date: "2026-10-31", sale_date: "2026-10-31", net_price: 1_000_000, gross_price: 1_000_000, client_company_name: "ACME", client_country: "US" });
+  x.put(`${snap}invoices.json`, [inv("1/10/2026", "paid"), inv("2/10/2026", "draft")]);
+  for (const f of ["costs", "saf_v7_files", "income_taxes", "insurance_fees"]) x.put(`${snap}${f}.json`, []);
+  x.put(`${snap}account.json`, { company_data: { tax_id: NIP } });
+  x.out.length = 0;
+  expect(await run(["report"], x.io)).toBe(1);
+  expect(x.out[0]).toContain("invoice 1/10/2026 (by number)");
+  expect(x.out[0]).toContain("Check these:");
+  expect(x.out[0]).not.toContain(NIP);
+  expect(await run(["report", "1999-01"], x.io)).toBe(0);
+  expect(x.out.at(-1)).toContain("All matches.");
+  expect(await run(["sums"], x.io)).toBe(0);
+  expect(x.out.at(-1)).toBe("2026-11  PLN  in    10000.00  out      512.00  (2 lines)");
+  expect(existsSync(join(x.home, STORE))).toBe(true);
+  x.done();
+});

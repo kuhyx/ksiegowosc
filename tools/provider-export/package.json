@@ -1,0 +1,33 @@
+{
+  "name": "@ksiegowosc/provider-export",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "provider-export": "./src/cli.ts"
+  },
+  "exports": {
+    "./due": "./src/due.ts",
+    "./taxes": "./src/taxes.ts",
+    "./snapshot": "./src/snapshot.ts",
+    "./client": "./src/client.ts",
+    "./provider": "./src/provider.ts",
+    "./export": "./src/export.ts",
+    "./fa3-from-provider": "./src/fa3-from-provider.ts",
+    "./to-domain": "./src/to-domain.ts",
+    "./dra": "./src/dra.ts",
+    "./pay": "./src/pay.ts",
+    "./month": "./src/month.ts",
+    "./check": "./src/check.ts",
+    "./wl": "./src/wl.ts",
+    "./contract": "./src/contract.ts",
+    "./pit36-dry": "./src/pit36-dry.ts",
+    "./phone-note": "./src/phone-note.ts",
+    "./pit11-sync": "./src/pit11-sync.ts",
+    "./pit11-cli": "./src/pit11-cli.ts",
+    "./pit-income-cli": "./src/pit-income-cli.ts"
+  },
+  "dependencies": {
+    "@ksiegowosc/domain": "workspace:*",
+    "@ksiegowosc/xml": "workspace:*"
+  }
+}

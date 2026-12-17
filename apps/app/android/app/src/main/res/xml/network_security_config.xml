@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- https only. eskladka.pl (ZUS's account number search) leaves out its middle
+     certificate, so Android's WebView turns it away; here that one certificate,
+     Certum EV TLS G2 R39 CA (its own root, Certum Trusted Root CA, is Android's),
+     is trusted for eskladka.pl alone. Fetched 2026-12-10 from the address the site's
+     certificate names; sha256 47:36:F1:EC:...:94:44; good until 2039-06-05. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false"/>
+    <domain-config>
+        <domain includeSubdomains="true">eskladka.pl</domain>
+        <trust-anchors>
+            <certificates src="system"/>
+            <certificates src="@raw/certum_ev_tls_g2_r39"/>
+        </trust-anchors>
+    </domain-config>
+</network-security-config>

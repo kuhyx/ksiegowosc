@@ -1,0 +1,10 @@
+#!/bin/sh
+# Refuse a commit unless the tests pass and every tracked source file is at 100% coverage (docs/coverage.md).
+# Set KSIEGOWOSC_NO_FLUTTER=1 (no flutter), KSIEGOWOSC_NO_SHELL=1 (no kcov/bats) or KSIEGOWOSC_NO_KOTLIN=1
+# (no Android SDK) to skip that part.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+set --
+[ -n "$KSIEGOWOSC_NO_FLUTTER" ] && set -- "$@" --no-flutter
+[ -n "$KSIEGOWOSC_NO_SHELL" ] && set -- "$@" --no-shell
+[ -n "$KSIEGOWOSC_NO_KOTLIN" ] && set -- "$@" --no-kotlin
+exec bun run scripts/coverage-gate.ts "$@"

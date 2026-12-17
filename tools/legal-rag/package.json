@@ -1,0 +1,2 @@
+{ "name": "@ksiegowosc/legal-rag", "private": true, "type": "module", "bin": { "legal-rag": "./src/cli.ts" },
+  "exports": { "./tools": "./src/tools.ts", "./db": "./src/db.ts" } }

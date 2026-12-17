@@ -1,0 +1,139 @@
+import { expect, test } from "bun:test";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Hono } from "hono";
+import { gr } from "@ksiegowosc/domain";
+import { pit36DryRun } from "@ksiegowosc/provider-export/pit36-dry";
+import { fakeTools } from "./fake-druk";
+import { FILED, pit36FiledRoute, pit36Step, pit36Stepper, readFiled } from "./pit36-file";
+import { microAccount, pit36Missing, pit36PdfName, sendGuide } from "./pit36-guide";
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
+// Made-up books: 10,000 zł a month from June 2026, no costs; a PIT-11 for January to May from another payer.
+const sale = (p: string) => ({ number: `1/${p}`, issueDate: `${p}-28`, workEnd: `${p}-28`, kind: "np-28b" as const, net: gr(1_000_000),
+  buyer: { name: "Client Ltd", country: "IE", taxId: "1234567X" }, ksef: { mode: "outside" as const } });
+const books = { sales: ["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"].map(sale), buys: [] };
+const job = { payer: "Firma Zlecająca", pay: "20000.00", costs: "4000.00", socialZus: "2742.00", advance: "1200.00" };
+const settings = (o: any = {}): any => ({ taxOffice: "0202", taxOfficeName: "Urząd Skarbowy Warszawa-Wola", firmStart: "2026-06-01",
+  sickness: false, cut: {}, pit11From: { 2026: "Firma Zlecająca" }, jobs: { 2026: [job] }, ...o });
+const account = { company_data: { tax_id: "5250000000" }, accounting_settings: { individual_tax_account_number: "56101000712222777000000500" } };
+const dry = (today = "2027-02-20", s = settings()) => pit36DryRun(books, s, 2026, today);
+
+test("the PIT-36 waits for a closed December and the PIT-11, then is ready", () => {
+  expect(pit36Missing(dry("2026-12-13"), settings(), "2026-12-13")).toEqual(["zamknięty grudzień 2026 (od 21 stycznia 2027)"]);
+  expect(pit36Missing(dry("2027-01-10"), settings(), "2027-01-10")).toEqual(["zamknięty grudzień 2026 (od 21 stycznia 2027)"]);
+  const noJob = settings({ jobs: {} });
+  expect(pit36Missing(dry("2027-02-01", noJob), noJob, "2027-02-01")).toEqual(["PIT-11 od Firma Zlecająca (płatnik wysyła go do końca lutego 2027)"]);
+  expect(pit36Missing(dry(), settings(), "2027-02-20")).toEqual([]);
+  const none = settings({ pit11From: {}, jobs: {} });
+  expect(pit36Missing(dry("2027-01-21", none), none, "2027-01-21")).toEqual([]);
+  expect(pit36PdfName(2026)).toBe("PIT-36-2026-podglad.pdf");
+  expect(pit36PdfName(2026, true)).toBe("PIT-36-2026.pdf");
+});
+
+test("waiting: what it waits for and today's result; ready: the key, e-Urząd and the guide; sent: the day", () => {
+  const s = settings({ jobs: {} }), wait = pit36Step({ year: 2026, today: "2027-02-01", dry: dry("2027-02-01", s), settings: s });
+  expect(wait).toMatchObject({ title: "PIT-36 za 2026", state: "todo", due: "2027-04-30", open: { path: "/api/pit36" } });
+  expect(wait.lines[0]).toBe("Wypełni się sam, gdy będzie: PIT-11 od Firma Zlecająca (płatnik wysyła go do końca lutego 2027).");
+  expect(wait.lines[2]).toMatch(/^Na dziś: (dopłata|zwrot) .* zł\. To się jeszcze zmieni\.$/);
+  expect(wait.action).toBeUndefined();
+  const ready = pit36Step({ year: 2026, today: "2027-02-01", dry: dry("2027-02-01"), settings: settings(), account, pdf: "PIT-36-2026.pdf" });
+  expect(ready.action).toEqual({ label: "Wysłałem PIT-36", path: "/api/pit36/filed/2026" });
+  expect(ready.lines[1]).toBe("Wypełniony z ksiąg (2026-06 do 2026-12) i z PIT-11 (Firma Zlecająca).");
+  expect(ready.lines[2]).toContain("który działa od 15 lutego");
+  expect(ready.lines[3]).toBe("Na drukach MF: Dokumenty firmy > PIT-36-2026.pdf.");
+  const none = settings({ pit11From: {}, jobs: {} });
+  const later = pit36Step({ year: 2026, today: "2027-02-20", dry: dry("2027-02-20", none), settings: none });
+  expect(later.lines.slice(1)).toEqual(["Wypełniony z ksiąg (2026-06 do 2026-12).",
+    "Wyślij go w Twoim e-PIT (e-Urząd Skarbowy): Krok po kroku ma każdą kwotę do skopiowania."]);
+  const sent = pit36Step({ year: 2026, today: "2027-03-02", dry: dry(), settings: settings(), filed: "2027-03-01" });
+  expect(sent).toMatchObject({ state: "done", lines: ["PIT-36 za 2026 wysłany 1 marca 2027."] });
+  expect(sent.guide).toBeUndefined();
+});
+
+test("the guide: each sum to type in Twój e-PIT, the payment or the refund, and paper", () => {
+  const d = dry(), g = sendGuide(d, { pdf: "PIT-36-2026.pdf", office: "US Wola", account });
+  const page = (t: string) => g.pages.find((p) => p.title === t)!;
+  expect(g.pages[0]!.shot).toBe("eus-start");
+  expect(page("PIT-11: sprawdź, co wpisał urząd").copies![0]).toEqual({ label: "Firma Zlecająca: przychód", value: "20 000,00 zł" });
+  expect(page("Działalność gospodarcza").copies!.slice(0, 2)).toEqual([{ label: "Przychód z działalności", value: "70 000,00 zł" },
+    { label: "Koszty uzyskania przychodu", value: "0,00 zł" }]);
+  expect(page("Zaliczki z firmy").copies![0]!.label).toBe("Zaliczka należna: czerwiec");
+  expect(page("Odliczenia").lines).toContain("Z firmy 0 zł: przez ulgę na start nie płaciłeś składek społecznych.");
+  expect(page("Odliczenia").copies!.map((c) => c.label)).toEqual(["Składki społeczne z firmy", "Składki społeczne z PIT-11", "Składki społeczne razem (odliczenie)"]);
+  const r = d.result, last = page("Sprawdź wynik").copies!.at(-1)!;
+  expect(last.label).toBe(r.balance < 0 ? "Nadpłata (zwrot)" : "Do zapłaty");
+  expect(page("Bez e-Urzędu: na papierze").lines[0]).toBe("PIT-36 z PIT/B na drukach MF jest gotowy: Dokumenty firmy > PIT-36-2026.pdf.");
+  // A sum to pay goes to the micro account; a refund needs the personal account; even, nothing.
+  const pay = sendGuide({ ...d, result: { ...r, balance: gr(50_000) } }, { account });
+  expect(pay.pages.find((p) => p.title === "Zapłać")!.copies).toEqual([{ label: "Kwota", value: "500,00 zł" },
+    { label: "Mikrorachunek podatkowy", value: "56 1010 0071 2222 7770 0000 0500" }, { label: "Symbol formularza", value: "PIT36" }, { label: "Okres", value: "26R" }]);
+  expect(sendGuide({ ...d, result: { ...r, balance: gr(50_000) } }, {}).pages.find((p) => p.title === "Zapłać")!.copies!.length).toBe(3);
+  expect(sendGuide({ ...d, result: { ...r, balance: gr(-1000) } }, {}).pages.find((p) => p.title === "Zwrot")!.lines[0]).toContain("10,00 zł");
+  expect(sendGuide({ ...d, result: { ...r, balance: gr(0) } }, {}).pages.find((p) => p.title === "Nic do zapłaty")).toBeDefined();
+  // No PIT-11, IKZE and social ZUS paid, no PDF yet, no office.
+  const other = sendGuide({ ...d, jobs: [], firm: { ...d.firm, socialZus: gr(5000) }, result: { ...r, ikze: gr(100_000), socialZus: gr(5000) } }, {});
+  expect(other.pages.find((p) => p.title === "Odliczenia")!.copies!.length).toBe(3);
+  expect(other.pages.some((p) => p.title.startsWith("PIT-11"))).toBe(false);
+  expect(other.pages.find((p) => p.title === "Odliczenia")!.lines).toContain("IKZE: wpisz wpłatę; e-PIT sam doda załącznik PIT/O.");
+  expect(other.pages.at(-1)!.lines.slice(0, 2)).toEqual(["PIT-36 na drukach MF: „Zobacz PIT-36 (podgląd)” > PDF.",
+    "Wydrukuj, podpisz i zanieś albo wyślij poleconym do swojego urzędu skarbowego do 30 kwietnia 2027 (liczy się data nadania)."]);
+  expect(microAccount([{ accounting_settings: {} }])).toBe("");
+});
+
+test("the stepper: none off the scale; ready, it fills the PDF once per set of sums; a failed fill is tried again", async () => {
+  const root = mkdtempSync(join(tmpdir(), "pit36file-")), documents = join(root, "docs"), config = join(root, "cfg");
+  mkdirSync(documents);
+  mkdirSync(config);
+  let fail = true;
+  const tools = fakeTools(), made: string[] = [];
+  const pdf: any = { load: async () => ({ books, settings: settings(), account }), today: () => "2027-02-20", documents, druki: join(root, "druki"),
+    tools, pages: () => 2, get: async () => {
+      made.push("get");
+      if (fail) throw new Error("offline");
+      return { ok: true, status: 200, arrayBuffer: async () => new TextEncoder().encode("%PDF-1.7").buffer };
+    } };
+  const step = pit36Stepper({ config, documents, contract: () => undefined, pdf }), data = { books, settings: settings(), account };
+  expect(step({ ...data, settings: settings({ form: { 2026: "ryczalt12" } }) }, 2026, "2027-02-20")).toBeNull();
+  expect(step(data, 2026, "2027-02-20")!.lines[3]).toBeUndefined();
+  await Bun.sleep(20);
+  fail = false;
+  step(data, 2026, "2027-02-20"); // the failed one again
+  await Bun.sleep(50);
+  expect(existsSync(join(documents, "PIT-36-2026.pdf"))).toBe(true);
+  const n = made.length;
+  expect(step(data, 2026, "2027-02-20")!.lines[3]).toBe("Na drukach MF: Dokumenty firmy > PIT-36-2026.pdf.");
+  expect(made.length).toBe(n); // same sums: not again
+  // A throwing fill is tried again too; waiting or sent: no fill.
+  const boom = pit36Stepper({ config, documents, pdf: { ...pdf, load: async () => { throw new Error("x"); } } });
+  boom(data, 2026, "2027-02-20");
+  await Bun.sleep(20);
+  pit36Stepper({ config, documents })(data, 2026, "2027-02-20");
+  writeFileSync(join(config, FILED), JSON.stringify({ 2026: "2027-03-01" }));
+  expect(step(data, 2026, "2027-03-02")!.state).toBe("done");
+});
+
+test("POST /api/pit36/filed/<year>: notes the day, and for the first year point 2 of the gate", async () => {
+  const config = mkdtempSync(join(tmpdir(), "pit36filed-")), gate = join(config, "gate.json"), app = new Hono();
+  writeFileSync(gate, JSON.stringify({ bank: "2027-01-02" }));
+  pit36FiledRoute(app, { config, today: () => "2027-03-01", gate: { file: gate, firstYear: async () => 2026 } });
+  const r = await app.request("/api/pit36/filed/2026", { method: "POST" });
+  expect(await r.json()).toEqual({ said: "Zapisane: PIT-36 za 2026 wysłany 1 marca 2027." });
+  expect(readFiled(config)).toEqual({ 2026: "2027-03-01" });
+  expect(JSON.parse(readFileSync(gate, "utf8"))).toEqual({ bank: "2027-01-02", pit36: "2027-03-01" });
+  await app.request("/api/pit36/filed/2027", { method: "POST" });
+  expect(JSON.parse(readFileSync(gate, "utf8")).pit36).toBe("2027-03-01");
+  expect(Object.keys(readFiled(config))).toEqual(["2026", "2027"]);
+  expect((await app.request("/api/pit36/filed/abc", { method: "POST" })).status).toBe(400);
+  // No gate.json yet; no gate at all.
+  const c2 = mkdtempSync(join(tmpdir(), "pit36filed-")), a2 = new Hono(), g2 = join(c2, "gate.json");
+  pit36FiledRoute(a2, { config: c2, today: () => "2027-03-01", gate: { file: g2, firstYear: async () => 2026 } });
+  await a2.request("/api/pit36/filed/2026", { method: "POST" });
+  expect(JSON.parse(readFileSync(g2, "utf8"))).toEqual({ pit36: "2027-03-01" });
+  const a3 = new Hono();
+  pit36FiledRoute(a3, { config: c2, today: () => "2027-03-02" });
+  expect((await a3.request("/api/pit36/filed/2026", { method: "POST" })).status).toBe(200);
+  expect(readFiled(join(c2, "none"))).toEqual({});
+});
