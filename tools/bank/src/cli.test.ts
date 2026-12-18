@@ -188,3 +188,13 @@ test("wait: on the list, the note once a night has passed, bought or drop; drops
   expect(x.out.at(-1)).toBe("  nothing waiting now\ndropped: 1, saved 229 zł");
   x.done();
 });
+
+test("allegro: the copied page's orders saved once; no file is an error", async () => {
+  const x = setup();
+  const { PAGE } = await import("./fake-allegro");
+  x.put("in/kupione.txt", PAGE);
+  await expect(run(["allegro"], x.io)).rejects.toThrow(/usage: bank allegro FILE/);
+  expect(await run(["allegro", join(x.home, "in/kupione.txt")], x.io)).toBe(0);
+  expect(x.out.at(-1)).toStartWith("4 orders in the page, 4 new; 4 saved in ");
+  x.done();
+});

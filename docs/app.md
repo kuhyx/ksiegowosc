@@ -16,7 +16,7 @@ bun apps/server/src/main.ts   # it starts just the server, on http://127.0.0.1:8
 
 - `docs/app-paths.md` lists each path the server gives.
 
-## The app has five tabs
+## The app has six tabs
 
 - `Start` shows what the provider shows on its first page.
 - `Start` has two big keys: one makes a bill, one adds a cost.
@@ -155,6 +155,7 @@ bun apps/server/src/main.ts   # it starts just the server, on http://127.0.0.1:8
 - A blank field takes the rates of your deal and the ZUS in `tax.json`.
 - `Zapytaj` sends your point to the tax agent.
 - The agent cites the act for each point.
+- `Oszczędzanie` shows where your own cash goes, and where it can cost less (`docs/spending.md`).
 - The tabs sit in a low bar at the foot, each icon with its name beside it.
 - Each tab fits the screen of our phone, with no need to scroll.
 - `test/fit_test.dart` checks that with the font of the phone.

@@ -117,7 +117,9 @@ void main() {
     expect(miasto.style!.color, const Color(0xFF0B5CAD));
   });
 
-  testWidgets('The provider app: the cards, the switch, the blue key', (t) async {
+  testWidgets('The provider app: the cards, the switch, the blue key', (
+    t,
+  ) async {
     await _show(t, const ProviderAppMock(title: 'Konta bankowe', parts: _all));
     expect(find.text('Konta bankowe'), findsOneWidget);
     expect(find.text('PL49 2910'), findsOneWidget);

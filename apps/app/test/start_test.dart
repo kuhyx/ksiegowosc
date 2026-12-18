@@ -146,10 +146,7 @@ void main() {
     await t.tap(find.byTooltip('Moja firma'));
     await t.pumpAndSettle();
     expect(find.text('1234563218'), findsOneWidget);
-    expect(
-      find.text('Źródło: biuro (kopia 2026-12-10) i tax.json.'),
-      findsOne,
-    );
+    expect(find.text('Źródło: biuro (kopia 2026-12-10) i tax.json.'), findsOne);
     await t.pageBack();
     await t.pumpAndSettle();
 

@@ -11,12 +11,13 @@ import 'package:ksiegowosc_app/ui/due_screen.dart';
 import 'package:ksiegowosc_app/ui/main_screen.dart';
 import 'package:ksiegowosc_app/ui/offline_bar.dart';
 import 'package:ksiegowosc_app/ui/pay_screen.dart';
+import 'package:ksiegowosc_app/ui/savings_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The five tabs, as in the provider's app: Start (Wystaw fakturę, Dodaj koszt, the
+/// The tabs, as in the provider's app: Start (Wystaw fakturę, Dodaj koszt, the
 /// firm account, last month's taxes and ZUS; the year's books behind
 /// Statystyki), what is due, the transfers, the checks,
-/// the tax agent.
+/// the tax agent; and Oszczędzanie, where your own money goes.
 /// A tab loads its data the first time you open it; Kontrola loads again
 /// each time you open it and when the app comes back on screen, so a change
 /// on the server shows without a pull. On the phone it also keeps a copy
@@ -142,7 +143,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       onSignedOut: widget.onSignedOut,
       reload: _checks,
     ),
-    _ => AskScreen(api: widget.api, onSignedOut: widget.onSignedOut),
+    4 => AskScreen(api: widget.api, onSignedOut: widget.onSignedOut),
+    _ => SavingsScreen(api: widget.api, onSignedOut: widget.onSignedOut),
   };
 
   @override
@@ -150,7 +152,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     body: IndexedStack(
       index: _tab,
       children: [
-        for (var i = 0; i < 5; i++)
+        for (var i = 0; i < 6; i++)
           if (_opened.contains(i))
             // Zapytaj keeps its talk when the PC comes back.
             KeyedSubtree(
@@ -191,6 +193,7 @@ class HomeTabs extends StatelessWidget {
     (Icons.payments, 'Przelewy'),
     (Icons.fact_check, 'Kontrola'),
     (Icons.gavel, 'Zapytaj'),
+    (Icons.savings, 'Oszczędzanie'),
   ];
 
   @override

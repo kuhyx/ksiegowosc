@@ -54,6 +54,12 @@ test("the phone's bank link reads the bank tool's files under the same HOME (non
   expect((await r.finish("c")).ok).toBe(false);
 });
 
+test("the Oszczędzanie tab reads the bank tool's files under the same HOME (none here: empty; no orders in the text: an error)", () => {
+  const s = serverParts({ env: {}, home }).opts.savings!;
+  expect(s.get()).toMatchObject({ bank: null, caps: [], allegro: null, notes: [] });
+  expect(() => s.importAllegro("nic")).toThrow("no Allegro orders");
+});
+
 test("a PIT-11 in HOME's Downloads lands in its tax.json; the year-end list and the bank switch use the same HOME", async () => {
   const h = mkdtempSync(join(tmpdir(), "ks-main-pit11-"));
   mkdirSync(join(h, "Downloads"));

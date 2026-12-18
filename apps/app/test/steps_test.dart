@@ -134,7 +134,10 @@ void main() {
     await t.tap(find.text('Otwórz biuro'));
     await t.pump();
     expect(launched.single.method, 'launch');
-    expect((launched.single.arguments as Map)['url'], 'https://app.provider.example');
+    expect(
+      (launched.single.arguments as Map)['url'],
+      'https://app.provider.example',
+    );
 
     await t.tap(find.text('Kody PKD'));
     await t.pumpAndSettle();

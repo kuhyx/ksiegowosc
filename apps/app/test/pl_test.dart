@@ -74,29 +74,32 @@ void main() {
     );
   });
 
-  test("a month's checks beside the provider (Kontrola, Miesiące obok biura)", () {
-    expect(
-      pl('ryczałt 2026-11 due 2026-12-21'),
-      'Ryczałt 2026-11, termin 2026-12-21',
-    );
-    expect(pl('KPiR income 2026-11'), 'KPiR przychód 2026-11');
-    expect(pl('KPiR costs 2026-11'), 'KPiR koszty 2026-11');
-    expect(pl('cannot build: x'), 'nie da się zbudować: x');
-    expect(pl('no company.json'), 'brak company.json');
-    expect(
-      [
-        for (final t in ['built', 'same XML', 'XML differs', 'KSeF copy'])
-          pl(t),
-      ],
-      ['zbudowana', 'ten sam XML', 'XML się różni', 'kopia KSeF'],
-    );
-    expect(
-      [
-        for (final t in ['none', 'failed', 'no invoices this month']) pl(t),
-      ],
-      ['brak', 'błąd', 'brak faktur w tym miesiącu'],
-    );
-  });
+  test(
+    "a month's checks beside the provider (Kontrola, Miesiące obok biura)",
+    () {
+      expect(
+        pl('ryczałt 2026-11 due 2026-12-21'),
+        'Ryczałt 2026-11, termin 2026-12-21',
+      );
+      expect(pl('KPiR income 2026-11'), 'KPiR przychód 2026-11');
+      expect(pl('KPiR costs 2026-11'), 'KPiR koszty 2026-11');
+      expect(pl('cannot build: x'), 'nie da się zbudować: x');
+      expect(pl('no company.json'), 'brak company.json');
+      expect(
+        [
+          for (final t in ['built', 'same XML', 'XML differs', 'KSeF copy'])
+            pl(t),
+        ],
+        ['zbudowana', 'ten sam XML', 'XML się różni', 'kopia KSeF'],
+      );
+      expect(
+        [
+          for (final t in ['none', 'failed', 'no invoices this month']) pl(t),
+        ],
+        ['brak', 'błąd', 'brak faktur w tym miesiącu'],
+      );
+    },
+  );
 
   test('a text with an unknown part stays as the server sent it', () {
     expect(pl('something new'), 'something new');

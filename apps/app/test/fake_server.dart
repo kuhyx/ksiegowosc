@@ -177,6 +177,17 @@ class FakeServer {
           return http.Response('{"error":"x"}', bankLinkStatus);
         }
         return ok({'bank': 'UniCredit', 'url': 'https://bank.example/login'});
+      case '/api/savings':
+        return ok({
+          'today': '2026-12-18',
+          'bank': null,
+          'caps': <Object?>[],
+          'wait': {'items': <Object?>[], 'dropped': 0, 'saved': 0},
+          'allegro': null,
+          'notes': [
+            {'title': 'Notatka testowa', 'text': 'Tekst.'},
+          ],
+        });
       case '/api/balance':
         if (balanceMode == 'fail') return http.Response('{"error":"x"}', 500);
         return ok(

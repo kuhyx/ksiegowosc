@@ -11,6 +11,7 @@ import { formsRoute } from "./forms-route";
 import { booksRoute } from "./books-route";
 import { type NoteFiles, noteRoute, phoneRoute } from "./note-route";
 import { balanceRoute } from "./balance-route";
+import { type SavingsDeps, savingsRoute } from "./savings-route";
 import { type FileFolders, filesRoute } from "./files-route";
 import { type InvoiceDeps, invoiceRoute } from "./invoice-route";
 import { type OfficialDeps, officialRoute } from "./official-route";
@@ -57,6 +58,8 @@ export interface AppOpts {
   backups?: string;
   /** ~/.local/share/ksiegowosc/bank: where GET /bank/callback hands the bank's code to `bank link`. */
   bank?: string;
+  /** The Oszczędzanie tab (savings-route.ts, tools/bank/src/savings.ts); none: the route says 503. */
+  savings?: SavingsDeps;
   /** The bank link renewed from the phone (tools/bank/src/relink.ts); none: GET /api/bank says not ready. */
   relink?: Relink;
   /** The contract with the client (~/.config/ksiegowosc/contract.json): /api/forms takes its rates as the revenue, and the
@@ -123,6 +126,7 @@ export function createApp(src: Source, auth: Auth, opts: AppOpts = {}): Hono {
   planRoute(app, { today: src.today });
   phoneRoute(app, opts.notes);
   balanceRoute(app, opts.bank);
+  savingsRoute(app, opts.savings);
   bankLinkRoute(app, opts.relink);
   filesRoute(app, opts.files);
   invoiceRoute(app, opts.invoices && { ...opts.invoices, load: () => src.load(), today: src.today });

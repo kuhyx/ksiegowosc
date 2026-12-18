@@ -60,6 +60,8 @@ export function paths(home: string) {
     caps: join(conf, "caps.json"), capNote: join(home, ".local/share/ksiegowosc/caps/note.txt"),
     /** `bank wait`: the things you sleep on before buying, and the note for those whose night has passed. */
     wait: join(conf, "wait.json"), waitNote: join(home, ".local/share/ksiegowosc/wait/note.txt"),
+    /** `bank allegro`: the Allegro orders pasted so far; savings.json: your own notes for the app's Oszczędzanie tab. */
+    allegro: join(home, ".local/share/ksiegowosc/allegro/orders.json"), savings: join(conf, "savings.json"),
     eb: {
       conf: join(conf, "enablebanking.json"), pem: join(conf, "enablebanking.pem"), session: join(conf, "enablebanking-session.json"),
       pending: join(bank, "eb-pending.json"), callback: join(bank, "eb-callback.json"),

@@ -28,6 +28,8 @@
 - `GET /api/taxes` gives the ZUS, PIT and VAT of last month.
 - It marks each one paid, or gives the day to pay it.
 - `GET /api/balance` gives the cash on the firm's bank account.
+- `GET /api/savings` gives the `Oszczędzanie` tab: the bank lines, the limits, the wait list, Allegro and your notes.
+- `POST /api/savings/allegro` with `{ text }` adds the orders of the Allegro page you copied.
 - It reads the bank lines that `bank` saved, and asks the bank nothing.
 - It takes the sum left after the last line.
 - `GET /api/bank` says when the bank link ends.

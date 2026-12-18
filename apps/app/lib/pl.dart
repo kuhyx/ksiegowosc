@@ -269,7 +269,8 @@ const _fixed = {
   'e-Urząd Skarbowy and eZUS show no debt you did not expect.':
       'e-Urząd Skarbowy i eZUS nie pokazują długu, którego się nie '
       'spodziewasz.',
-  '3 clean months in a row vs the provider': '3 czyste miesiące z rzędu wobec biura',
+  '3 clean months in a row vs the provider':
+      '3 czyste miesiące z rzędu wobec biura',
   'a whole month on both test servers':
       'Cały miesiąc na obu serwerach testowych',
   'a restore test in the last 40 days, no file lost':

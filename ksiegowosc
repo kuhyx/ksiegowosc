@@ -7,7 +7,7 @@ cmd="${1:-help}"
 [[ $# -gt 0 ]] && shift
 case "$cmd" in
   backup) exec bun tools/backup/src/cli.ts "$@" ;;                 # backup offsite | run | status | remote-test | restore | restore-line
-  bank) exec bun tools/bank/src/cli.ts "$@" ;;                     # bank link | switch | unlink | fetch | import | report [YYYY-MM] | sums | spend [MONTHS] | spend find WORDS | cap [WORDS ZL|off] | wait [WORDS [ZL]|bought|drop]
+  bank) exec bun tools/bank/src/cli.ts "$@" ;;                     # bank link | switch | unlink | fetch | import | report [YYYY-MM] | sums | spend [MONTHS] | spend find WORDS | cap [WORDS ZL|off] | wait [WORDS [ZL]|bought|drop] | allegro FILE
   go-live) exec bun tools/golive/src/cli.ts "$@" ;;               # go-live ksef | off ksef | status: sending to the real KSeF, by you only
   ksef) exec bun tools/golive/src/ksef-cli.ts "$@" ;;              # ksef read-key | read-key off | status: a key that only reads
   pesel) exec bun tools/provider-export/src/pesel-cli.ts "$@" ;;
@@ -44,6 +44,7 @@ ksiegowosc bank spend [MONTHS]     where the money goes, what repeats, ideas to 
 ksiegowosc bank spend find WORDS   the lines that name WORDS, and their sum
 ksiegowosc bank cap WORDS ZL       a monthly limit (e.g. cap zabka 250); the morning note warns near or over it
 ksiegowosc bank wait WORDS [ZL]    sleep on a buy (e.g. wait jeans 229); the next morning the note asks: bought or drop?
+ksiegowosc bank allegro FILE       adds your Allegro orders (the page "Kupione", copied whole) to the app's Oszczędzanie tab
 ksiegowosc simulate           check the tax code: official examples and a made-up year against a reference (dry)
 ksiegowosc phone-code         a one-time code to add the phone's passkey
 ksiegowosc due | pay | pit36 | check | dra | export | remind ...   (the provider tools, see README)

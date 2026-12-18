@@ -82,3 +82,39 @@ ksiegowosc bank wait jeans 229     # sleep on a buy; the next morning the note a
 - Each drop adds its price to what the list has saved.
 - `bank wait` shows the list, and the sum it has saved.
 - It does not see the shop: it knows only what you put on the list.
+
+## It reads what you bought on Allegro
+
+```sh
+ksiegowosc bank allegro list.txt   # adds the orders of the page you copied
+```
+
+- Allegro has no API for what you bought, and its mails go elsewhere.
+- So you open `allegro.pl/moje-allegro/zakupy/kupione`.
+- You press `Pokaż więcej` till the list ends.
+- Then you copy the whole page: `Ctrl+A`, `Ctrl+C`.
+- You save it to a file, or paste it in the box at the foot of the tab.
+- The tool reads each order: the day, the title, the sum and the items.
+- It skips an order that says `Zakup anulowany`.
+- A paste adds only the new orders, so you may paste the same page twice.
+- Two same orders on one day stay two.
+- It keeps the orders in `~/.local/share/ksiegowosc/allegro/orders.json`, for you alone.
+- Words in the name of an item give it a group, such as clothes or keyboards.
+- It finds a thing you bought on more than one day, under a new name too.
+- A mark like `K120` makes two names one thing.
+- When you paid more than your own low price, it says how much you lost.
+
+## The app shows it all in one tab
+
+- The tab `Oszczędzanie` reads the bank lines, the limits, the wait list and the Allegro orders.
+- The bank part comes by itself with the daily fetch.
+- The Allegro part comes when you paste the page again.
+- On top, it shows the sum you spent in a month and in a year.
+- Bars show each month, split in the five big groups and the rest.
+- Tables show the groups, the payees and the bills that come back.
+- The hints to cut come first, the big ones on top.
+- Your own notes come from `~/.config/ksiegowosc/savings.json`.
+- Each note has a `title`, a `text` and, if you like, a `save`.
+- There you keep what you found out and chose, in your words.
+- The file stays on this PC; the app only shows it.
+- The tab works with no net too: the phone keeps the last copy.

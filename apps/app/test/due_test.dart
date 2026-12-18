@@ -57,36 +57,39 @@ void main() {
     expect(daysLabel(-2), '2 dni temu');
   });
 
-  test("to set aside: open sums due within 40 days, ours or else the provider's", () {
-    DueRow row(String date, {int? amount, int? inf, bool done = false}) =>
-        DueRow(
-          date: date,
-          kind: 'ZUS',
-          what: 'pay',
-          check: '',
-          amount: amount,
-          provider: inf == null
-              ? null
-              : ProviderSide(amount: inf, status: 'x', done: done),
-        );
-    final d = DueList(
-      today: '2026-12-09',
-      rows: [
-        row('2026-12-21', amount: 100),
-        row('2026-12-22', inf: 50),
-        row('2026-12-23', amount: 7, inf: 7, done: true),
-        row('2026-12-31'), // a filing: no sum
-        row('2027-01-18', amount: 1), // 40 days on: still in
-        row('2027-01-19', amount: 1000), // 41 days on: later
-      ],
-    );
-    final a = toSetAside(d);
-    expect(a.sum, 151);
-    expect(a.rows.map((r) => r.date), [
-      '2026-12-21',
-      '2026-12-22',
-      '2027-01-18',
-    ]);
-    expect(toSetAside(const DueList(today: '2026-12-09', rows: [])).sum, 0);
-  });
+  test(
+    "to set aside: open sums due within 40 days, ours or else the provider's",
+    () {
+      DueRow row(String date, {int? amount, int? inf, bool done = false}) =>
+          DueRow(
+            date: date,
+            kind: 'ZUS',
+            what: 'pay',
+            check: '',
+            amount: amount,
+            provider: inf == null
+                ? null
+                : ProviderSide(amount: inf, status: 'x', done: done),
+          );
+      final d = DueList(
+        today: '2026-12-09',
+        rows: [
+          row('2026-12-21', amount: 100),
+          row('2026-12-22', inf: 50),
+          row('2026-12-23', amount: 7, inf: 7, done: true),
+          row('2026-12-31'), // a filing: no sum
+          row('2027-01-18', amount: 1), // 40 days on: still in
+          row('2027-01-19', amount: 1000), // 41 days on: later
+        ],
+      );
+      final a = toSetAside(d);
+      expect(a.sum, 151);
+      expect(a.rows.map((r) => r.date), [
+        '2026-12-21',
+        '2026-12-22',
+        '2027-01-18',
+      ]);
+      expect(toSetAside(const DueList(today: '2026-12-09', rows: [])).sum, 0);
+    },
+  );
 }

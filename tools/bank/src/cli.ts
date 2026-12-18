@@ -10,18 +10,20 @@
 //   bun tools/bank/src/cli.ts spend [MONTHS] | spend find WORDS   where the money goes, what repeats, ideas to cut (docs/spending.md)
 //   bun tools/bank/src/cli.ts cap [WORDS ZL | WORDS off]  monthly limits (e.g. cap zabka 250); fetch writes the note remind shows
 //   bun tools/bank/src/cli.ts wait [WORDS [ZL] | WORDS bought | WORDS drop]  sleep on a buy; the morning note asks the next day
+//   bun tools/bank/src/cli.ts allegro FILE           adds the orders of the copied Allegro page "Kupione" (the app's Oszczędzanie tab)
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { formatPln, gr, taxMicroAccount } from "@ksiegowosc/domain";
 import { dueRows } from "@ksiegowosc/provider-export/due";
 import { payIds } from "@ksiegowosc/provider-export/pay";
-import { formOf, latestSnapshot, loadBooks, readJson } from "@ksiegowosc/provider-export/snapshot";
+import { latestSnapshot, loadBooks, readJson } from "@ksiegowosc/provider-export/snapshot";
 import { type Invoice, formatReport, mask, matchBank, monthSums } from "./match";
 import { type BankOp, decode, mergeOps, parseMbankCsv } from "./mbank";
 import { fetchCmd, linkCmd, unlinkCmd } from "./link-cli";
 import { type Io, defaultIo, open, paths, readJ, save, settingsOf, today as todayOf } from "./io";
-import { classify } from "./classify";
-import { capNotes, capRows, findLines, formatCaps, formatSpend, spend } from "./spend";
+import { importAllegro, spendData } from "./savings";
+import { capNotes, capRows, findLines, formatCaps } from "./caps";
+import { formatSpend, spend } from "./spend";
 import { type WaitList, emptyWait, formatWait, waitEdit, waitNotes } from "./wait";
 
 /** mBank names its export aaaabbbb_yymmdd_hhmmss.csv; take the newest such file in Downloads. */
@@ -30,27 +32,6 @@ function newestExport(home: string): string | undefined {
   if (!existsSync(dl)) return undefined;
   return readdirSync(dl).filter((n) => /^\d{8}_\d{6}_\d{6}\.csv$/i.test(n) || /mbank.*\.csv$/i.test(n))
     .map((n) => join(dl, n)).sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0];
-}
-
-/** For `spend`: the lines of each account (ops.json and the ones moved aside), with your name, the dues, the booked costs. */
-function spendData(home: string) {
-  const P = paths(home);
-  const byAcc = new Map<string, BankOp[]>();
-  for (const f of existsSync(P.bank) ? readdirSync(P.bank).filter((n) => /^ops(-.+)?\.json$/.test(n)) : []) {
-    const s = readJ(join(P.bank, f)) as { account?: string; ops: BankOp[] };
-    byAcc.set(s.account ?? f, mergeOps(byAcc.get(s.account ?? f) ?? [], s.ops).ops);
-  }
-  const dir = latestSnapshot(P.snapshots);
-  const arr = (f: string): any[] => (dir && existsSync(join(dir, f)) ? readJson(dir, f) : []);
-  const dues = ["income_taxes.json", "insurance_fees.json", "saf_v7_files.json"].flatMap(arr)
-    .map((d) => ({ date: String(d.payment_date), amount: gr(Number(d.real_pay || d.to_pay_price || d.sum_amount_price || d.tax_to_pay_price || 0)) }))
-    .filter((d) => d.amount > 0);
-  const costs = arr("costs.json").map((c) => ({ seller: String(c.seller_name ?? ""), date: String(c.issue_date) }));
-  const owners = existsSync(P.company) ? [String(readJ(P.company).name ?? "")] : [];
-  const ops = [...byAcc.values()].flat();
-  const year = ops.map((o) => o.date).sort().at(-1)?.slice(0, 4) ?? "";
-  const form = existsSync(P.settings) ? formOf(settingsOf(home), year) : "";
-  return { lines: classify(ops, owners, dues), accounts: byAcc.size, costs, form };
 }
 
 /** `bank cap` and the daily fetch: the limits of this month; the note for remind while one needs you, else none. */
@@ -168,10 +149,14 @@ export async function run(argv: string[], io: Io = defaultIo()): Promise<number>
     caps(io, today, false);
   } else if (cmd === "wait") {
     waits(io, args, false);
+  } else if (cmd === "allegro") {
+    if (!args[0]) throw new Error("usage: bank allegro FILE (the page allegro.pl/moje-allegro/zakupy/kupione, copied whole)");
+    const r = importAllegro(io.home, readFileSync(args[0], "utf8"));
+    io.log(`${r.found} orders in the page, ${r.added} new; ${r.orders} saved in ${paths(io.home).allegro}`);
   } else if (cmd === "sums") {
     for (const m of monthSums(load().ops)) io.log(`${m.month}  ${m.currency}  in ${formatPln(m.in).padStart(11)}  out ${formatPln(m.out).padStart(11)}  (${m.n} lines)`);
   } else {
-    io.error("usage: cli.ts link [BANK] [business|personal] | switch [NUMBER|told] | unlink [NEXT] | fetch [quiet] | import [FILE.csv ...] | report [YYYY-MM] | sums | spend [MONTHS] | spend find WORDS | cap [WORDS ZL|WORDS off] | wait [WORDS [ZL]|WORDS bought|WORDS drop]");
+    io.error("usage: cli.ts link [BANK] [business|personal] | switch [NUMBER|told] | unlink [NEXT] | fetch [quiet] | import [FILE.csv ...] | report [YYYY-MM] | sums | spend [MONTHS] | spend find WORDS | cap [WORDS ZL|WORDS off] | wait [WORDS [ZL]|WORDS bought|WORDS drop] | allegro FILE");
     return 2;
   }
   return 0;

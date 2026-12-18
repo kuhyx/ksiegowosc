@@ -3,7 +3,8 @@ import { expect, test } from "bun:test";
 import { gr } from "@ksiegowosc/domain";
 import type { BankOp } from "./mbank";
 import { type Line, classify, payee, person } from "./classify";
-import { capNotes, capRows, findLines, fmt, formatCaps, formatSpend, spend } from "./spend";
+import { capNotes, capRows, findLines, formatCaps } from "./caps";
+import { fmt, formatSpend, spend } from "./spend";
 
 let n = 0;
 const op = (date: string, zl: number, title: string, party = ""): BankOp =>

@@ -10,6 +10,7 @@ import { gateData } from "@ksiegowosc/test-month/gate-cli";
 import { readContract } from "@ksiegowosc/provider-export/contract";
 import { defaultIo } from "@ksiegowosc/bank/io";
 import { relinkFinish, relinkStart, relinkState } from "@ksiegowosc/bank/relink";
+import { importAllegro, savings } from "@ksiegowosc/bank/savings";
 import { type AppOpts, createApp, type Source } from "./app";
 import { ask, readKey } from "./ask";
 import { askCli, findClaude } from "./ask-cli";
@@ -86,6 +87,7 @@ export function serverParts(deps: MainDeps = {}): { src: Source; auth: AuthConfi
     checklist: join(home, ".config/ksiegowosc/checklist.json"),
     backups: join(home, "data/ksiegowosc-backups"),
     bank: join(home, ".local/share/ksiegowosc/bank"),
+    savings: { get: () => savings(home, Date.now()), importAllegro: (text) => importAllegro(home, text) },
     relink: { state: () => relinkState(bankIo()), start: () => relinkStart(bankIo()), finish: (code) => relinkFinish(bankIo(), code) },
     notes: { note: join(home, ".local/share/ksiegowosc/note.json"), phones: join(home, ".local/share/ksiegowosc/phones.json") },
     files: firmFolders(join(home, ".local/share/ksiegowosc")),

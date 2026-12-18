@@ -12,6 +12,7 @@ import 'package:ksiegowosc_app/files.dart';
 import 'package:ksiegowosc_app/guide.dart';
 import 'package:ksiegowosc_app/offline.dart';
 import 'package:ksiegowosc_app/outbox.dart';
+import 'package:ksiegowosc_app/savings_api.dart';
 import 'package:ksiegowosc_app/steps.dart';
 
 /// The copy is fetched again after an hour, at the soonest.
@@ -72,6 +73,7 @@ Future<bool> prefetch(
     api.firm,
     api.pit36,
     api.forms,
+    api.savings,
   ]) {
     await get(f);
     if (api.offline.value != null) return false;

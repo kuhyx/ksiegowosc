@@ -112,6 +112,10 @@ void main() {
     expect(find.text('/TI/N1/OKR/26M11/SFP/PIT4R/'), findsOneWidget);
     expect(find.text('PIT4R'), findsOneWidget);
 
+    await t.tap(find.text('Oszczędzanie'));
+    await t.pumpAndSettle();
+    expect(find.text('Notatka testowa'), findsOneWidget);
+
     await t.tap(find.text('Kontrola'));
     await t.pumpAndSettle();
     // The tab shows what is left of leaving the provider (no heading, the done
