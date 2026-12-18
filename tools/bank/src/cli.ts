@@ -21,7 +21,7 @@ import { type Invoice, formatReport, mask, matchBank, monthSums } from "./match"
 import { type BankOp, decode, mergeOps, parseMbankCsv } from "./mbank";
 import { fetchCmd, linkCmd, unlinkCmd } from "./link-cli";
 import { type Io, defaultIo, open, paths, readJ, save, settingsOf, today as todayOf } from "./io";
-import { importAllegro, spendData } from "./savings";
+import { allegroNote, importAllegro, spendData } from "./savings";
 import { capNotes, capRows, findLines, formatCaps } from "./caps";
 import { formatSpend, spend } from "./spend";
 import { type WaitList, emptyWait, formatWait, waitEdit, waitNotes } from "./wait";
@@ -78,6 +78,7 @@ export async function run(argv: string[], io: Io = defaultIo()): Promise<number>
     waits(io, [], true); // first: a bank hiccup must not hide it
     await fetchCmd(io, args[0] === "quiet");
     caps(io, today, true);
+    allegroNote(io.home, io.now());
   } else if (cmd === "import" &&!args.length && (await fetchCmd(io, true))) {
     io.log("next: ksiegowosc bank report");
   } else if (cmd === "import") {

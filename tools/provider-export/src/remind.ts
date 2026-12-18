@@ -41,7 +41,7 @@ export const isStale = (names: string[], now: number, hours = 20) => {
 
 /**
  * The lines tools leave for the note in ~/.local/share/ksiegowosc/<tool>/note.txt: bank (the link ends), caps (a monthly limit),
- * wait (a buy you slept on),
+ * wait (a buy you slept on), allegro (the last paste of the orders is over 30 days old),
  * health-cap (a new 19% cap) and plan (each step of Kontrola's timeline, apps/server/src/plan-notes.ts). Each tool writes its file and removes it once all is well.
  */
 export function toolNotes(root = join(homedir(), ".local/share/ksiegowosc")): string[] {

@@ -1,10 +1,10 @@
 // The Oszczędzanie tab's answer, from a temp home with made-up lines, limits, a wait list, orders and notes.
 import { expect, test } from "bun:test";
-import { mkdirSync, mkdtempSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { PAGE } from "./fake-allegro";
-import { importAllegro, savings } from "./savings";
+import { allegroNote, importAllegro, savings } from "./savings";
 
 const NOW = Date.parse("2026-12-18T09:00:00Z");
 const home = () => mkdtempSync(join(tmpdir(), "ks-sav-"));
@@ -62,4 +62,18 @@ test("importAllegro: new orders added once, saved private; a page with none is a
   expect(importAllegro(h, PAGE)).toEqual({ found: 4, added: 0, orders: 4 });
   expect(statSync(join(h, ".local/share/ksiegowosc/allegro/orders.json")).mode & 0o777).toBe(0o600);
   expect(() => importAllegro(h, "hello")).toThrow(/no Allegro orders/);
+});
+
+test("allegroNote: none with no orders or a paste within 30 days; then a line in the note; a paste removes it", () => {
+  const h = home(), note = join(h, ".local/share/ksiegowosc/allegro/note.txt"), now = Date.now();
+  expect(allegroNote(h, now)).toBeUndefined();
+  importAllegro(h, PAGE);
+  expect(allegroNote(h, now + 30 * 86_400_000)).toBeUndefined();
+  expect(existsSync(note)).toBe(false);
+  expect(allegroNote(h, now + 31 * 86_400_000)).toMatch(/^allegro: last pasted 31 days ago; Oszczędzanie tab: "Otwórz Allegro"/);
+  expect(readFileSync(note, "utf8")).toMatch(/31 days ago.*\n$/);
+  expect(statSync(note).mode & 0o777).toBe(0o600);
+  utimesSync(join(h, ".local/share/ksiegowosc/allegro/orders.json"), new Date(now - 40 * 86_400_000), new Date(now - 40 * 86_400_000));
+  importAllegro(h, PAGE);
+  expect(existsSync(note)).toBe(false);
 });

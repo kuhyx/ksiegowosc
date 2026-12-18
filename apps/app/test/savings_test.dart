@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart' hide fail;
 import 'package:ksiegowosc_app/savings.dart';
 import 'package:ksiegowosc_app/ui/savings_screen.dart';
@@ -262,6 +263,17 @@ void main() {
     await show(t, SavingsScreen(api: api, onSignedOut: () => out++));
     expect(find.text('Jeszcze nic'), findsOneWidget);
     expect(find.text('Dodaj zakupy z Allegro'), findsOneWidget);
+    final launched = <Object?>[];
+    const channel = MethodChannel('plugins.flutter.io/url_launcher');
+    final m = t.binding.defaultBinaryMessenger
+      ..setMockMethodCallHandler(channel, (call) async {
+        launched.add((call.arguments as Map)['url']);
+        return true;
+      });
+    addTearDown(() => m.setMockMethodCallHandler(channel, null));
+    await t.tap(find.text('Otwórz Allegro'));
+    await t.pump();
+    expect(launched, ['https://allegro.pl/moje-allegro/zakupy/kupione']);
     final add = find.widgetWithText(FilledButton, 'Dodaj zamówienia');
     expect(t.widget<FilledButton>(add).onPressed, isNull);
     await t.enterText(find.byType(TextField), 'strona');

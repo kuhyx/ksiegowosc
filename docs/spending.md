@@ -103,6 +103,9 @@ ksiegowosc bank allegro list.txt   # adds the orders of the page you copied
 - It finds a thing you bought on more than one day, under a new name too.
 - A mark like `K120` makes two names one thing.
 - When you paid more than your own low price, it says how much you lost.
+- Then you need only the new orders: click `Pokaż więcej` till you see the ones you added.
+- The key `Otwórz Allegro` in the tab opens that page.
+- When the last paste is over 30 days old, the morning note asks for a new one.
 
 ## The app shows it all in one tab
 
