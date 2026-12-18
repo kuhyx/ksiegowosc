@@ -65,15 +65,17 @@ test("importAllegro: new orders added once, saved private; a page with none is a
 });
 
 test("allegroNote: none with no orders or a paste within 30 days; then a line in the note; a paste removes it", () => {
-  const h = home(), note = join(h, ".local/share/ksiegowosc/allegro/note.txt"), now = Date.now();
+  const h = home(), note = join(h, ".local/share/ksiegowosc/allegro/note.txt"), orders = join(h, ".local/share/ksiegowosc/allegro/orders.json");
+  const now = NOW, at = (t: number) => utimesSync(orders, new Date(t), new Date(t));
   expect(allegroNote(h, now)).toBeUndefined();
   importAllegro(h, PAGE);
+  at(now);
   expect(allegroNote(h, now + 30 * 86_400_000)).toBeUndefined();
   expect(existsSync(note)).toBe(false);
   expect(allegroNote(h, now + 31 * 86_400_000)).toMatch(/^allegro: last pasted 31 days ago; Oszczędzanie tab: "Otwórz Allegro"/);
   expect(readFileSync(note, "utf8")).toMatch(/31 days ago.*\n$/);
   expect(statSync(note).mode & 0o777).toBe(0o600);
-  utimesSync(join(h, ".local/share/ksiegowosc/allegro/orders.json"), new Date(now - 40 * 86_400_000), new Date(now - 40 * 86_400_000));
+  at(now - 40 * 86_400_000);
   importAllegro(h, PAGE);
   expect(existsSync(note)).toBe(false);
 });
