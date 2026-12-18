@@ -72,8 +72,8 @@ test("allegroNote: none with no orders or a paste within 30 days; then a line in
   at(now);
   expect(allegroNote(h, now + 30 * 86_400_000)).toBeUndefined();
   expect(existsSync(note)).toBe(false);
-  expect(allegroNote(h, now + 31 * 86_400_000)).toMatch(/^allegro: last pasted 31 days ago; Oszczędzanie tab: "Otwórz Allegro"/);
-  expect(readFileSync(note, "utf8")).toMatch(/31 days ago.*\n$/);
+  expect(allegroNote(h, now + 31 * 86_400_000)).toMatch(/^allegro: no new orders for 31 days \(Helium logged out of Allegro\?\); log in there, or Oszczędzanie tab: "Otwórz Allegro"/);
+  expect(readFileSync(note, "utf8")).toMatch(/31 days .*\n$/);
   expect(statSync(note).mode & 0o777).toBe(0o600);
   at(now - 40 * 86_400_000);
   importAllegro(h, PAGE);
