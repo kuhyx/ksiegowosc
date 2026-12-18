@@ -7,7 +7,7 @@ cmd="${1:-help}"
 [[ $# -gt 0 ]] && shift
 case "$cmd" in
   backup) exec bun tools/backup/src/cli.ts "$@" ;;                 # backup offsite | run | status | remote-test | restore | restore-line
-  bank) exec bun tools/bank/src/cli.ts "$@" ;;                     # bank link | switch | unlink | fetch | import | report [YYYY-MM] | sums
+  bank) exec bun tools/bank/src/cli.ts "$@" ;;                     # bank link | switch | unlink | fetch | import | report [YYYY-MM] | sums | spend [MONTHS] | spend find WORDS
   go-live) exec bun tools/golive/src/cli.ts "$@" ;;               # go-live ksef | off ksef | status: sending to the real KSeF, by you only
   ksef) exec bun tools/golive/src/ksef-cli.ts "$@" ;;              # ksef read-key | read-key off | status: a key that only reads
   pesel) exec bun tools/provider-export/src/pesel-cli.ts "$@" ;;
@@ -40,6 +40,8 @@ ksiegowosc bank switch        move the firm off the provider account, step by st
 ksiegowosc bank link [BANK]   once: read-only PSD2 access (mBank; UniCredit, the provider account, refuses it; then the daily timer fetches)
 ksiegowosc bank import        new mBank lines (over PSD2 when linked, else the newest CSV in ~/Downloads)
 ksiegowosc bank report [YYYY-MM]   taxes, ZUS and invoices the bank shows paid
+ksiegowosc bank spend [MONTHS]     where the money goes, what repeats, ideas to cut (docs/spending.md)
+ksiegowosc bank spend find WORDS   the lines that name WORDS, and their sum
 ksiegowosc simulate           check the tax code: official examples and a made-up year against a reference (dry)
 ksiegowosc phone-code         a one-time code to add the phone's passkey
 ksiegowosc due | pay | pit36 | check | dra | export | remind ...   (the provider tools, see README)

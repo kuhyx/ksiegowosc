@@ -68,6 +68,7 @@ bun apps/server/src/main.ts                       # it starts the app's server f
 bun tools/legal-rag/src/cli.ts search <words>    # it finds the law on a point, with its source (docs/agent.md)
 bun tools/bank/src/cli.ts import                 # it reads the last mBank CSV (docs/bank.md)
 bun tools/bank/src/cli.ts report                 # it shows which tax, ZUS and invoice the bank shows paid
+bun tools/bank/src/cli.ts spend                  # it shows where your cash goes, and hints to cut (docs/spending.md)
 ```
 
 The file `~/.config/ksiegowosc/provider-api-key` (mode 600) holds the key.
@@ -95,6 +96,7 @@ So we keep it out of the repo, in a mode 700 folder.
 - `apps/app` shows them on screen, with Flutter, on the PC and the phone.
 - `tools/legal-rag` holds the library of the tax agent, and its tools (`docs/agent.md`).
 - `tools/bank` tests the books with the mBank history (`docs/bank.md`).
+- `tools/bank` also shows where your cash goes (`docs/spending.md`).
 - `ksiegowosc simulate` checks our tax code on sums with a known end (`docs/simulate.md`).
 - `scripts/coverage-gate.ts` makes each commit wait for full test coverage (`docs/coverage.md`).
 - `docs/ux-gaps.md` sets our app next to the provider app.

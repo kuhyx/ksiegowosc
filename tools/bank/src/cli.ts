@@ -7,16 +7,19 @@
 //   bun tools/bank/src/cli.ts import [FILE.csv ...]  no FILE: fetch when linked, else the newest mBank CSV in ~/Downloads (none fresh: opens mBank, waits)
 //   bun tools/bank/src/cli.ts report [YYYY-MM]        taxes/ZUS paid, invoices paid, what does not add up
 //   bun tools/bank/src/cli.ts sums                    money in and out per month
+//   bun tools/bank/src/cli.ts spend [MONTHS] | spend find WORDS   where the money goes, what repeats, ideas to cut (docs/spending.md)
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { formatPln, gr, taxMicroAccount } from "@ksiegowosc/domain";
 import { dueRows } from "@ksiegowosc/provider-export/due";
 import { payIds } from "@ksiegowosc/provider-export/pay";
-import { latestSnapshot, loadBooks, readJson } from "@ksiegowosc/provider-export/snapshot";
+import { formOf, latestSnapshot, loadBooks, readJson } from "@ksiegowosc/provider-export/snapshot";
 import { type Invoice, formatReport, mask, matchBank, monthSums } from "./match";
 import { type BankOp, decode, mergeOps, parseMbankCsv } from "./mbank";
 import { fetchCmd, linkCmd, unlinkCmd } from "./link-cli";
-import { type Io, defaultIo, open, paths, settingsOf, today as todayOf } from "./io";
+import { type Io, defaultIo, open, paths, readJ, settingsOf, today as todayOf } from "./io";
+import { classify } from "./classify";
+import { findLines, formatSpend, spend } from "./spend";
 
 /** mBank names its export aaaabbbb_yymmdd_hhmmss.csv; take the newest such file in Downloads. */
 function newestExport(home: string): string | undefined {
@@ -24,6 +27,27 @@ function newestExport(home: string): string | undefined {
   if (!existsSync(dl)) return undefined;
   return readdirSync(dl).filter((n) => /^\d{8}_\d{6}_\d{6}\.csv$/i.test(n) || /mbank.*\.csv$/i.test(n))
     .map((n) => join(dl, n)).sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0];
+}
+
+/** For `spend`: the lines of each account (ops.json and the ones moved aside), with your name, the dues, the booked costs. */
+function spendData(home: string) {
+  const P = paths(home);
+  const byAcc = new Map<string, BankOp[]>();
+  for (const f of existsSync(P.bank) ? readdirSync(P.bank).filter((n) => /^ops(-.+)?\.json$/.test(n)) : []) {
+    const s = readJ(join(P.bank, f)) as { account?: string; ops: BankOp[] };
+    byAcc.set(s.account ?? f, mergeOps(byAcc.get(s.account ?? f) ?? [], s.ops).ops);
+  }
+  const dir = latestSnapshot(P.snapshots);
+  const arr = (f: string): any[] => (dir && existsSync(join(dir, f)) ? readJson(dir, f) : []);
+  const dues = ["income_taxes.json", "insurance_fees.json", "saf_v7_files.json"].flatMap(arr)
+    .map((d) => ({ date: String(d.payment_date), amount: gr(Number(d.real_pay || d.to_pay_price || d.sum_amount_price || d.tax_to_pay_price || 0)) }))
+    .filter((d) => d.amount > 0);
+  const costs = arr("costs.json").map((c) => ({ seller: String(c.seller_name ?? ""), date: String(c.issue_date) }));
+  const owners = existsSync(P.company) ? [String(readJ(P.company).name ?? "")] : [];
+  const ops = [...byAcc.values()].flat();
+  const year = ops.map((o) => o.date).sort().at(-1)?.slice(0, 4) ?? "";
+  const form = existsSync(P.settings) ? formOf(settingsOf(home), year) : "";
+  return { lines: classify(ops, owners, dues), accounts: byAcc.size, costs, form };
 }
 
 /** The exit code; an error throws (exit 1 with its message), as before. */
@@ -98,10 +122,15 @@ export async function run(argv: string[], io: Io = defaultIo()): Promise<number>
     }
     io.log(formatReport(r));
     return r.warnings.length ? 1 : 0;
+  } else if (cmd === "spend") {
+    const x = spendData(io.home);
+    if (!x.lines.length) throw new Error("no bank data: run `import` first");
+    if (args[0] === "find") io.log(findLines(x.lines, args.slice(1).join(" ")));
+    else io.log(formatSpend(spend({ ...x, months: Number(args[0]) || 12 }), x.accounts));
   } else if (cmd === "sums") {
     for (const m of monthSums(load().ops)) io.log(`${m.month}  ${m.currency}  in ${formatPln(m.in).padStart(11)}  out ${formatPln(m.out).padStart(11)}  (${m.n} lines)`);
   } else {
-    io.error("usage: cli.ts link [BANK] [business|personal] | switch [NUMBER|told] | unlink [NEXT] | fetch [quiet] | import [FILE.csv ...] | report [YYYY-MM] | sums");
+    io.error("usage: cli.ts link [BANK] [business|personal] | switch [NUMBER|told] | unlink [NEXT] | fetch [quiet] | import [FILE.csv ...] | report [YYYY-MM] | sums | spend [MONTHS] | spend find WORDS");
     return 2;
   }
   return 0;

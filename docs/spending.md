@@ -1,0 +1,56 @@
+# The spend tool shows where your cash goes
+
+## You run it on the lines the bank tool got
+
+```sh
+ksiegowosc bank spend          # it reads the last 12 months
+ksiegowosc bank spend 3        # it reads the last 3 months
+ksiegowosc bank spend find zabka   # it lists each line with that word, and the sum
+```
+
+- It reads each `ops*.json` file in the bank folder.
+- So it sees all your linked accounts at once.
+- It sends no data out, and it can not pay.
+
+## Each line gets a group and a name
+
+- A list of words maps each shop to a group.
+- `phone` and `delivery` name two such groups.
+- For a card buy, the tool takes the name from the title.
+- The title holds the name at its start.
+- The tool puts a line to your own name in `own`.
+- It puts a top up of `Revolut` or `Wise` there too.
+- It does not count these lines as spent.
+- A line may pay a tax or `ZUS` sum from the books.
+- The tool puts that line in `tax`.
+- `mBank` rounds up each card buy and moves the rest to your goals.
+- The tool puts those lines in `savings`.
+- The tool puts a line to a name of a man in `people`.
+- It does the same for a name of a girl or a wife.
+- When a shop pays you back, the tool takes that sum off its group.
+
+## It lists the bills that come back each month
+
+- The tool marks a bill as one that comes back.
+- It needs a line with its name in 3 months or more.
+- For a shop, it needs the same sum each time, too.
+- The tool takes the mean of the last 3 months.
+- That mean gives the cost of a month.
+- It flags a bill that cost less at the start.
+- It flags a bill with no line in the last 45 days.
+- So you can check that bill by hand.
+
+## It gives you hints to cut
+
+- A firm that keeps your books costs you a fee each month.
+- When a bill goes up, it tells you to ask for the old price.
+- One phone firm takes two sums each month: do you need both lines?
+- You may pay the bill of a phone or an app as you.
+- The books then show no cost for it.
+- If the work needs it, a bill to the firm cuts your tax.
+- A firm took the same sum twice in 3 days: did it charge you twice?
+- The tool shows the fees of the bank.
+- It warns you of three or more health or car plans.
+- It shows what you spend on food to your door.
+- It shows the same for small shops and for meals out.
+- Each hint shows the sum it may save in a year, where it can.

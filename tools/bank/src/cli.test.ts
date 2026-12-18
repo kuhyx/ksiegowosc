@@ -110,3 +110,28 @@ test("report and sums: the bank against the newest provider snapshot; a month fi
   expect(existsSync(join(x.home, STORE))).toBe(true);
   x.done();
 });
+
+test("spend: every ops*.json, your name, the dues and costs of the newest snapshot; find; no data is an error", async () => {
+  const x = setup();
+  await expect(run(["spend"], x.io)).rejects.toThrow(/no bank data/);
+  const bank = ".local/share/ksiegowosc/bank/";
+  const op = (id: string, date: string, zl: number, title: string, party = "") =>
+    ({ id, date, kind: "PRZELEW WYCHODZĄCY", title, party, account: "", amount: Math.round(zl * 100), currency: "PLN" });
+  const orange = (id: string, date: string) => op(id, date, -60, "ORANGE.PL ZAKUP PRZY UŻYCIU KARTY");
+  x.put(`${bank}ops.json`, { account: ACC1, ops: [orange("a", "2026-09-10"), orange("b", "2026-10-10")] });
+  x.put(`${bank}ops-old.json`, { account: ACC1, ops: [orange("b", "2026-10-10"), orange("c", "2026-11-10"), op("d", "2026-11-12", -100, "Przelew", "Jan Testowy ul. Prosta 1")] });
+  x.put(`${bank}ops-firm.json`, { ops: [op("e", "2026-11-20", -512, "Transakcja kartą"), op("f", "2026-11-21", -30, "INFAKT.PL ZAKUP PRZY UŻYCIU KARTY")] });
+  x.put(".config/ksiegowosc/company.json", { name: "Jan Testowy" });
+  const snap = ".local/share/ksiegowosc/provider/2026-12-09/";
+  x.put(`${snap}income_taxes.json`, [{ payment_date: "2026-11-20", real_pay: 51_200 }, { payment_date: "2026-11-20", to_pay_price: 0 }]);
+  x.put(`${snap}costs.json`, [{ seller_name: "Infakt Sp. z o.o.", issue_date: "2026-11-21" }, { issue_date: "2026-01-01" }]);
+  expect(await run(["spend"], x.io)).toBe(0);
+  const out = x.out.at(-1)!;
+  expect(out).toStartWith("Spending 2026-09-10 .. 2026-11-21 (2.4 months, 2 accounts)");
+  expect(out).toContain("512 tax and ZUS, 100 moved to your own accounts");
+  expect(out).toContain("  ORANGE                         60.00        720  phone");
+  expect(out).not.toContain("INFAKT: ");
+  expect(await run(["spend", "find", "orange"], x.io)).toBe(0);
+  expect(x.out.at(-1)).toEndWith("3 lines, -180.00 zł");
+  x.done();
+});
