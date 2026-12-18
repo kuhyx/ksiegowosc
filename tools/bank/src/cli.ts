@@ -10,7 +10,7 @@
 //   bun tools/bank/src/cli.ts spend [MONTHS] | spend find WORDS   where the money goes, what repeats, ideas to cut (docs/spending.md)
 //   bun tools/bank/src/cli.ts cap [WORDS ZL | WORDS off]  monthly limits (e.g. cap zabka 250); fetch writes the note remind shows
 //   bun tools/bank/src/cli.ts wait [WORDS [ZL] | WORDS bought | WORDS drop]  sleep on a buy; the morning note asks the next day
-//   bun tools/bank/src/cli.ts allegro FILE           adds the orders of the copied Allegro page "Kupione" (the app's Oszczędzanie tab)
+//   bun tools/bank/src/cli.ts allegro FILE|setup     adds the orders of the copied Allegro page "Kupione" (the app's Oszczędzanie tab)
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { formatPln, gr, taxMicroAccount } from "@ksiegowosc/domain";
@@ -21,6 +21,7 @@ import { type Invoice, formatReport, mask, matchBank, monthSums } from "./match"
 import { type BankOp, decode, mergeOps, parseMbankCsv } from "./mbank";
 import { fetchCmd, linkCmd, unlinkCmd } from "./link-cli";
 import { type Io, defaultIo, open, paths, readJ, save, settingsOf, today as todayOf } from "./io";
+import { setup as setupAllegro } from "./allegro-host";
 import { allegroNote, importAllegro, spendData } from "./savings";
 import { capNotes, capRows, findLines, formatCaps } from "./caps";
 import { formatSpend, spend } from "./spend";
@@ -151,13 +152,14 @@ export async function run(argv: string[], io: Io = defaultIo()): Promise<number>
   } else if (cmd === "wait") {
     waits(io, args, false);
   } else if (cmd === "allegro") {
+    if (args[0] === "setup") return void setupAllegro(io.home).forEach((l) => io.log(l)), 0;
     if (!args[0]) throw new Error("usage: bank allegro FILE (the page allegro.pl/moje-allegro/zakupy/kupione, copied whole)");
     const r = importAllegro(io.home, readFileSync(args[0], "utf8"));
     io.log(`${r.found} orders in the page, ${r.added} new; ${r.orders} saved in ${paths(io.home).allegro}`);
   } else if (cmd === "sums") {
     for (const m of monthSums(load().ops)) io.log(`${m.month}  ${m.currency}  in ${formatPln(m.in).padStart(11)}  out ${formatPln(m.out).padStart(11)}  (${m.n} lines)`);
   } else {
-    io.error("usage: cli.ts link [BANK] [business|personal] | switch [NUMBER|told] | unlink [NEXT] | fetch [quiet] | import [FILE.csv ...] | report [YYYY-MM] | sums | spend [MONTHS] | spend find WORDS | cap [WORDS ZL|WORDS off] | wait [WORDS [ZL]|WORDS bought|WORDS drop] | allegro FILE");
+    io.error("usage: cli.ts link [BANK] [business|personal] | switch [NUMBER|told] | unlink [NEXT] | fetch [quiet] | import [FILE.csv ...] | report [YYYY-MM] | sums | spend [MONTHS] | spend find WORDS | cap [WORDS ZL|WORDS off] | wait [WORDS [ZL]|WORDS bought|WORDS drop] | allegro FILE|setup");
     return 2;
   }
   return 0;

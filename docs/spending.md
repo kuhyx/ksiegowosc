@@ -106,6 +106,12 @@ ksiegowosc bank allegro list.txt   # adds the orders of the page you copied
 - Then you need only the new orders: click `Pokaż więcej` till you see the ones you added.
 - The key `Otwórz Allegro` in the tab opens that page.
 - When the last paste is over 30 days old, the morning note asks for a new one.
+- `ksiegowosc bank allegro setup` does it for you, once a week, in Helium.
+- It adds the extension `tools/bank/allegro-ext` to Helium, and a host that hands the page to the tool.
+- While Helium is open, the extension opens the page in a tab at the back, then shuts it.
+- It never takes your mouse or your keys.
+- It runs in your own browser with your login, since Allegro blocks a browser run by a script.
+- If you are logged out, it adds nothing, and the morning note still asks after 30 days.
 
 ## The app shows it all in one tab
 

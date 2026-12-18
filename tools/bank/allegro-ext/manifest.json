@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "ksiegowosc-allegro",
+  "version": "0.1.0",
+  "description": "Once a week, reads Allegro's page Kupione in a background tab and hands it to ksiegowosc on this PC (docs/spending.md).",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAt5yWmrgg4+yRid6zafesYIjM3IvADzgyRR0lT0xfr6qKnxcpbkC2Kd3wlhWfvxWHwsQlSPqZE+z+JPql66t1kB/8ETw23CEOuAutq4PQ3fl/8csn16wUv61Tg44CqGcNMz5C8OtjtsL3qYh0CDy6S0+CTtB4/6HSmQ1UL9PtQ93cAxbCDSTS/x2Jg5XvedlUf5WOaAs549tGipVImZSYq38Gm0QSfX4ByzEN4d2QchvgOq/sCU90S866c9jkrHJVPKL8y28aGbWoCdypbmnmEW1J98YXInl+iZ9AoGnOL1uxO7VuMyvI3WFTiMKLV340yRipCMqrUXF2Xer3dPxvAwIDAQAB",
+  "permissions": ["alarms", "tabs", "storage", "nativeMessaging"],
+  "host_permissions": ["https://allegro.pl/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [{ "matches": ["https://allegro.pl/moje-allegro/zakupy/kupione*"], "js": ["content.js"], "run_at": "document_idle" }]
+}
