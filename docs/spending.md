@@ -109,9 +109,13 @@ ksiegowosc bank allegro list.txt   # adds the orders of the page you copied
 - `ksiegowosc bank allegro setup` does it for you, once a week, in Helium.
 - It adds the extension `tools/bank/allegro-ext` to Helium, and a host that hands the page to the tool.
 - While Helium is open, the extension opens the page in a tab at the back, then shuts it.
+- It waits for the list of orders to show, up to a minute and a half.
 - It never takes your mouse or your keys.
 - It runs in your own browser with your login, since Allegro blocks a browser run by a script.
-- If you are logged out, it adds nothing, and the morning note still asks after 30 days.
+- If the page shows no orders (you are logged out, or Allegro asks if you are human), the tab stays open.
+- Log in or answer in that tab, and the orders come in from it.
+- If not, it tries again a day later; the morning note still asks after 30 days.
+- A change to the extension's files takes effect when Helium starts again.
 
 ## The app shows it all in one tab
 
