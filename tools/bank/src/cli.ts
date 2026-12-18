@@ -8,8 +8,9 @@
 //   bun tools/bank/src/cli.ts report [YYYY-MM]        taxes/ZUS paid, invoices paid, what does not add up
 //   bun tools/bank/src/cli.ts sums                    money in and out per month
 //   bun tools/bank/src/cli.ts spend [MONTHS] | spend find WORDS   where the money goes, what repeats, ideas to cut (docs/spending.md)
-import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
-import { basename, join } from "node:path";
+//   bun tools/bank/src/cli.ts cap [WORDS ZL | WORDS off]  monthly limits (e.g. cap zabka 250); fetch writes the note remind shows
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
 import { formatPln, gr, taxMicroAccount } from "@ksiegowosc/domain";
 import { dueRows } from "@ksiegowosc/provider-export/due";
 import { payIds } from "@ksiegowosc/provider-export/pay";
@@ -17,9 +18,9 @@ import { formOf, latestSnapshot, loadBooks, readJson } from "@ksiegowosc/provide
 import { type Invoice, formatReport, mask, matchBank, monthSums } from "./match";
 import { type BankOp, decode, mergeOps, parseMbankCsv } from "./mbank";
 import { fetchCmd, linkCmd, unlinkCmd } from "./link-cli";
-import { type Io, defaultIo, open, paths, readJ, settingsOf, today as todayOf } from "./io";
+import { type Io, defaultIo, open, paths, readJ, save, settingsOf, today as todayOf } from "./io";
 import { classify } from "./classify";
-import { findLines, formatSpend, spend } from "./spend";
+import { capNotes, capRows, findLines, formatCaps, formatSpend, spend } from "./spend";
 
 /** mBank names its export aaaabbbb_yymmdd_hhmmss.csv; take the newest such file in Downloads. */
 function newestExport(home: string): string | undefined {
@@ -50,6 +51,17 @@ function spendData(home: string) {
   return { lines: classify(ops, owners, dues), accounts: byAcc.size, costs, form };
 }
 
+/** `bank cap` and the daily fetch: the limits of this month; the note for remind while one needs you, else none. */
+function caps(io: Io, today: string, quiet: boolean): void {
+  const P = paths(io.home), limits: Record<string, number> = existsSync(P.caps) ? readJ(P.caps) : {};
+  const { lines } = spendData(io.home), rows = capRows(lines, limits, today);
+  const notes = capNotes(rows, lines.map((l) => l.date).sort().at(-1) ?? "", today);
+  if (notes.length) mkdirSync(dirname(P.capNote), { recursive: true, mode: 0o700 }), writeFileSync(P.capNote, `${notes.join("\n")}\n`, { mode: 0o600 });
+  else rmSync(P.capNote, { force: true });
+  if (!quiet) io.log(formatCaps(rows, today));
+  for (const n of notes) io.log(n);
+}
+
 /** The exit code; an error throws (exit 1 with its message), as before. */
 export async function run(argv: string[], io: Io = defaultIo()): Promise<number> {
   const [cmd, ...args] = argv;
@@ -66,6 +78,7 @@ export async function run(argv: string[], io: Io = defaultIo()): Promise<number>
     await unlinkCmd(io, args[0]);
   } else if (cmd === "fetch") {
     await fetchCmd(io, args[0] === "quiet");
+    caps(io, today, true);
   } else if (cmd === "import" && !args.length && (await fetchCmd(io, true))) {
     io.log("next: ksiegowosc bank report");
   } else if (cmd === "import") {
@@ -127,10 +140,18 @@ export async function run(argv: string[], io: Io = defaultIo()): Promise<number>
     if (!x.lines.length) throw new Error("no bank data: run `import` first");
     if (args[0] === "find") io.log(findLines(x.lines, args.slice(1).join(" ")));
     else io.log(formatSpend(spend({ ...x, months: Number(args[0]) || 12 }), x.accounts));
+  } else if (cmd === "cap") {
+    const P = paths(io.home), limits: Record<string, number> = existsSync(P.caps) ? readJ(P.caps) : {};
+    const last = args.at(-1) ?? "", words = args.slice(0, -1).join(" ").trim().toLowerCase();
+    if (args.length && (!words || (last !== "off" && !(Number(last) > 0)))) throw new Error("usage: bank cap WORDS ZL (a sum over 0) | bank cap WORDS off");
+    if (last === "off") delete limits[words];
+    else if (words) limits[words] = Number(last);
+    if (args.length) save(P.caps, limits), io.log(last === "off" ? `no limit for ${words} now` : `limit: ${words} ${last} zł a month`);
+    caps(io, today, false);
   } else if (cmd === "sums") {
     for (const m of monthSums(load().ops)) io.log(`${m.month}  ${m.currency}  in ${formatPln(m.in).padStart(11)}  out ${formatPln(m.out).padStart(11)}  (${m.n} lines)`);
   } else {
-    io.error("usage: cli.ts link [BANK] [business|personal] | switch [NUMBER|told] | unlink [NEXT] | fetch [quiet] | import [FILE.csv ...] | report [YYYY-MM] | sums | spend [MONTHS] | spend find WORDS");
+    io.error("usage: cli.ts link [BANK] [business|personal] | switch [NUMBER|told] | unlink [NEXT] | fetch [quiet] | import [FILE.csv ...] | report [YYYY-MM] | sums | spend [MONTHS] | spend find WORDS | cap [WORDS ZL|WORDS off]");
     return 2;
   }
   return 0;

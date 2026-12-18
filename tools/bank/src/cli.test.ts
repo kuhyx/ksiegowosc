@@ -1,6 +1,6 @@
 // The bank CLI in a temp home: CSV import, report, sums, and the routes to link/fetch/unlink/switch. No network.
 import { expect, test } from "bun:test";
-import { existsSync, readdirSync, utimesSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, utimesSync } from "node:fs";
 import { join } from "node:path";
 import { taxMicroAccount } from "@ksiegowosc/domain";
 import { run } from "./cli";
@@ -133,5 +133,28 @@ test("spend: every ops*.json, your name, the dues and costs of the newest snapsh
   expect(out).not.toContain("INFAKT: ");
   expect(await run(["spend", "find", "orange"], x.io)).toBe(0);
   expect(x.out.at(-1)).toEndWith("3 lines, -180.00 zł");
+  x.done();
+});
+
+test("cap: set, show, off; a bad sum is an error; fetch leaves the note for remind while a limit needs you", async () => {
+  const x = setup();
+  const note = join(x.home, ".local/share/ksiegowosc/caps/note.txt");
+  const card = (id: string, date: string, zl: number) =>
+    ({ id, date, kind: "ZAKUP", title: "ZABKA Z1 K.1 ZAKUP PRZY UŻYCIU KARTY", party: "", account: "", amount: Math.round(zl * 100), currency: "PLN" });
+  x.put(".local/share/ksiegowosc/bank/ops.json", { account: ACC1, ops: [card("a", "2026-12-02", -150), card("b", "2026-12-08", -120)] });
+  expect(await run(["cap"], x.io)).toBe(0);
+  expect(x.out.at(-1)).toStartWith("no limits yet");
+  await expect(run(["cap", "zabka", "lots"], x.io)).rejects.toThrow(/usage: bank cap/);
+  await expect(run(["cap", "250"], x.io)).rejects.toThrow(/usage: bank cap/);
+  expect(await run(["cap", "Zabka", "250"], x.io)).toBe(0);
+  expect(x.out).toContain("limit: zabka 250 zł a month");
+  expect(x.out.at(-1)).toBe("limit zabka: 270 zł this month, 20 over the 250 limit (2 payments)");
+  expect(readFileSync(note, "utf8")).toBe("limit zabka: 270 zł this month, 20 over the 250 limit (2 payments)\n");
+  expect(await run(["cap", "zabka", "1000"], x.io)).toBe(0);
+  expect(existsSync(note)).toBe(false);
+  expect(await run(["fetch", "quiet"], x.io)).toBe(0);
+  expect(existsSync(note)).toBe(false);
+  expect(await run(["cap", "zabka", "off"], x.io)).toBe(0);
+  expect(x.out).toContain("no limit for zabka now");
   x.done();
 });

@@ -3,7 +3,7 @@ import { expect, test } from "bun:test";
 import { gr } from "@ksiegowosc/domain";
 import type { BankOp } from "./mbank";
 import { type Line, classify, payee, person } from "./classify";
-import { findLines, fmt, formatSpend, spend } from "./spend";
+import { capNotes, capRows, findLines, fmt, formatCaps, formatSpend, spend } from "./spend";
 
 let n = 0;
 const op = (date: string, zl: number, title: string, party = ""): BankOp =>
@@ -93,4 +93,19 @@ test("spend: liniowy gives about 24%, ryczałt books no costs; no lines, a short
 test("findLines: the lines that hold the words, and their sum", () => {
   const ls: Line[] = classify([card("2026-01-01", -12.5, "ZABKA Z1 K.1"), card("2026-01-02", -10, "ALLEGRO.PL")], [], []);
   expect(findLines(ls, "żabka")).toBe("2026-01-01      -12.50  convenience   ZABKA                    ZABKA Z1 K.1 ZAKUP PRZY UŻYCIU KARTY\n1 lines, -12.50 zł");
+});
+
+test("caps: this month's lines that name the words, refunds off, savings not; the note at 80%, over, a fast pace, stale lines", () => {
+  const ls: Line[] = classify([card("2026-11-30", -50, "ZABKA Z1 K.1"), card("2026-12-02", -100, "ZABKA Z1 K.1"), card("2026-12-08", -110, "ZABKA Z2 K.1"),
+    op("2026-12-08", 10, "ZABKA Z2 K.1 POS ZWROT TOWARU"), op("2026-12-08", -10, "ZABKA Z2 ZAKUP PRZY UŻYCIU KARTY KWOTA 9,50 PRZELEW NA TWOJE CELE")], [], []);
+  const rows = capRows(ls, { "żabka": 250, allegro: 100 }, "2026-12-10");
+  expect(rows).toEqual([{ words: "żabka", limit: gr(25_000), spent: gr(20_000), n: 2, pace: gr(62_000) }, { words: "allegro", limit: gr(10_000), spent: gr(0), n: 0, pace: gr(0) }]);
+  expect(capNotes(rows, "2026-12-08", "2026-12-10")).toEqual(["limit żabka: 200 of 250 zł this month (2 payments); at this pace 620 by the month's end"]);
+  expect(capNotes(capRows(ls, { zabka: 150 }, "2026-12-10"), "2026-12-08", "2026-12-10")).toEqual(["limit zabka: 200 zł this month, 50 over the 150 limit (2 payments)"]);
+  expect(capNotes(capRows(ls, { zabka: 300 }, "2026-12-10"), "2026-12-08", "2026-12-10")).toEqual(["limit zabka: 200 of 300 zł this month (2 payments); at this pace 620 by the month's end"]);
+  expect(capNotes(capRows(ls, { zabka: 300 }, "2026-12-06"), "2026-12-06", "2026-12-06")).toEqual([]);
+  expect(capNotes(rows, "2026-12-01", "2026-12-10")[0]).toBe("limits: the bank lines end 2026-12-01, so żabka, allegro can't be watched; run: ksiegowosc bank link mBank personal");
+  expect(capNotes([], "", "2026-12-10")).toEqual([]);
+  expect(formatCaps(rows, "2026-12-10")).toContain("  żabka                             200    250         2           620");
+  expect(formatCaps([], "2026-12-10")).toStartWith("no limits yet");
 });

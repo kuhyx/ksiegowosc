@@ -56,6 +56,8 @@ export function paths(home: string) {
   return {
     conf, bank, store: join(bank, "ops.json"), downloads: join(home, "Downloads"), company: join(conf, "company.json"),
     settings: join(conf, "tax.json"), snapshots: join(home, ".local/share/ksiegowosc/provider"),
+    /** `bank cap`: the monthly limits (words -> zł), and the note they leave for remind (a folder of its own: fetch clears the bank's). */
+    caps: join(conf, "caps.json"), capNote: join(home, ".local/share/ksiegowosc/caps/note.txt"),
     eb: {
       conf: join(conf, "enablebanking.json"), pem: join(conf, "enablebanking.pem"), session: join(conf, "enablebanking-session.json"),
       pending: join(bank, "eb-pending.json"), callback: join(bank, "eb-callback.json"),

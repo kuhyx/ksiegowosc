@@ -6,6 +6,7 @@
 ksiegowosc bank spend          # it reads the last 12 months
 ksiegowosc bank spend 3        # it reads the last 3 months
 ksiegowosc bank spend find zabka   # it lists each line with that word, and the sum
+ksiegowosc bank cap zabka 250      # a limit of 250 zł a month for the lines with that word
 ```
 
 - It reads each `ops*.json` file in the bank folder.
@@ -54,3 +55,17 @@ ksiegowosc bank spend find zabka   # it lists each line with that word, and the 
 - It shows what you spend on food to your door.
 - It shows the same for small shops and for meals out.
 - Each hint shows the sum it may save in a year, where it can.
+
+## It watches the limits you set for a month
+
+- `bank cap zabka 250` sets a limit of 250 zł a month.
+- The limit counts each line with that word, as `spend find` does.
+- A refund takes its sum off; a move to your goals does not count.
+- `bank cap` shows each limit: the sum so far, and the sum at this pace.
+- `bank cap zabka off` ends the limit.
+- The daily timer fetches the lines, then checks each limit.
+- The morning note tells you when you pass 80% of a limit.
+- It tells you when you pass the limit, too.
+- From day 7, it tells you when the pace runs over the limit.
+- With no line in 3 days, the bank link has stopped.
+- Then the note asks you to link the bank, since the sums mean nothing.
