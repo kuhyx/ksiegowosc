@@ -31,7 +31,9 @@ function fa3Checks(dir: string, period: Period, COMPANY: string): Check[] {
     const theirs = readFileSync(f, "utf8");
     const at = /<tns:DataWytworzeniaFa>([^<]+)</.exec(theirs)?.[1] ?? "";
     const p18 = /<tns:P_18>(\d)</.exec(theirs)?.[1] === "1";
-    const same = buildFa3(fa3FromProvider(i, seller, at, p18)) === theirs;
+    // SystemInfo names the program that wrote the XML, not the invoice: take theirs, so the repo needs no provider name.
+    const sys = /<tns:SystemInfo>([^<]*)</.exec(theirs)?.[1];
+    const same = buildFa3({ ...fa3FromProvider(i, seller, at, p18), ...(sys !== undefined ? { systemInfo: sys } : {}) }) === theirs;
     return { what: `FA(3) ${i.number}`, ours: same ? "same XML" : "XML differs", theirs: "KSeF copy", ok: same };
   });
 }

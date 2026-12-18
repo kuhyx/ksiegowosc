@@ -41,7 +41,9 @@ test("the gate: months vs the provider, our FA(3) vs the provider's copy, DRA, t
 
     writeFileSync(d.company!, JSON.stringify({ ...COMPANY, bankName: "mBank S.A." }));
     const at = "2026-11-28T10:00:00Z", i = invoice(1, "10");
-    writeFileSync(join(dir, "ksef-xml", "1_10_2026.xml"), buildFa3(fa3FromProvider(i, { ...COMPANY, bankName: "mBank S.A." } as never, at)));
+    // Their SystemInfo is their program's name, which the repo does not know: still the same XML.
+    writeFileSync(join(dir, "ksef-xml", "1_10_2026.xml"),
+      buildFa3({ ...fa3FromProvider(i, { ...COMPANY, bankName: "mBank S.A." } as never, at), systemInfo: "SomeVendor" }));
     mkdirSync(join(d.share!, "test-month", "2026-11", "2026-12-07T10-00-00"), { recursive: true });
     mkdirSync(join(d.share!, "test-month", "2026-11", "2026-12-06T10-00-00"));
     writeFileSync(join(d.share!, "test-month", "2026-11", "2026-12-07T10-00-00", "report.json"), JSON.stringify({ ok: true }));

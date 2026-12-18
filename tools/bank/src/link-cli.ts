@@ -129,7 +129,8 @@ When the app lists the ${m.name} account under "Linked accounts", press Enter: `
   let pick = s.accounts.find((a) => a.iban === (cfg.iban ?? store.account)) ?? (s.accounts.length === 1 ? s.accounts[0] : undefined);
   if (!pick) {
     s.accounts.forEach((a, i) => io.log(`  ${i + 1}. ${mask(a.iban)} ${a.name ?? ""} ${a.currency ?? ""}`));
-    pick = s.accounts[Number(await io.ask("Which one is the firm's? number: ")) - 1] ?? s.accounts[0]!;
+    // A sole trader may use a personal account: the question asks where clients pay, not which is a "company" account.
+    pick = s.accounts[Number(await io.ask("Which one do your clients pay into? (a personal account is fine) number: ")) - 1] ?? s.accounts[0]!;
   }
   if (store.account && store.account !== pick.iban) {
     // The lines of one account per store: the other account's lines move aside, nothing is lost.
