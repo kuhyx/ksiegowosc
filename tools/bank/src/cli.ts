@@ -9,6 +9,7 @@
 //   bun tools/bank/src/cli.ts sums                    money in and out per month
 //   bun tools/bank/src/cli.ts spend [MONTHS] | spend find WORDS   where the money goes, what repeats, ideas to cut (docs/spending.md)
 //   bun tools/bank/src/cli.ts cap [WORDS ZL | WORDS off]  monthly limits (e.g. cap zabka 250); fetch writes the note remind shows
+//   bun tools/bank/src/cli.ts wait [WORDS [ZL] | WORDS bought | WORDS drop]  sleep on a buy; the morning note asks the next day
 import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { formatPln, gr, taxMicroAccount } from "@ksiegowosc/domain";
@@ -21,6 +22,7 @@ import { fetchCmd, linkCmd, unlinkCmd } from "./link-cli";
 import { type Io, defaultIo, open, paths, readJ, save, settingsOf, today as todayOf } from "./io";
 import { classify } from "./classify";
 import { capNotes, capRows, findLines, formatCaps, formatSpend, spend } from "./spend";
+import { type WaitList, emptyWait, formatWait, waitEdit, waitNotes } from "./wait";
 
 /** mBank names its export aaaabbbb_yymmdd_hhmmss.csv; take the newest such file in Downloads. */
 function newestExport(home: string): string | undefined {
@@ -62,6 +64,21 @@ function caps(io: Io, today: string, quiet: boolean): void {
   for (const n of notes) io.log(n);
 }
 
+/** `bank wait` and the daily fetch: the list after an edit (args), and the note for remind while a night has passed. */
+function waits(io: Io, args: string[], quiet: boolean): void {
+  const P = paths(io.home);
+  let list: WaitList = existsSync(P.wait) ? readJ(P.wait) : emptyWait();
+  if (args.length) {
+    const e = waitEdit(list, args, io.now());
+    if (e.list !== list) save(P.wait, (list = e.list));
+    io.log(e.said);
+  }
+  const notes = waitNotes(list, io.now());
+  if (notes.length) mkdirSync(dirname(P.waitNote), { recursive: true, mode: 0o700 }), writeFileSync(P.waitNote, `${notes.join("\n")}\n`, { mode: 0o600 });
+  else rmSync(P.waitNote, { force: true });
+  if (!quiet && !args.length) io.log(formatWait(list, io.now()));
+}
+
 /** The exit code; an error throws (exit 1 with its message), as before. */
 export async function run(argv: string[], io: Io = defaultIo()): Promise<number> {
   const [cmd, ...args] = argv;
@@ -77,9 +94,10 @@ export async function run(argv: string[], io: Io = defaultIo()): Promise<number>
   } else if (cmd === "unlink") {
     await unlinkCmd(io, args[0]);
   } else if (cmd === "fetch") {
+    waits(io, [], true); // first: a bank hiccup must not hide it
     await fetchCmd(io, args[0] === "quiet");
     caps(io, today, true);
-  } else if (cmd === "import" && !args.length && (await fetchCmd(io, true))) {
+  } else if (cmd === "import" &&!args.length && (await fetchCmd(io, true))) {
     io.log("next: ksiegowosc bank report");
   } else if (cmd === "import") {
     let newest = args.length ? undefined : newestExport(io.home);
@@ -148,10 +166,12 @@ export async function run(argv: string[], io: Io = defaultIo()): Promise<number>
     else if (words) limits[words] = Number(last);
     if (args.length) save(P.caps, limits), io.log(last === "off" ? `no limit for ${words} now` : `limit: ${words} ${last} zł a month`);
     caps(io, today, false);
+  } else if (cmd === "wait") {
+    waits(io, args, false);
   } else if (cmd === "sums") {
     for (const m of monthSums(load().ops)) io.log(`${m.month}  ${m.currency}  in ${formatPln(m.in).padStart(11)}  out ${formatPln(m.out).padStart(11)}  (${m.n} lines)`);
   } else {
-    io.error("usage: cli.ts link [BANK] [business|personal] | switch [NUMBER|told] | unlink [NEXT] | fetch [quiet] | import [FILE.csv ...] | report [YYYY-MM] | sums | spend [MONTHS] | spend find WORDS | cap [WORDS ZL|WORDS off]");
+    io.error("usage: cli.ts link [BANK] [business|personal] | switch [NUMBER|told] | unlink [NEXT] | fetch [quiet] | import [FILE.csv ...] | report [YYYY-MM] | sums | spend [MONTHS] | spend find WORDS | cap [WORDS ZL|WORDS off] | wait [WORDS [ZL]|WORDS bought|WORDS drop]");
     return 2;
   }
   return 0;

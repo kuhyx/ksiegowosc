@@ -7,6 +7,7 @@ ksiegowosc bank spend          # it reads the last 12 months
 ksiegowosc bank spend 3        # it reads the last 3 months
 ksiegowosc bank spend find zabka   # it lists each line with that word, and the sum
 ksiegowosc bank cap zabka 250      # a limit of 250 zł a month for the lines with that word
+ksiegowosc bank wait jeans 229     # sleep on a buy; the next morning the note asks if you still want it
 ```
 
 - It reads each `ops*.json` file in the bank folder.
@@ -69,3 +70,15 @@ ksiegowosc bank cap zabka 250      # a limit of 250 zł a month for the lines wi
 - From day 7, it tells you when the pace runs over the limit.
 - With no line in 3 days, the bank link has stopped.
 - Then the note asks you to link the bank, since the sums mean nothing.
+
+## It makes you sleep on a buy
+
+- `bank wait jeans 229` puts a thing you want on the list, with its price.
+- Do it before you pay, when the thing can wait a day.
+- Once a night has passed, the morning note asks if you still want it.
+- It means the next day, and 12 hours at least.
+- `bank wait jeans bought` takes it off the list.
+- `bank wait jeans drop` takes it off, too.
+- Each drop adds its price to what the list has saved.
+- `bank wait` shows the list, and the sum it has saved.
+- It does not see the shop: it knows only what you put on the list.

@@ -158,3 +158,33 @@ test("cap: set, show, off; a bad sum is an error; fetch leaves the note for remi
   expect(x.out).toContain("no limit for zabka now");
   x.done();
 });
+
+test("wait: on the list, the note once a night has passed, bought or drop; drops add up what it saved", async () => {
+  const x = setup();
+  const note = join(x.home, ".local/share/ksiegowosc/wait/note.txt");
+  expect(await run(["wait"], x.io)).toBe(0);
+  expect(x.out.at(-1)).toStartWith("nothing on the list");
+  await expect(run(["wait", "229"], x.io)).rejects.toThrow(/usage: bank wait/);
+  await expect(run(["wait", "socks", "drop"], x.io)).rejects.toThrow(/not on the list: socks/);
+  expect(await run(["wait", "Wrangler", "jeans", "229"], x.io)).toBe(0);
+  expect(x.out.at(-1)).toBe("on the list: wrangler jeans (229 zł). Buy it tomorrow if you still want it.");
+  expect(await run(["wait", "shoes"], x.io)).toBe(0);
+  expect(await run(["wait", "shoes"], x.io)).toBe(0);
+  expect(x.out.at(-1)).toBe("shoes is on the list already, since 2026-12-09");
+  expect(existsSync(note)).toBe(false);
+  x.t.now += 12 * 3600_000; // 2026-12-09 23:00 in Warsaw: the same day, no note yet
+  expect(await run(["wait"], x.io)).toBe(0);
+  expect(x.out.at(-1)).toContain("wrangler jeans (229 zł): wait till tomorrow (since 2026-12-09)");
+  expect(existsSync(note)).toBe(false);
+  x.t.now += 9 * 3600_000; // the next morning
+  await run(["fetch", "quiet"], x.io).catch(() => {}); // not linked: fetch may fail, the note is there anyway
+  expect(readFileSync(note, "utf8")).toBe("still want wrangler jeans (229 zł)? bank wait wrangler jeans bought | drop\nstill want shoes? bank wait shoes bought | drop\n");
+  expect(await run(["wait", "wrangler", "jeans", "drop"], x.io)).toBe(0);
+  expect(x.out.at(-1)).toBe("dropped: wrangler jeans (229 zł). The list has saved 229 zł so far.");
+  expect(await run(["wait", "shoes", "bought"], x.io)).toBe(0);
+  expect(x.out.at(-1)).toBe("bought: shoes, off the list");
+  expect(existsSync(note)).toBe(false);
+  expect(await run(["wait"], x.io)).toBe(0);
+  expect(x.out.at(-1)).toBe("  nothing waiting now\ndropped: 1, saved 229 zł");
+  x.done();
+});
