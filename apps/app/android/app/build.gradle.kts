@@ -48,7 +48,7 @@ android {
         // it sits beside the real one and shares nothing with it; its name and icon (src/demo/res) say DEBUG ONLY;
         // it talks plain HTTP to the demo server on this PC (adb reverse, localhost:8788).
         if (demo) applicationId = "com.kuhy.ksiegowosc_app.demo"
-        manifestPlaceholders["appLabel"] = "Ksiegi"
+        manifestPlaceholders["appLabel"] = "Books"
         if (demo) manifestPlaceholders["appLabel"] = "DebugOnly"
         manifestPlaceholders["appIcon"] = if (demo) "@mipmap/ic_launcher_debug" else "@mipmap/ic_launcher"
         manifestPlaceholders["cleartext"] = demo.toString()
