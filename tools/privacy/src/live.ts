@@ -129,8 +129,8 @@ export async function readLive(home: string, pdf: PdfText = pdftotext): Promise<
   const live = emptyLive();
   const pdfs: string[] = [];
   for (const root of [...ROOTS, ...(extra.roots ?? [])].map((r) => join(home, r)).filter((r) => existsSync(r))) {
-    for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
-      const path = join(entry.parentPath, entry.name);
+    const all = readdirSync(root, { recursive: true, withFileTypes: true }).map((entry) => ({ entry, path: join(entry.parentPath, entry.name) }));
+    for (const { entry, path } of all.sort((a, b) => (a.path < b.path ? -1 : 1))) { // the same order on each disk
       if (!entry.isFile() || SKIP.test(path)) continue;
       // The name of a document the owner put there ("umowa-najmu-X.pdf"); other names are the code's own.
       if (path.includes("/documents/")) addPhrase(live, entry.name.replace(/\.\w+$/, ""), "title");

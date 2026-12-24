@@ -42,7 +42,7 @@ test("readLive takes numbers, sums, names, ids, moments and the owner's days; an
   expect(hits("Probna; ul. Zmyslona 7; ACME zmyslona; kiosk TESTOWY osiedle; umowa_najmu_palac", live))
     .toEqual(["name probna", "name zmyslona 7", "name acme zmyslona", "name kiosk testowy osiedle", "name umowa najmu palac"]);
   expect(hits("zz99yy88xx77ww66 ewa@probna.pl 2026-03-04 11:22:33", live)).toEqual(["email ewa@probna.pl", "id zz99yy88xx77ww66", "time 2026-03-04T11:22:33", "name ewa probna", "name probna"]);
-  expect(hits("17.04.2025, 17 kwietnia 2025; SEKRETNE SLOWO", live)).toEqual(["private list sekretne slowo", "private list 17.04.2025", "private list 17 kwietnia 2025"]);
+  expect(hits("17.04.2025, 17 kwietnia 2025; SEKRETNE SLOWO", live)).toEqual(["private list 17.04.2025", "private list 17 kwietnia 2025", "private list sekretne slowo"]);
   // provider.json: its own names count, the names this repo gives them do not.
   expect(hits("zamknij konto wymyslow 9988776655; clientName Firma Nasza, 1231231234.json", live)).toEqual(["number 9988776655", "name zamknij konto wymyslow"]);
   expect(hits("BudkaZupka, pan_klops", live)).toEqual(["name budkazupka", "name pan klops"]);
