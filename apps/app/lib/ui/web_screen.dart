@@ -180,10 +180,12 @@ class _WebScreenState extends State<WebScreen> {
       onPopInvokedWithResult: (popped, _) => popped ? null : _back(),
       child: Scaffold(
         appBar: AppBar(
-          leading: IconButton(
-            tooltip: 'Zamknij',
-            icon: const Icon(Icons.close),
-            onPressed: () => Navigator.pop(context),
+          leading: Center(
+            child: IconButton(
+              tooltip: 'Zamknij',
+              icon: const Icon(Icons.close),
+              onPressed: () => Navigator.pop(context),
+            ),
           ),
           titleSpacing: 0,
           title: Row(
