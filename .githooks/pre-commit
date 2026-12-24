@@ -1,0 +1,17 @@
+#!/bin/sh
+# No private data in the staged files (docs/privacy.md), then the tests of the change (docs/coverage.md), for at most
+# 10 s in all. A check that did not finish refuses the commit.
+caps="${UTILS_ROOT:-$HOME/src/utils}/gate_cap"
+[ -x "$caps/gate_cap.sh" ] && [ -z "$GATE_CAP_END" ] && exec "$caps/gate_cap.sh" pre-commit -- "$0" "$@"
+cd "$(git rev-parse --show-toplevel)" || exit 1
+# Before the unset below: this one must read the index that git points at.
+bun tools/privacy/src/cli.ts staged || exit 1
+# Git hands a hook the place of this repo (GIT_DIR, GIT_INDEX_FILE...). The tests make throwaway repos with
+# git; with these set, their `git init`, `add` and `commit` hit this repo instead (it went bare, a commit "init"
+# replaced the tree). So the tests run with none of them: the list of `git rev-parse --local-env-vars`.
+unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_CONFIG GIT_CONFIG_PARAMETERS GIT_CONFIG_COUNT GIT_OBJECT_DIRECTORY GIT_DIR \
+  GIT_WORK_TREE GIT_IMPLICIT_WORK_TREE GIT_GRAFT_FILE GIT_INDEX_FILE GIT_NO_REPLACE_OBJECTS GIT_REPLACE_REF_BASE \
+  GIT_PREFIX GIT_SHALLOW_FILE GIT_COMMON_DIR
+set -- scripts/test_changed.sh
+[ -x "$caps/fit.sh" ] && set -- "$caps/fit.sh" -- "$@"
+exec "$@"

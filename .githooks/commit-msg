@@ -1,0 +1,6 @@
+#!/bin/sh
+# No private data in the commit message: it is as public as the code (docs/privacy.md).
+caps="${UTILS_ROOT:-$HOME/src/utils}/gate_cap"
+[ -x "$caps/gate_cap.sh" ] && [ -z "$GATE_CAP_END" ] && exec "$caps/gate_cap.sh" commit-msg -- "$0" "$@"
+cd "$(git rev-parse --show-toplevel)" || exit 1
+exec bun tools/privacy/src/cli.ts message "$1"

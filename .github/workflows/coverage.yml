@@ -1,0 +1,61 @@
+name: coverage
+
+# Every tracked source file at 100 % coverage, one job a part (docs/coverage.md).
+# The git hooks run only the tests of the change, for at most 10 s.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: coverage-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  part:
+    name: ${{ matrix.part }}
+    runs-on: ${{ matrix.part == 'Shell' && 'ubuntu-22.04' || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [TypeScript, Flutter, Shell, Kotlin]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - if: matrix.part == 'Shell'
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends kcov
+      # The bats of Ubuntu 22.04 (the last one with kcov) is too old for `run -N`.
+      - if: matrix.part == 'Shell'
+        run: git clone -q --depth 1 -b v1.14.0 https://github.com/bats-core/bats-core /tmp/bats && sudo /tmp/bats/install.sh /usr/local
+      - if: matrix.part == 'TypeScript'
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libxml2-utils poppler-utils qrencode rclone xmlsec1
+      # Ubuntu's age is too old: it has no age-plugin-batchpass, which the backup key's copy needs.
+      - if: matrix.part == 'TypeScript'
+        run: curl -fsSL --max-time 30 https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz | sudo tar -xz -C /usr/local/bin --strip-components=1 --wildcards 'age/age*'
+      - if: matrix.part == 'Flutter'
+        uses: kuhyx/utils/flutter-setup@flutter-setup-v1
+        with:
+          flutter-version: 3.50.2
+          working-directory: apps/app
+      # The Kotlin tests need the Android parts of the SDK, which the slim one leaves out.
+      - if: matrix.part == 'Kotlin'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - if: matrix.part == 'Kotlin'
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.2
+          cache: true
+      - if: matrix.part == 'Kotlin'
+        # The gate skips Flutter's own compile step, but Gradle wants the folder it would have made.
+        run: flutter pub get && flutter build apk --config-only && mkdir -p build/app/intermediates/flutter/debug
+        working-directory: apps/app
+      - run: bun run scripts/coverage-gate.ts --fresh --only=${{ matrix.part }}

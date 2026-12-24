@@ -1,0 +1,244 @@
+# Names and terms the docs of ksiegowosc need (see ~/src/utils/plain_docs).
+lang: en
+terms:
+  address:
+    forms: [address, addresses]
+    means: An address names the street and town where a firm sits.
+  invoice:
+    forms: [invoice, invoices]
+    means: An invoice asks a client to pay for work, by Polish tax law.
+  draft:
+    forms: [draft, drafts]
+    means: A draft holds an invoice that no one has sent yet.
+  snapshot:
+    forms: [snapshot, snapshots]
+    means: A snapshot copies all the data at one point in time.
+  grosze:
+    means: One zloty has 100 grosze.
+  shadow:
+    means: The shadow run does each month's work too, but sends none of it.
+  asset:
+    forms: [asset, assets]
+    means: An asset is a thing the firm owns and uses for more than a year.
+  depreciation:
+    means: Depreciation spreads the cost of an asset over the years.
+  leasing:
+    means: Leasing lets the firm rent a car or a tool for a fixed term.
+  mileage:
+    means: The mileage log lists each trip and its length in km.
+  brochure:
+    means: The MF brochure tells how to fill each field of an invoice.
+  flaw:
+    means: A flaw marks a field with the wrong value.
+  question:
+    forms: [question, questions]
+    means: A question in a ruling form asks KIS how the law fits your case.
+  ruling:
+    means: A ruling gives the tax office's view on one case.
+  buyer:
+    forms: [buyer, buyers]
+    means: The buyer gets the work and pays the invoice.
+  spec:
+    forms: [spec, specs]
+    means: A spec states a rule of the law, its source, and a test.
+  schema:
+    forms: [schema, schemas]
+    means: A schema says which tags an XML file may hold, and in what order.
+  service:
+    forms: [service, services]
+    means: A service is work that one firm does for another.
+  import:
+    means: An import is a service we buy from a firm out of Poland.
+  euro:
+    means: The euro is the cash of most EU states.
+  tax office:
+    forms: [tax office, office]
+    means: The tax office checks our tax and takes the cash.
+  interest:
+    means: Interest adds a sum for each day a tax is late.
+  contribution:
+    forms: [contribution, contributions]
+    means: A contribution is a sum the firm pays to ZUS each month.
+  preferential:
+    means: Preferential ZUS lets a new firm pay on a low base for two years.
+  ulga na start:
+    means: The ulga na start frees a new firm from social ZUS for six months.
+  sickness:
+    means: Sickness cover pays you cash when you are too ill to work.
+  social:
+    means: Social ZUS pays for old age, sick pay and harm at work.
+  cover:
+    means: Cover is a right to cash from ZUS when a risk comes true.
+  pension:
+    forms: [pension, pensions]
+    means: A pension pays you cash each month when you can not work.
+  skala:
+    means: On skala the PIT takes 12% and then 32% of the gain.
+  grosz:
+    means: One grosz is one part in 100 of a zloty.
+  seller:
+    forms: [seller, sellers]
+    means: The seller does the work or sends the goods, and sends the invoice.
+  Biała lista:
+    means: The Biała lista shows each VAT firm and its bank accounts, run by the MF.
+  marriage:
+    means: A marriage joins two spouses by law.
+  payment:
+    forms: [payment, payments]
+    means: A payment moves cash from you to the one you owe.
+names:
+  MF: MF names the Polish tax ministry.
+  KIS: KIS gives tax rulings for the MF.
+  EU: The EU joins its states in one tax zone.
+  Poland: Poland sets the tax law for the firm.
+  June: June ends the first half year.
+  July: July starts the second half year.
+  October: October falls in the fourth part of the year.
+  November: November comes just before the last month.
+  ksiegowosc: ksiegowosc names this repo (Polish for "the books").
+  provider: A provider is an outside service that keeps a firm's books for a fee.
+  KSeF: KSeF holds all Polish invoices for the tax office.
+  UPO: The UPO proves that the MF got a file from us.
+  timer:
+    forms: [timer, timers]
+    means: A systemd timer starts a job at a set time.
+  remote:
+    means: An rclone remote names a cloud store and the way in.
+  cert: A cert ties a key to a name, so a host can check a seal.
+  session: A session links our calls to KSeF, from the first call to the close.
+  JPK: JPK sends the VAT books to the tax office each month.
+  VAT: VAT adds tax to the price of a sale.
+  KPiR: KPiR lists each cost and each sale of the firm.
+  XML: XML holds data in a tree of tags.
+  PDF: PDF holds a print view of a file.
+  GET: GET asks a web server to read data and change none.
+  API: The API lets code read the provider data.
+  PIT: PIT is the tax on what you earn.
+  KŚT: KŚT sorts each asset into a group with its own rate.
+  WNiP: WNiP means an asset you can not touch, like a code right.
+  ryczałt: ryczałt taxes sales at a flat rate, with no costs.
+  VAT-26: VAT-26 tells the tax office that you use a car just for work.
+  art: art marks a part (an article) of a Polish act.
+  zł: zł marks a sum in Polish zloty.
+  NBP: NBP, the Polish state bank, sets the rate of the euro each work day.
+  August: August falls in the third part of the year.
+  GTU: GTU marks a risky kind of sale in the JPK.
+
+  ZUS: ZUS runs the state fund for health, sick pay and old age.
+  DRA: DRA tells ZUS what the firm owes for one month.
+  ZUA: ZUA signs you up with ZUS for social and health cover.
+  ZZA: ZZA signs you up with ZUS for health cover alone.
+  ZWUA: ZWUA ends one code of cover at ZUS.
+  January: January starts the year.
+  February: February comes just after the first month.
+  April: April falls in the second part of the year.
+  December: December ends the year.
+  Mały ZUS Plus: Mały ZUS Plus lets a small firm pay ZUS on a base set by its gain.
+
+  September: September falls in the third part of the year.
+  PIT-5: PIT-5 is the PIT the firm pays ahead each month.
+  PIT-36: PIT-36 squares the PIT of a whole year.
+  transfer:
+    forms: [transfer, transfers]
+    means: A transfer sends cash from your bank to an account.
+  account:
+    forms: [account, accounts]
+    means: An account at a bank holds cash and has a code of 26 digits.
+  digit:
+    forms: [digit, digits]
+    means: A digit is one of 0 to 9.
+  NIP:
+    means: NIP is the tax ID of a firm or a person in Poland.
+  PESEL:
+    means: PESEL is the ID the state gives each person in Poland.
+  IBAN:
+    means: IBAN sets the form of a bank account code and its two check digits.
+  NRS:
+    means: NRS is your own ZUS account; ZUS gives it to you.
+  symbol:
+    forms: [symbol, symbols]
+    means: A symbol on a tax transfer names the tax it pays.
+  period:
+    forms: [period, periods]
+    means: A period is the month or year a tax is for.
+  payer:
+    forms: [payer, payers]
+    means: A payer pays ZUS for themself or for staff.
+  advance:
+    forms: [advance, advances]
+    means: An advance pays part of the year's tax each month.
+  title:
+    forms: [title, titles]
+    means: The title of a transfer says what it pays for.
+  ust:
+    means: ust marks a part (a section) of an article of a Polish act.
+  eZUS:
+    means: eZUS is the ZUS site where a firm sends its forms.
+  insured:
+    means: The insured person gets cover from ZUS.
+  zero:
+    means: Zero is the sum 0.00 zł.
+  passkey:
+    forms: [passkey, passkeys]
+    means: A passkey signs you in with your phone or PC, and needs no password.
+  proxy:
+    means: A proxy takes a call and passes it on to the server.
+  library:
+    forms: [library]
+    means: The library holds the law texts, our law notes and the MF rulings for the tax agent.
+  Sejm:
+    means: The Sejm makes the Polish laws, and it posts each act as a text.
+  SQLite:
+    means: SQLite keeps a whole database in one file.
+  cite:
+    forms: [cite, cites, cited]
+    means: To cite a rule names the act and the part of it that sets the rule.
+  article:
+    forms: [article, articles]
+    means: An article is one numbered part of a Polish act.
+  Anthropic:
+    means: Anthropic makes Claude, the model that runs the agent.
+  Dz.U.:
+    means: The Dz.U. (Dziennik Ustaw) prints each Polish act with its year and place.
+  SUS:
+    means: SUS names the Polish act on the ZUS funds.
+  KKS:
+    means: KKS (Kodeks karny skarbowy) names the Polish code of tax crimes.
+  CEIDG:
+    means: CEIDG lists each Polish firm of one person, with its data.
+  KIS:
+    means: KIS (Krajowa Informacja Skarbowa) gives tax rulings for the state.
+  mBank:
+    means: mBank is a bank whose history the books can read.
+  Revolut:
+    means: Revolut is the bank with a pocket for each cash type.
+  pocket:
+    forms: [pocket, pockets]
+    means: A pocket of Revolut holds one cash type, such as EUR.
+  currency:
+    forms: [currency, currencies]
+    means: A currency is the cash type of a sum, such as PLN or EUR.
+  confirm:
+    means: To confirm is to say yes in the bank app.
+  CSV:
+    means: A CSV file holds a table as plain text, one row per line.
+  history:
+    means: The history of an account lists each sum that came in or went out.
+  report:
+    forms: [report, reports]
+    means: A report lists what a tool found.
+  money:
+    means: Money is the zloty and grosze that move in and out.
+  Downloads:
+    means: Downloads is the folder where the browser saves files.
+  IKZE:
+    means: An IKZE (indywidualne konto zabezpieczenia emerytalnego) holds savings for old age, with a tax cut.
+  WorkManager: WorkManager is the part of Android that runs an app's jobs at set times.
+  hash:
+    means: A hash is a short sum made from a key; the key can't be found from it.
+  USB: A USB lead links the phone to the PC.
+  APK: The APK file holds the Android app for the phone.
+  urgent:
+    means: An urgent note warns of a sum due in the next few days.
+  Kotlin: Kotlin is the code tongue of the Android side of the app.
+  SDK: The Android SDK holds the tools that build the Android app.

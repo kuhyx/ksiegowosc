@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# One command for the tools, from any folder (installed as ~/.local/bin/ksiegowosc, a link to this file).
+set -euo pipefail
+REPO="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+cd "$REPO"
+cmd="${1:-help}"
+[[ $# -gt 0 ]] && shift
+case "$cmd" in
+  backup) exec bun tools/backup/src/cli.ts "$@" ;;                 # backup offsite | run | status | remote-test | restore | restore-line
+  bank) exec bun tools/bank/src/cli.ts "$@" ;;                     # bank link | revolut | switch | unlink | fetch | import | report [YYYY-MM] | sums | spend [MONTHS] | spend find WORDS | cap [WORDS ZL|off] | wait [WORDS [ZL]|bought|drop] | allegro FILE
+  go-live) exec bun tools/golive/src/cli.ts "$@" ;;               # go-live ksef | off ksef | status: sending to the real KSeF, by you only
+  ksef) exec bun tools/golive/src/ksef-cli.ts "$@" ;;              # ksef read-key | read-key off | status: a key that only reads
+  pesel) exec bun tools/provider-export/src/pesel-cli.ts "$@" ;;
+  pit-income) exec bun tools/provider-export/src/pit-income-cli.ts "$@" ;;  # pit-income [YEAR] [AMOUNT|none]
+  pit11) exec bun tools/provider-export/src/pit11-cli.ts "$@" ;;     # pit11: each PIT-11 downloaded into tax.json "jobs"
+  health-cap) exec bun tools/provider-export/src/health-cap-cli.ts "$@" ;;  # health-cap [quiet]
+  simulate) exec bun tools/provider-export/src/simulate-cli.ts "$@" ;;  # official examples + a made-up year vs a reference
+  month) exec bun tools/provider-export/src/month-cli.ts "$@" ;;      # the month: DRA checked, eZUS, transfers with a QR code
+  phone-code) exec ./phone.sh code ;;
+  phone) exec ./phone.sh "$@" ;;
+  run) exec ./run.sh "$@" ;;
+  law) exec bun tools/legal-rag/src/cli.ts "$@" ;;
+  help|-h|--help)
+    cat <<'H'
+ksiegowosc archive            copy all of the provider that its API gives
+ksiegowosc archive-manual     open the provider; files you download go to provider-manual/
+ksiegowosc backup offsite     once: link Google Drive (your own Google client) for the off-site copy
+ksiegowosc backup restore     a new PC: paste the restore line, get the books back
+ksiegowosc backup restore-line   print the line to keep in your password manager
+ksiegowosc backup status      the last backup in each place
+ksiegowosc go-live ksef        YOU ONLY: send invoices to the real KSeF (asks twice, takes the KSeF token)
+ksiegowosc go-live off ksef    back to the KSeF test host at once; go-live status shows which
+ksiegowosc ksef read-key       YOU ONLY: a KSeF key that only reads, so the app checks your invoices got there
+ksiegowosc ksef read-key off   drop that key; ksef status shows both keys
+ksiegowosc pesel              type your PESEL (hidden) into tax.json
+ksiegowosc pit-income [YEAR]  the przychód of your PIT (the MF gate's proof of you), read from the return you download
+ksiegowosc pit11              read the PIT-11 you download (e-US) or send from the phone into tax.json
+ksiegowosc health-cap         the 19% health cap of this and next year: out yet (api.sejm.gov.pl), and in the tool?
+ksiegowosc bank switch        move the firm off the provider's bank, step by step
+ksiegowosc bank link [BANK]   once: read-only PSD2 access (mBank or another bank by name; then the daily timer fetches)
+ksiegowosc bank revolut       once: read-only Revolut link, a second one (every pocket; your 2FA in the Revolut app; the daily fetch reads it too)
+ksiegowosc bank import        new mBank lines (over PSD2 when linked, else the newest CSV in ~/Downloads)
+ksiegowosc bank report [YYYY-MM]   taxes, ZUS and invoices the bank shows paid
+ksiegowosc bank spend [MONTHS]     where the money goes, what repeats, ideas to cut (docs/spending.md)
+ksiegowosc bank spend find WORDS   the lines that name WORDS, and their sum
+ksiegowosc bank cap WORDS ZL       a monthly limit (e.g. cap shop 200); the morning note warns near or over it
+ksiegowosc bank wait WORDS [ZL]    sleep on a buy (e.g. wait shoes 100); the next morning the note asks: bought or drop?
+ksiegowosc bank allegro FILE       adds your Allegro orders (the page "Kupione", copied whole); the personal-finance app shows them
+ksiegowosc simulate           check the tax code: official examples and a made-up year against a reference (dry)
+ksiegowosc phone-code         a one-time code to add the phone's passkey
+ksiegowosc due | pay | pit36 | check | dra | export | remind ...   (the provider tools, see README)
+ksiegowosc law search WORDS   find the law on a point
+H
+    ;;
+  *) exec bun tools/provider-export/src/cli.ts "$cmd" "$@" ;;
+esac

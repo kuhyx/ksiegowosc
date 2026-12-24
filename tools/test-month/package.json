@@ -1,0 +1,3 @@
+{ "name": "@ksiegowosc/test-month", "private": true, "type": "module", "bin": { "test-month": "./src/cli.ts" },
+  "exports": { "./gate-cli": "./src/gate-cli.ts", "./gate": "./src/gate.ts", "./month": "./src/month.ts" },
+  "dependencies": { "@ksiegowosc/domain": "workspace:*", "@ksiegowosc/xml": "workspace:*", "@ksiegowosc/provider-export": "workspace:*" } }

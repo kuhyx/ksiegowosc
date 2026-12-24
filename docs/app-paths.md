@@ -1,0 +1,72 @@
+# The server gives these JSON paths
+
+- `docs/app.md` tells how the server starts and what the app shows.
+
+- `GET /api/health` tells you that the server runs.
+- `GET /api/due?days=90` lists what we must file and pay, with the provider's sums.
+- Each row has `pay`, the sum to pay (none while the month still runs), and `note`, what it asks in a few words.
+- `GET /api/due/steps?kind=JPK_V7M&date=2026-12-28` gives one row as steps, with its file, page and transfer.
+- `POST /api/due/mailed` makes the server look in Gmail at once, after you opened a ready e-mail.
+- `GET /api/dra/<month>` gives the sums of the ZUS DRA.
+- That path sends no `XML`, since the file holds your PESEL.
+- `GET /api/pay` lists each transfer, as `cli.ts pay` does.
+- For ZUS, it adds the bank `QR` code as rows of dots, from `qrencode`.
+- `GET /api/check/<month>` gives the jumps and the checks of a month.
+- `POST /api/check/<month>/ok` keeps the day of your sign off.
+- `GET /api/gate` shows if we may leave the provider, as `gate-cli.ts` does.
+- `GET /api/leave-provider` gives the same as a list of steps (`docs/test-month.md`).
+- `GET /api/plan` gives the `Kontrola` tab: that list, then the dated steps (`apps/server/src/plan-route.ts`).
+- It asks the other paths of the server with your own sign in, and leaves out a list that fails.
+- A dated step has `when`, its days; the app draws it on the timeline by `from` and `due`.
+- Each step also has `group` (`Odejście od biura`, `Teraz`, the month), which the app does not show.
+- A step of any list may have `from`, the first day you can do it.
+- `POST /api/pit36/filed/<year>` keeps the day you sent that year's `PIT-36`.
+- `GET /api/books?year=2026` lists the sales and costs of a year.
+- It also gives the sums of each month.
+- It marks each sale as paid or not, as the provider does.
+- It gives the kind of each cost, as the provider names it.
+- It also sums the costs of each kind.
+- For each sale it gives the client, the lines and the terms.
+- `Wystaw podobną` fills a new invoice with them.
+- `GET /api/taxes` gives the ZUS, PIT and VAT of last month.
+- It marks each one paid, or gives the day to pay it.
+- `GET /api/balance` gives the cash on the firm's bank account.
+- It reads the bank lines that `bank` saved, and asks the bank nothing.
+- It takes the sum left after the last line.
+- `GET /api/bank` says when the bank link ends.
+- `POST /api/bank/link` starts the bank sign in from the phone (`docs/bank.md`).
+- `GET /api/books` also names the tax form of the year.
+- `GET /api/files` lists the files of the firm on the PC, by folder.
+- It shows the sales, the costs, the KSeF files and the book from the provider.
+- It reads them from the last copy of the provider.
+- It shows the copies from the provider and ZUS, and the bank lines.
+- It shows the DRA and the JPK that we made here.
+- It shows each `UPO` from the `MF` gate and from `KSeF`, as `XML`.
+- For each `UPO` without a `PDF`, the server makes the `PDF`.
+- So you can read both on the phone and on the PC.
+- The app sent none of them.
+- The name of a file in a sub folder holds the sub folder: `sub/file.pdf`.
+- `GET /api/files/<folder>/<name>` sends one of them.
+- `.../page/<n>` draws one page of a PDF as a JPEG, with `pdftoppm`.
+- The server keeps each page it drew, and each page count, till the file changes.
+- At start and after each list, it draws page 1 of each PDF in the back.
+- When you see a page, it draws the next one too.
+- The app keeps each page it got while the file is open, and gets the next one first.
+- So a page shows at once.
+- `POST /api/files?name=<name>` takes a file from the phone.
+- It takes no file of `20 MB` or more.
+- It saves it in the folder `Z telefonu` with a new name.
+- It writes no other file, and it does not send the file on.
+- `GET /api/firm` gives the facts of your firm: NIP, PESEL, address, tax form, ZUS, accounts.
+- It warns if `company.json` has some other NIP than the provider.
+- `GET /api/year-end` lists the steps at the end of the year (`docs/year-end.md`).
+- `GET /api/bank-switch` lists the steps of the move to a new bank account.
+- `GET /api/forms` sets the tax forms side by side for one year.
+- `POST /api/ask` asks the tax agent (`docs/agent.md`).
+- The agent needs a key from Anthropic in `~/.config/ksiegowosc/anthropic_key`.
+- With no key, that path gives the code `503`.
+- Each other tab needs no key.
+- `GET /api/backup` gives the name of the last backup pack.
+- `GET /api/backup/<pack>` sends that pack to the phone (`docs/backup.md`).
+- `GET /api/backup` says if the spare copy of the line is there too.
+- `GET /api/backup/restore-line.age` sends that locked copy to the phone.

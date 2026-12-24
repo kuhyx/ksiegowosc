@@ -1,0 +1,2 @@
+[site_app]
+skip = "the app is not a public website"

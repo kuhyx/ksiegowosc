@@ -1,0 +1,24 @@
+:root { color-scheme: light dark; --ink: #1f1b19; --paper: #fbf8f4; --line: #d8d0c8; --accent: #8a4b2a; }
+@media (prefers-color-scheme: dark) { :root { --ink: #ece6e0; --paper: #211d1b; --line: #4a423d; --accent: #e0a070; } }
+html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); font: 16px system-ui, sans-serif; overflow: hidden; }
+#bar { height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px; border-bottom: 1px solid var(--line); }
+#bar small { overflow: hidden; }
+#app { position: fixed; top: 53px; bottom: 0; left: 0; right: 0; }
+button, input, select { font: inherit; color: inherit; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; min-height: 44px; padding: 0 12px; box-sizing: border-box; }
+button { cursor: pointer; white-space: nowrap; }
+button.main { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+dialog { color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 12px; width: min(560px, 100% - 16px); max-height: calc(100% - 16px); padding: 12px; box-sizing: border-box; overflow-y: auto; }
+dialog header { display: flex; justify-content: space-between; align-items: center; }
+dialog h2 { margin: 0; font-size: 20px; }
+summary { min-height: 44px; line-height: 44px; font-weight: 600; cursor: pointer; }
+details { border-top: 1px solid var(--line); }
+details > button { margin: 0 8px 8px 0; }
+form { display: grid; gap: 8px; margin-bottom: 8px; }
+label { display: grid; gap: 2px; }
+label input, label select { width: 100%; min-width: 0; }
+label.check { display: flex; align-items: center; gap: 8px; }
+label.check input { width: 24px; }
+ul { list-style: none; padding: 0; }
+li { display: flex; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); padding: 4px 0; }
+.problem { color: #c0392b; font-weight: 600; }
+.problem:empty { display: none; }

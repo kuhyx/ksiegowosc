@@ -1,0 +1,20 @@
+#!/bin/sh
+# The repo is public on GitHub. Refuse the push while a commit the remote lacks holds private data: in a file, a file
+# name, a message, a branch name or its author (docs/privacy.md). Then the tests of the pushed commits, as in pre-commit.
+# At most 10 s in all; a check that did not finish refuses the push.
+caps="${UTILS_ROOT:-$HOME/src/utils}/gate_cap"
+[ -x "$caps/gate_cap.sh" ] && [ -z "$GATE_CAP_END" ] && exec "$caps/gate_cap.sh" pre-push -- "$0" "$@"
+cd "$(git rev-parse --show-toplevel)" || exit 1
+# Git tells on stdin what it is about to push.
+bun tools/privacy/src/cli.ts push "$1" || exit 1
+TEST_CHANGED_BASE="$(git merge-base HEAD origin/main)"
+export TEST_CHANGED_BASE
+# Git hands a hook the place of this repo (GIT_DIR, GIT_INDEX_FILE...). The tests make throwaway repos with
+# git; with these set, their `git init`, `add` and `commit` hit this repo instead (it went bare, a commit "init"
+# replaced the tree). So the tests run with none of them: the list of `git rev-parse --local-env-vars`.
+unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_CONFIG GIT_CONFIG_PARAMETERS GIT_CONFIG_COUNT GIT_OBJECT_DIRECTORY GIT_DIR \
+  GIT_WORK_TREE GIT_IMPLICIT_WORK_TREE GIT_GRAFT_FILE GIT_INDEX_FILE GIT_NO_REPLACE_OBJECTS GIT_REPLACE_REF_BASE \
+  GIT_PREFIX GIT_SHALLOW_FILE GIT_COMMON_DIR
+set -- scripts/test_changed.sh
+[ -x "$caps/fit.sh" ] && set -- "$caps/fit.sh" -- "$@"
+exec "$@"

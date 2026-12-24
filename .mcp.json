@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "ksiegowosc-legal": {
+      "type": "stdio",
+      "command": "bun",
+      "args": ["tools/legal-rag/src/mcp.ts"]
+    }
+  }
+}
