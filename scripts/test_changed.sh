@@ -2,7 +2,7 @@
 # Runs the tests for what changed vs HEAD, or vs $TEST_CHANGED_BASE (staged, unstaged and untracked files):
 # the bun tests that load a changed TS/JS file (all of them when a package.json or bun.lock changed);
 # the changed files of tests/shell;
-# `fvm flutter test` in apps/app when a file under it changed, but not in a git hook (10 s are too few; CI does).
+# `fvm flutter test` in apps/app when a file under it changed, but not in a git hook (10 s are too few; the night run does).
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 base="${TEST_CHANGED_BASE:-HEAD}"

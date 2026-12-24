@@ -2,6 +2,7 @@
 
 - run: `./run.sh` (builds the page, starts the server, opens it in a Chrome window)
 - test: `npm run test`
+- nightly: `scripts/nightly.sh`
 - test-changed: `scripts/test_changed.sh`
 - lint: n/a: dropped (the owner's choice)
 - coverage: n/a: dropped (the owner's choice)

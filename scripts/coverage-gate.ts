@@ -4,7 +4,7 @@
 // shims in WEB_ONLY, which the VM cannot load, must pass their tests in Chrome instead (test/web).
 // Shell: the bats tests in tests/shell under kcov, each tracked shell script at 100% lines.
 // Kotlin: the app's Robolectric tests under JaCoCo (gradle), each tracked src/main/kotlin file at 100% lines and methods.
-// A file the tests never load is missing from the report and counts as 0%. CI runs this; the git hooks run the tests of the change.
+// A file the tests never load is missing from the report and counts as 0%. The night run does this; the git hooks run the tests of the change.
 // A part that passed is not run again for the same files (INPUTS, Passes): the push takes the commit's pass.
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -210,7 +210,7 @@ async function kotlinGate(d: GateDeps): Promise<Gap[] | string> {
   return gaps(ktSources(ls.out), parseJacoco(await d.read(report)), true).map((g) => ({ ...g, file: `apps/app/android/${g.file}` }));
 }
 
-/** Runs the four parts, or one of them (--only=Shell: CI has a job for each); --no-flutter, --no-shell and --no-kotlin skip one (a machine without it), --fresh takes no
+/** Runs the four parts, or one of them (--only=Shell); --no-flutter, --no-shell and --no-kotlin skip one (a machine without it), --fresh takes no
  *  earlier pass. Exit 0 only at 100%. */
 export async function run(argv: string[], d: GateDeps): Promise<number> {
   const parts: Array<[string, () => Promise<Gap[] | string>]> = [["TypeScript", () => tsGate(d)]];

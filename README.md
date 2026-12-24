@@ -98,7 +98,7 @@ So we keep it out of the repo, in a mode 700 folder.
 - `tools/bank` tests the books with the mBank history (`docs/bank.md`).
 - `tools/bank` also shows where your cash goes (`docs/spending.md`).
 - `ksiegowosc simulate` checks our tax code on sums with a known end (`docs/simulate.md`).
-- `scripts/coverage-gate.ts` asks for full test coverage; CI runs it on each push (`docs/coverage.md`).
+- `scripts/coverage-gate.ts` asks for full test coverage; a night run on the PC runs it (`docs/coverage.md`).
 - `tools/privacy` stops private data on its way to GitHub (`docs/privacy.md`).
 - `docs/ux-gaps.md` sets our app next to the provider app.
 - `docs/files.md` sets the files from the provider next to what we make.

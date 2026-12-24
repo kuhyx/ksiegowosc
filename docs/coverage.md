@@ -30,7 +30,7 @@ bun run scripts/coverage-gate.ts
 - The `--no-shell` flag skips the shell part.
 - The `--no-kotlin` flag skips the Kotlin part.
 - The `--only=Shell` flag runs just that part.
-- CI runs the four parts side by side on each push (`.github/workflows/coverage.yml`).
+- A night run on the PC runs all the parts (`scripts/nightly.sh`).
 
 ## A part that passed does not run again
 
@@ -57,7 +57,7 @@ bun run scripts/coverage-gate.ts
 
 - `.githooks/pre-commit` runs the tests of the change (`scripts/test_changed.sh`), not the whole gate.
 - A hook gets 10 s, 2 GiB and 3 threads at most (`gate_cap` in the `utils` repo).
-- When the time is up and no test failed, the commit goes on, and CI runs all the tests.
+- When the time is up and no test failed, the commit goes on, and the night run runs all the tests.
 - A hook skips the Flutter and Kotlin tests, as they need more time than that.
 - The hooks look for private data first (`docs/privacy.md`).
 - When that check needs more time, the hook stops the commit.

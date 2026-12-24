@@ -10,7 +10,7 @@
 | --- | --- |
 | `message` | `.githooks/commit-msg` reads the text of the commit. |
 | `push` | `.githooks/pre-push` reads each commit that GitHub lacks. |
-| `CI` | `.github/workflows/privacy.yml` reads all the commits once more. |
+| `night` | `scripts/nightly.sh` reads all the commits once more, on the PC. |
 
 - The push check reads each old version of a file too.
 - So a value still stops the push when a later commit took it out.
@@ -70,4 +70,4 @@ bun tools/privacy/src/cli.ts history    # it reads each commit of this branch
 ```
 
 - With `--no-live` it does not read the private folders.
-- CI runs it so, as it has no such folders.
+- The night run uses it so.

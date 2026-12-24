@@ -1,5 +1,5 @@
 // Refuses to make private data public: `privacy staged | message FILE | push REMOTE | tree | history | allow KIND VALUE`.
-// The git hooks run it (docs/privacy.md); CI runs `history --no-live`, as it has no private folders.
+// The git hooks run it (docs/privacy.md); the night run does `history --no-live`.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
