@@ -97,6 +97,7 @@ class _FilesScreenState extends State<FilesScreen> {
           Card(
             child: ExpansionTile(
               initiallyExpanded: files.every((f) => f.label == label),
+              // one-look: the card is the frame; an open folder needs no lines
               shape: const Border(),
               dense: true,
               visualDensity: VisualDensity.compact,

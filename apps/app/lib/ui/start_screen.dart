@@ -68,39 +68,36 @@ class _StartScreenState extends State<StartScreen> {
       onSignedOut: widget.onSignedOut,
       fit: true,
       builder: (context, b) => [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [for (final k in _keys(b)) Expanded(child: k)],
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [for (final k in _keys(b)) Expanded(child: k)],
+          ),
         ),
         _yearCard(b),
         Expanded(
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 160),
-            child: Card(
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: () =>
-                    _open(MonthsScreen(year: b.year, months: b.months)),
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            child: AppCard(
+              margin: const EdgeInsets.all(AppSpacing.xs),
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              onTap: () => _open(MonthsScreen(year: b.year, months: b.months)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              'Przychody i koszty',
-                              style: Theme.of(context).textTheme.titleSmall,
-                            ),
-                          ),
-                          const Icon(Icons.chevron_right),
-                        ],
+                      Expanded(
+                        child: Text(
+                          'Przychody i koszty',
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
                       ),
-                      Expanded(child: MonthBars(months: b.months)),
+                      const Icon(Icons.chevron_right),
                     ],
                   ),
-                ),
+                  Expanded(child: MonthBars(months: b.months)),
+                ],
               ),
             ),
           ),

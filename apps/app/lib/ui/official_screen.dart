@@ -150,11 +150,13 @@ class OfficialTile extends StatelessWidget {
               alignment: WrapAlignment.end,
               children: [
                 TextButton.icon(
+                  style: AppButton.small,
                   icon: const Icon(Icons.copy),
                   label: const Text('Kopiuj adres'),
                   onPressed: () => _copy(context),
                 ),
-                FilledButton.tonalIcon(
+                OutlinedButton.icon(
+                  style: AppButton.small,
                   icon: const Icon(Icons.open_in_new),
                   label: const Text('Otwórz'),
                   onPressed: () => _open(context),

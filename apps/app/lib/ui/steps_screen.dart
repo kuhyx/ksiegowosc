@@ -356,7 +356,6 @@ class _StepsScreenState extends State<StepsScreen> {
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
             onPressed: () => setState(() => _showDone = !_showDone),
-            style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
             icon: Icon(
               _showDone ? Icons.visibility_off : Icons.visibility,
               size: 18,

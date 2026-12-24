@@ -130,7 +130,7 @@ class _GuideScreenState extends State<GuideScreen> {
         runSpacing: AppSpacing.xs,
         children: [
           for (final c in p.copies)
-            FilledButton.tonalIcon(
+            OutlinedButton.icon(
               onPressed: () => _copy(c.label, c.value),
               icon: const Icon(Icons.copy),
               label: Text('${c.label}: ${c.value}'),
@@ -212,11 +212,7 @@ class MockScreen extends StatelessWidget {
       MockKind.title => Text(p.label, style: t.titleMedium),
       MockKind.text => Text(p.label),
       MockKind.field => InputDecorator(
-        decoration: InputDecoration(
-          labelText: p.label,
-          border: const OutlineInputBorder(),
-          isDense: true,
-        ),
+        decoration: InputDecoration(labelText: p.label),
         child: Text(p.value ?? ''),
       ),
       MockKind.choice => Row(
@@ -246,6 +242,7 @@ class MockScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
+    // one-look: the line frames a drawing of another program's screen
     shape: RoundedRectangleBorder(
       side: BorderSide(color: Theme.of(context).colorScheme.outline),
       borderRadius: BorderRadius.circular(12),

@@ -56,34 +56,14 @@ class PayPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.statusColors;
-    final (String text, Color fill) = switch (state) {
-      PayState.paid => ('ZAPŁACONO', s.success),
-      PayState.open => ('DO ZAPŁATY', s.warning),
-      PayState.late => ('PO TERMINIE', s.danger),
-      PayState.unknown => ('', s.info),
+    final (String text, AppPillTone tone) = switch (state) {
+      PayState.paid => ('ZAPŁACONO', AppPillTone.success),
+      PayState.open => ('DO ZAPŁATY', AppPillTone.warning),
+      PayState.late => ('PO TERMINIE', AppPillTone.danger),
+      PayState.unknown => ('', AppPillTone.info),
     };
     if (text.isEmpty) return const SizedBox.shrink();
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: fill,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
-          vertical: AppSpacing.xs,
-        ),
-        child: Text(
-          text,
-          style: TextStyle(
-            color: s.onStatus,
-            fontSize: AppTextSize.caption,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
-    );
+    return AppPill(text, tone: tone);
   }
 }
 
@@ -109,8 +89,8 @@ class MonthHeader extends StatelessWidget {
   );
 }
 
-/// A round key with a label under it, for the row of actions; the
-/// row gives each key an equal share of its width.
+/// A key with an icon over its label, for the row of actions; the row gives
+/// each key an equal share of its width.
 class RoundAction extends StatelessWidget {
   const new({
     required this.icon,
@@ -124,44 +104,23 @@ class RoundAction extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
-    return Semantics(
-      button: true,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.xs),
-          child: Column(
-            children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: c.primary,
-                  shape: BoxShape.circle,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  child: Icon(
-                    icon,
-                    size: AppTextSize.title,
-                    color: c.onPrimary,
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ],
-          ),
+  Widget build(BuildContext context) => AppCard(
+    onTap: onTap,
+    margin: const EdgeInsets.all(AppSpacing.xs / 2),
+    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+    child: Column(
+      children: [
+        Icon(icon),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          label,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          style: Theme.of(context).textTheme.bodySmall,
         ),
-      ),
-    );
-  }
+      ],
+    ),
+  );
 }
 
 /// A screen's [children] top to bottom, filling it: an [Expanded] child

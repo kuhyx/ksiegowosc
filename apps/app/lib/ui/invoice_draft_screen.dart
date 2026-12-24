@@ -210,12 +210,7 @@ class _InvoiceDraftScreenState extends State<InvoiceDraftScreen> {
     autofocus: focus,
     keyboardType: type,
     onChanged: (_) => setState(() {}),
-    decoration: InputDecoration(
-      isDense: true,
-      labelText: label,
-      filled: main,
-      border: const OutlineInputBorder(),
-    ),
+    decoration: InputDecoration(labelText: label),
   );
 
   @override
@@ -246,9 +241,7 @@ class _InvoiceDraftScreenState extends State<InvoiceDraftScreen> {
             controller: _buyer,
             readOnly: true,
             decoration: const InputDecoration(
-              isDense: true,
               labelText: 'Klient (z poprzedniej faktury)',
-              border: OutlineInputBorder(),
             ),
           ),
           if (_copy != null && _copy.address.isNotEmpty)
@@ -390,7 +383,6 @@ class InvoiceScreen extends StatelessWidget {
         children: [
           if (onSimilar != null)
             FilledButton.icon(
-              style: FilledButton.styleFrom(minimumSize: const Size(0, 52)),
               onPressed: onSimilar,
               icon: const Icon(Icons.copy_all),
               label: const Text('Wystaw podobną'),

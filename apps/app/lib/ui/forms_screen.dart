@@ -116,7 +116,6 @@ class _FormsScreenState extends State<FormsScreen> {
                 decimal: true,
               ),
               decoration: InputDecoration(
-                isDense: true,
                 labelText: 'Przychód netto z faktur ($hint)',
                 hintText: typical(a.revenue),
                 floatingLabelBehavior: FloatingLabelBehavior.always,
@@ -128,7 +127,6 @@ class _FormsScreenState extends State<FormsScreen> {
                 decimal: true,
               ),
               decoration: InputDecoration(
-                isDense: true,
                 labelText: 'Koszty firmy netto ($hint)',
                 hintText: 'domyślnie 0 zł',
                 floatingLabelBehavior: FloatingLabelBehavior.always,
@@ -140,7 +138,6 @@ class _FormsScreenState extends State<FormsScreen> {
                 decimal: true,
               ),
               decoration: InputDecoration(
-                isDense: true,
                 labelText: 'Składki społeczne ZUS ($hint)',
                 hintText: typical(a.social),
                 floatingLabelBehavior: FloatingLabelBehavior.always,

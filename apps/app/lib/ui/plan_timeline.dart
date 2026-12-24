@@ -200,6 +200,7 @@ class _PlanTimelineState extends State<PlanTimeline> {
       child: Semantics(
         button: true,
         selected: on,
+        // one-look: a bar on the timeline chart is content, not a button
         child: InkWell(
           onTap: () => setState(() => _picked = on ? null : _id(s)),
           child: Stack(

@@ -136,9 +136,10 @@ class _MainScreenState extends State<MainScreen> {
         if (!siteApp) ...[
           Row(
             children: [
+              // The longer label gets the wider half.
               Expanded(
+                flex: 8,
                 child: FilledButton.icon(
-                  style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
                   onPressed: _newInvoice,
                   icon: const Icon(Icons.receipt_long),
                   label: const Text('Wystaw fakturę'),
@@ -146,10 +147,8 @@ class _MainScreenState extends State<MainScreen> {
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
+                flex: 7,
                 child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 56),
-                  ),
                   onPressed: _picker.supported ? _addCost : null,
                   icon: const Icon(Icons.add_a_photo),
                   label: const Text('Dodaj koszt'),
@@ -174,7 +173,10 @@ class _MainScreenState extends State<MainScreen> {
       final c = snap.data;
       return Card(
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.sm),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.xs,
+          ),
           child: c == null
               ? const ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -214,7 +216,7 @@ class _MainScreenState extends State<MainScreen> {
               }),
             if (k != null)
               _need(Icons.key_off, k.line, 'Jak?', (context) {
-                return Padding(
+                return SingleChildScrollView(
                   padding: const EdgeInsets.all(AppSpacing.md),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -237,32 +239,20 @@ class _MainScreenState extends State<MainScreen> {
   );
 
   Widget _need(IconData icon, String line, String act, WidgetBuilder sheet) =>
-      InkWell(
+      ListTile(
         onTap: () =>
             showModalBottomSheet<void>(context: context, builder: sheet),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: AppSpacing.xs,
-          ),
-          child: Row(
-            children: [
-              Icon(icon),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(child: Text(line)),
-              const SizedBox(width: AppSpacing.sm),
-              Text(
-                act,
-                style: Theme.of(context).textTheme.labelLarge
-                    ?.copyWith(color: Theme.of(context).colorScheme.primary),
-              ),
-            ],
-          ),
+        leading: Icon(icon),
+        title: Text(line),
+        trailing: Text(
+          act,
+          style: Theme.of(context).textTheme.labelLarge
+              ?.copyWith(color: Theme.of(context).colorScheme.primary),
         ),
       );
 
-  /// The three latest invoices (two while two things need you, so Start
-  /// fits), one line each; one opens with "Wystaw podobną".
+  /// The three latest invoices (one fewer for each thing that needs you, so
+  /// Start fits), one line each; one opens with "Wystaw podobną".
   Widget _latest() => FutureBuilder<(BooksAnswer?, (BankLink?, KsefKey?))>(
     future: (_books, _needs).wait,
     builder: (context, snap) {
@@ -281,7 +271,7 @@ class _MainScreenState extends State<MainScreen> {
                 style: Theme.of(context).textTheme.titleSmall,
               ),
             ),
-            for (final d in sales.take(l != null && k != null ? 2 : 3))
+            for (final d in sales.take(3 - [l, k].nonNulls.length))
               ListTile(
                 dense: true,
                 visualDensity: VisualDensity.compact,

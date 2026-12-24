@@ -43,7 +43,10 @@ class StepCard extends StatelessWidget {
   Widget _mark(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     return switch (step.state) {
-      StepMark.done => Icon(Icons.check_circle, color: Colors.green.shade700),
+      StepMark.done => Icon(
+        Icons.check_circle,
+        color: context.statusColors.success,
+      ),
       StepMark.info => Icon(Icons.info_outline, color: c.secondary),
       StepMark.todo => CircleAvatar(
         radius: 13,
@@ -110,13 +113,13 @@ class StepCard extends StatelessWidget {
                   label: Text(f.label),
                 ),
               if (step.guide case final g?)
-                FilledButton.tonalIcon(
+                OutlinedButton.icon(
                   onPressed: () => onGuide(g),
                   icon: const Icon(Icons.menu_book),
                   label: Text(g.label),
                 ),
               if (step.open case final o?)
-                FilledButton.tonalIcon(
+                OutlinedButton.icon(
                   onPressed: () => onOpen(o),
                   icon: const Icon(Icons.arrow_forward),
                   label: Text(o.label),
@@ -157,16 +160,11 @@ class MailPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     final head = t.textTheme.bodySmall;
-    return Container(
-      width: double.infinity,
+    return AppCard(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       padding: const EdgeInsets.all(AppSpacing.sm),
-      decoration: BoxDecoration(
-        border: Border.all(color: t.colorScheme.outlineVariant),
-        borderRadius: BorderRadius.circular(8),
-      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SelectableText('Do: ${mail.to}', style: head),
           SelectableText('Temat: ${mail.subject}', style: head),

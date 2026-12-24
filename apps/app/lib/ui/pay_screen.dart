@@ -180,7 +180,6 @@ class TransferCard extends StatelessWidget {
                     ),
                     IconButton(
                       tooltip: 'Kopiuj: $label',
-                      visualDensity: VisualDensity.compact,
                       icon: const Icon(Icons.copy),
                       onPressed: () => copy(value, label),
                     ),

@@ -23,42 +23,29 @@ class OfflineBar extends StatelessWidget {
       valueListenable: api.outbox?.count ?? _none,
       builder: (context, waiting, _) {
         if (off == null && waiting == 0) return const SizedBox.shrink();
-        final c = Theme.of(context).colorScheme;
-        final t = Theme.of(context).textTheme;
-        return Material(
-          color: off == null ? c.secondaryContainer : c.errorContainer,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-            child: Row(
-              children: [
-                Icon(off == null ? Icons.outbox : Icons.cloud_off, size: 18),
-                const SizedBox(width: AppSpacing.xs),
-                Expanded(
-                  child: Text(
-                    off?.line ?? 'Komputer odpowiada',
-                    style: t.bodySmall,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                if (waiting > 0)
-                  TextButton(
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => OutboxScreen(api: api),
-                      ),
+        return AppBanner(
+          off?.line ?? 'Komputer odpowiada',
+          tone: off == null ? AppPillTone.info : AppPillTone.danger,
+          icon: off == null ? Icons.outbox : Icons.cloud_off,
+          action: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (waiting > 0)
+                TextButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => OutboxScreen(api: api),
                     ),
-                    child: Text('$waiting czeka'),
                   ),
-                if (off != null)
-                  IconButton(
-                    tooltip: 'Spróbuj teraz',
-                    visualDensity: VisualDensity.compact,
-                    onPressed: onRetry,
-                    icon: const Icon(Icons.refresh),
-                  ),
-              ],
-            ),
+                  child: Text('$waiting czeka'),
+                ),
+              if (off != null)
+                IconButton(
+                  tooltip: 'Spróbuj teraz',
+                  onPressed: onRetry,
+                  icon: const Icon(Icons.refresh),
+                ),
+            ],
           ),
         );
       },

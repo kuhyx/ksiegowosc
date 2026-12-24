@@ -91,7 +91,6 @@ class _DocsScreenState extends State<DocsScreen> {
                       Expanded(
                         child: TextField(
                           decoration: const InputDecoration(
-                            isDense: true,
                             prefixIcon: Icon(Icons.search),
                             hintText: 'Szukaj…',
                           ),
@@ -119,7 +118,6 @@ class _DocsScreenState extends State<DocsScreen> {
                                 right: AppSpacing.xs,
                               ),
                               child: ChoiceChip(
-                                visualDensity: VisualDensity.compact,
                                 label: Text(_labels[f]!),
                                 selected: _filter == f,
                                 onSelected: (_) => setState(() => _filter = f),
@@ -176,57 +174,46 @@ class DocRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = doc;
     final t = Theme.of(context).textTheme;
-    return InkWell(
+    return ListTile(
       onTap: () => showModalBottomSheet<void>(
         context: context,
         builder: (_) => DocDetails(doc: d, api: api),
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                if (d.ksef != null) ...[
-                  Icon(
-                    Icons.verified_outlined,
-                    size: AppTextSize.body,
-                    color: context.statusColors.success,
-                    semanticLabel: 'w KSeF',
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                ],
-                Expanded(
-                  child: Text(
-                    d.party.toUpperCase(),
-                    style: t.titleSmall,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                Text(
-                  pln(d.net),
-                  style: t.titleSmall?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ],
+      title: Row(
+        children: [
+          if (d.ksef != null) ...[
+            Icon(
+              Icons.verified_outlined,
+              size: AppTextSize.body,
+              color: context.statusColors.success,
+              semanticLabel: 'w KSeF',
             ),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    [d.number, d.date, ?d.category].join(' · '),
-                    style: t.bodySmall,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                PayPill(payState(d, today)),
-              ],
-            ),
+            const SizedBox(width: AppSpacing.xs),
           ],
-        ),
+          Expanded(
+            child: Text(
+              d.party.toUpperCase(),
+              style: t.titleSmall,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          Text(
+            pln(d.net),
+            style: t.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+          ),
+        ],
+      ),
+      subtitle: Row(
+        children: [
+          Expanded(
+            child: Text(
+              [d.number, d.date, ?d.category].join(' · '),
+              style: t.bodySmall,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          PayPill(payState(d, today)),
+        ],
       ),
     );
   }

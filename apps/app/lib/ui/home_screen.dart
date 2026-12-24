@@ -178,8 +178,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   );
 }
 
-/// The tabs in one low row: each icon with its name beside it, not under it,
-/// so the screens keep the height.
+/// The bottom bar with the app's tabs.
 class HomeTabs extends StatelessWidget {
   const new({required this.tab, required this.onTab, super.key});
 
@@ -196,70 +195,12 @@ class HomeTabs extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme;
-    return Material(
-      color: c.surfaceContainer,
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 44,
-          child: Row(
-            children: [
-              for (final (i, (icon, label)) in _tabs.indexed)
-                Expanded(
-                  child: Semantics(
-                    selected: i == tab,
-                    button: true,
-                    child: InkWell(
-                      onTap: () => onTab(i),
-                      child: Center(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: i == tab ? c.secondaryContainer : null,
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  icon,
-                                  size: 18,
-                                  color: i == tab
-                                      ? c.onSecondaryContainer
-                                      : c.onSurfaceVariant,
-                                ),
-                                const SizedBox(width: 3),
-                                Text(
-                                  label,
-                                  style: Theme.of(context).textTheme.labelMedium
-                                      ?.copyWith(
-                                        color: i == tab
-                                            ? c.onSecondaryContainer
-                                            : c.onSurfaceVariant,
-                                        fontWeight: i == tab
-                                            ? FontWeight.bold
-                                            : null,
-                                      ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => NavigationBar(
+    selectedIndex: tab,
+    onDestinationSelected: onTab,
+    destinations: [
+      for (final (icon, label) in _tabs)
+        NavigationDestination(icon: Icon(icon), label: label),
+    ],
+  );
 }
