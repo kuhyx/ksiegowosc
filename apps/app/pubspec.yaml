@@ -14,6 +14,11 @@ dependencies:
       path: design_system
   flutter:
     sdk: flutter
+  fuzzy_search:
+    git:
+      url: https://github.com/kuhyx/utils
+      ref: fuzzy_search-v0.1.0
+      path: fuzzy_search
   http: 1.7.0
   kuhy_credit:
     git:

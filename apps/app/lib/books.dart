@@ -2,6 +2,7 @@
 /// snapshot (read-only), for the lists "Przychody" and "Koszty".
 library;
 
+import 'package:fuzzy_search/fuzzy_search.dart';
 import 'package:ksiegowosc_app/due.dart';
 
 /// One invoice: a sale or a cost. Sums in grosze.
@@ -280,19 +281,13 @@ PayState payState(BookDoc d, String today) {
 enum DocFilter { all, unpaid, ksef, noKsef }
 
 /// The invoices that pass [filter] and hold [query] in the number, the
-/// party or the KSeF number (any case).
-List<BookDoc> pick(List<BookDoc> docs, DocFilter filter, String query) {
-  final q = query.trim().toLowerCase();
-  return [
-    for (final d in docs)
-      if (_keep(d, filter) &&
-          (q.isEmpty ||
-              '${d.number} ${d.party} ${d.ksef ?? ''}'.toLowerCase().contains(
-                q,
-              )))
-        d,
-  ];
-}
+/// party or the KSeF number. With no such invoice, the ones a
+/// slip of the finger away, or the closest: never empty.
+List<BookDoc> pick(List<BookDoc> docs, DocFilter filter, String query) =>
+    fuzzyFilter(query, [
+      for (final d in docs)
+        if (_keep(d, filter)) d,
+    ], (d) => [d.number, d.party, d.ksef]);
 
 bool _keep(BookDoc d, DocFilter f) => switch (f) {
   DocFilter.all => true,

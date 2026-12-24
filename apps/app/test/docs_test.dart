@@ -66,6 +66,9 @@ void main() {
     expect(pick(sales, DocFilter.noKsef, '').length, 3);
     expect(pick(sales, DocFilter.all, ' other ').single.number, '3/11/2026');
     expect(pick(sales, DocFilter.all, 'k-1').single.number, '1/10/2026');
+    // A slip finds it, and no search is ever empty.
+    expect(pick(sales, DocFilter.all, 'ohter').single.number, '3/11/2026');
+    expect(pick(sales, DocFilter.all, 'zzzzz'), isNotEmpty);
   });
 
   testWidgets('the list: groups, marks, search, chips, sort', (t) async {
@@ -105,7 +108,9 @@ void main() {
     await t.tap(find.text('Wartość netto')); // back to by day
     await t.enterText(find.byType(TextField), 'nikt');
     await t.pumpAndSettle();
-    expect(find.text('Brak dokumentów'), findsOneWidget);
+    // No such party: the closest invoice stays on the screen.
+    expect(find.text('Brak dokumentów'), findsNothing);
+    expect(find.textContaining('/2026'), findsWidgets);
   });
 
   testWidgets('sales: "Nowa faktura" opens the form for the newest client', (
