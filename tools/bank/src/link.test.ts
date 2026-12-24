@@ -5,6 +5,9 @@ import { join } from "node:path";
 import { linkCmd, redirectUrl } from "./link-cli";
 import { ACC1, ACC2, ACC3, APP, PEM, bankFetch, fakeIo, tx } from "./fake-io";
 
+// The PC's own services set it, and the night run starts from them: the tests want the example host.
+delete process.env.KSIEGOWOSC_PUBLIC_HOST;
+
 const PENDING = ".local/share/ksiegowosc/bank/eb-pending.json", CALLBACK = ".local/share/ksiegowosc/bank/eb-callback.json";
 const CONF = ".config/ksiegowosc/enablebanking.json", STORE = ".local/share/ksiegowosc/bank/ops.json";
 const setup = (b: Parameters<typeof bankFetch>[0] = {}) => {

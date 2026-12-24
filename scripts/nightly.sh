@@ -19,8 +19,7 @@ check() { # check <name> <command...>; exit 75 means the build queue is busy
 
 check install bun install --frozen-lockfile
 # The Kotlin tests' gradle build needs what these write.
-check android-config bash -c 'cd apps/app && flutter pub get && flutter build apk --config-only &&
-    mkdir -p build/app/intermediates/flutter/debug'
+check android-config bash -c 'cd apps/app && flutter pub get && flutter build apk --config-only && mkdir -p build/app/intermediates/flutter/debug'
 check coverage bun run scripts/coverage-gate.ts --fresh
 check privacy bun tools/privacy/src/cli.ts history --no-live
 
