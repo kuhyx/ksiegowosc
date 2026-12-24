@@ -94,6 +94,9 @@
         "legal-rag": "./src/cli.ts",
       },
     },
+    "tools/privacy": {
+      "name": "@ksiegowosc/privacy",
+    },
     "tools/provider-export": {
       "name": "@ksiegowosc/provider-export",
       "bin": {
@@ -134,6 +137,8 @@
     "@ksiegowosc/ksef-gate": ["@ksiegowosc/ksef-gate@workspace:tools/ksef-gate"],
 
     "@ksiegowosc/legal-rag": ["@ksiegowosc/legal-rag@workspace:tools/legal-rag"],
+
+    "@ksiegowosc/privacy": ["@ksiegowosc/privacy@workspace:tools/privacy"],
 
     "@ksiegowosc/provider-export": ["@ksiegowosc/provider-export@workspace:tools/provider-export"],
 
