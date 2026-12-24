@@ -155,7 +155,7 @@ test("start: listens on 127.0.0.1 at PORT and says so", async () => {
   const lines: string[] = [];
   let seen: { hostname: string; port: number; fetch: (r: Request) => Response | Promise<Response> } | undefined;
   const s = start({ env: { PORT: "8799" }, home, chromium: join(home, "no-chromium"), log: (l) => lines.push(l), serve: (o) => { seen = o; return { hostname: o.hostname, port: o.port }; } });
-  expect(seen).toMatchObject({ hostname: HOST, port: 8799 });
+  expect(seen).toMatchObject({ hostname: HOST, port: 8799, idleTimeout: 0 }); // or a paused phone loses its backup copy
   expect(s).toEqual({ hostname: "127.0.0.1", port: 8799 });
   expect(lines).toEqual(["listening on http://127.0.0.1:8799 (local only)"]);
   expect((await seen!.fetch(new Request("http://localhost:8799/api/health"))).status).toBe(401);

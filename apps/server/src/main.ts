@@ -38,7 +38,7 @@ export const HOST = "127.0.0.1";
 // SHA-256 (the value here is a placeholder). Check: apksigner verify --print-certs app-release.apk
 const APP_CERT = Array(32).fill("00").join(":");
 
-type Serve = (o: { hostname: string; port: number; fetch: (req: Request) => Response | Promise<Response> }) =>
+type Serve = (o: { hostname: string; port: number; idleTimeout: number; fetch: (req: Request) => Response | Promise<Response> }) =>
   { hostname?: string; port?: number };
 
 /** What the server reaches outside itself; tests pass a temp HOME and fakes. */
@@ -164,7 +164,9 @@ export function start(deps: MainDeps = {}): { hostname?: string; port?: number }
   const env = deps.env ?? process.env;
   const { src, auth, opts } = serverParts(deps);
   const app = createApp(src, createAuth(auth), opts);
-  const server = (deps.serve ?? (Bun.serve as unknown as Serve))({ hostname: HOST, port: Number(env.PORT ?? 8787), fetch: app.fetch });
+  // Bun cuts an answer that moves nothing for 10 s: a phone that paused for longer kept 9 of a 126 MB backup (2026-12-24).
+  // No limit is safe here, since only this PC reaches the port. `server.timeout(req, 0)` does not help a Bun.file answer.
+  const server = (deps.serve ?? (Bun.serve as unknown as Serve))({ hostname: HOST, port: Number(env.PORT ?? 8787), idleTimeout: 0, fetch: app.fetch });
   (deps.log ?? console.log)(`listening on http://${server.hostname}:${server.port} (local only)`);
   void watchJpk({ load: src.load, today: src.today, config: opts.yearEnd!.config, jpk: opts.jpkMail! });
   return server;
