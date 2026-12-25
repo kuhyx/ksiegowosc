@@ -299,17 +299,20 @@ class _InvoiceDraftScreenState extends State<InvoiceDraftScreen> {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              DropdownMenu<String>(
-                initialSelection: _rate,
-                requestFocusOnTap: false,
-                dropdownMenuEntries: [
-                  for (final r in vatRates.keys)
-                    DropdownMenuEntry(
-                      value: r,
-                      label: vatRates[r]! > 0 || r == '0' ? '$r%' : '$r.',
-                    ),
-                ],
-                onSelected: (r) => setState(() => _rate = r!),
+              IntrinsicWidth(
+                child: AppMenuField<String>(
+                  initialValue: _rate,
+                  items: [
+                    for (final r in vatRates.keys)
+                      DropdownMenuItem(
+                        value: r,
+                        child: Text(
+                          vatRates[r]! > 0 || r == '0' ? '$r%' : '$r.',
+                        ),
+                      ),
+                  ],
+                  onChanged: (r) => setState(() => _rate = r!),
+                ),
               ),
             ],
           ),

@@ -67,6 +67,8 @@ class _FormsScreenState extends State<FormsScreen> {
 
   Widget _inputs(BuildContext context, FormsAnswer a) {
     final now = DateTime.now().year;
+    final year = _year ?? a.year;
+    final rate = _rate ?? a.rate;
     final hint = _per == 'month' ? 'zł na miesiąc' : 'zł na rok';
     String typical(int yearly) =>
         'domyślnie ${pln(_per == 'month' ? yearly ~/ 12 : yearly)}';
@@ -89,26 +91,33 @@ class _FormsScreenState extends State<FormsScreen> {
                   selected: {_per},
                   onSelectionChanged: (s) => setState(() => _per = s.first),
                 ),
-                DropdownMenu<int>(
-                  initialSelection: _year ?? a.year,
-                  requestFocusOnTap: false,
-                  dropdownMenuEntries: [
-                    for (final y in {now, now + 1, a.year}.toList()..sort())
-                      DropdownMenuEntry(value: y, label: 'Rok $y'),
-                  ],
-                  onSelected: (y) => setState(() => _year = y),
+                IntrinsicWidth(
+                  child: AppMenuField<int>(
+                    initialValue: year,
+                    items: [
+                      for (final y in {
+                        now,
+                        now + 1,
+                        a.year,
+                        year,
+                      }.toList()..sort())
+                        DropdownMenuItem(value: y, child: Text('Rok $y')),
+                    ],
+                    onChanged: (y) => setState(() => _year = y),
+                  ),
                 ),
-                DropdownMenu<double>(
-                  initialSelection: _rate ?? a.rate,
-                  requestFocusOnTap: false,
-                  dropdownMenuEntries: [
-                    for (final r in a.rates)
-                      DropdownMenuEntry(
-                        value: r,
-                        label: 'Ryczałt ${rateLabel(r)}%',
-                      ),
-                  ],
-                  onSelected: (r) => setState(() => _rate = r),
+                IntrinsicWidth(
+                  child: AppMenuField<double>(
+                    initialValue: rate,
+                    items: [
+                      for (final r in {...a.rates, rate})
+                        DropdownMenuItem(
+                          value: r,
+                          child: Text('Ryczałt ${rateLabel(r)}%'),
+                        ),
+                    ],
+                    onChanged: (r) => setState(() => _rate = r),
+                  ),
                 ),
               ],
             ),

@@ -4,6 +4,7 @@
 // 71,339 zł).
 import 'dart:convert';
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -103,18 +104,17 @@ void main() {
     await t.tap(find.text('Rocznie'));
     await t.pumpAndSettle();
     expect(find.textContaining('zł na rok'), findsNWidgets(3));
-    await t.tap(find.byType(DropdownMenu<double>));
+    await t.tap(find.byType(AppMenuField<double>));
     await t.pumpAndSettle();
     await t.tap(find.text('Ryczałt 8,5%').last);
     await t.pumpAndSettle();
-    await t.tap(find.byType(DropdownMenu<int>));
+    await t.tap(find.byType(AppMenuField<int>));
     await t.pumpAndSettle();
     await t.tap(find.text('Rok 2027').last);
     await t.pumpAndSettle();
-    // The first two TextFields belong to the two menus.
-    await t.enterText(find.byType(TextField).at(2), '240 000,00');
-    await t.enterText(find.byType(TextField).at(3), '1000');
-    await t.enterText(find.byType(TextField).at(4), '');
+    await t.enterText(find.byType(TextField).at(0), '240 000,00');
+    await t.enterText(find.byType(TextField).at(1), '1000');
+    await t.enterText(find.byType(TextField).at(2), '');
     await t.tap(find.text('Policz'));
     await t.pumpAndSettle();
     expect(asked.last, {

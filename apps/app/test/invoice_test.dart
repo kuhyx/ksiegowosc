@@ -109,7 +109,7 @@ void main() {
     expect(find.textContaining('Termin zapłaty: —'), findsOneWidget);
 
     await t.enterText(find.widgetWithText(TextField, 'Cena netto'), '100');
-    await t.tap(find.byType(DropdownMenu<String>));
+    await t.tap(find.byType(AppMenuField<String>));
     await t.pumpAndSettle();
     await t.tap(find.text('23%').last);
     await t.pumpAndSettle();
@@ -138,7 +138,7 @@ void main() {
       ),
     );
     expect(find.text('szt.'), findsOneWidget);
-    expect(find.widgetWithText(TextField, 'np.'), findsOneWidget);
+    expect(find.widgetWithText(AppMenuField<String>, 'np.'), findsOneWidget);
 
     await show(t, InvoiceDraftScreen(past: [sale()]));
     expect(
