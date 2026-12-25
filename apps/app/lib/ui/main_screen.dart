@@ -273,8 +273,6 @@ class _MainScreenState extends State<MainScreen> {
             ),
             for (final d in sales.take(3 - [l, k].nonNulls.length))
               ListTile(
-                dense: true,
-                visualDensity: VisualDensity.compact,
                 title: Text(
                   '${d.number} · ${d.party}',
                   overflow: TextOverflow.ellipsis,

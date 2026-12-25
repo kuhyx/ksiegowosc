@@ -86,13 +86,12 @@ class _Note extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Card(
-    color: context.statusColors.warning,
-    child: ListTile(
-      textColor: context.statusColors.onStatus,
-      iconColor: context.statusColors.onStatus,
-      leading: const Icon(Icons.warning_amber),
-      title: Text(text),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+    child: AppBanner(
+      text,
+      tone: AppPillTone.warning,
+      icon: Icons.warning_amber,
     ),
   );
 }
@@ -145,7 +144,6 @@ class TransferCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ListTile(
-            dense: true,
             onTap: onTap,
             title: Text(
               '${t.to == 'ZUS' ? 'ZUS' : 'Mikrorachunek podatkowy'}  ·  '

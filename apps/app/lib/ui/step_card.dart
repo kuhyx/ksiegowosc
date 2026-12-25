@@ -67,11 +67,6 @@ class StepCard extends StatelessWidget {
       margin: compact ? const EdgeInsets.symmetric(vertical: 1) : null,
       child: ExpansionTile(
         initiallyExpanded: open,
-        dense: compact,
-        visualDensity: compact
-            ? const VisualDensity(horizontal: -4, vertical: -4)
-            : null,
-        minTileHeight: compact ? 34 : null,
         leading: when == null
             ? _mark(context)
             : SizedBox(

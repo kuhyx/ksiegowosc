@@ -231,12 +231,7 @@ class _WebScreenState extends State<WebScreen> {
         ),
         body: Column(
           children: [
-            if (_error != null)
-              ListTile(
-                tileColor: context.statusColors.warning,
-                textColor: context.statusColors.onStatus,
-                title: Text(_error!),
-              ),
+            if (_error != null) AppBanner(_error!, tone: AppPillTone.warning),
             Expanded(child: WebViewWidget(controller: _web)),
           ],
         ),

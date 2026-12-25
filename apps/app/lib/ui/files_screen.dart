@@ -99,8 +99,6 @@ class _FilesScreenState extends State<FilesScreen> {
               initiallyExpanded: files.every((f) => f.label == label),
               // one-look: the card is the frame; an open folder needs no lines
               shape: const Border(),
-              dense: true,
-              visualDensity: VisualDensity.compact,
               // One line a folder: its name, and its count on the right.
               title: Row(
                 children: [
@@ -115,7 +113,6 @@ class _FilesScreenState extends State<FilesScreen> {
                 for (final f in files)
                   if (f.label == label)
                     ListTile(
-                      dense: true,
                       leading: Icon(
                         f.pages != null
                             ? Icons.picture_as_pdf

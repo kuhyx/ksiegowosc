@@ -254,10 +254,13 @@ class MbankFormMock extends StatelessWidget {
                   alignment: Alignment(n / 50 - 1, 0),
                   child: Text('$n%', style: _small),
                 ),
+                // one-look: content, a drawing of mBank's own bar
                 LinearProgressIndicator(
                   value: n / 100,
+                  // one-look: content
                   minHeight: 2,
                   color: _blue,
+                  // one-look: content
                   backgroundColor: const Color(0xFFE0E0E0),
                 ),
               ],

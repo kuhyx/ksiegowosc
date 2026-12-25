@@ -215,7 +215,6 @@ class _InvoiceDraftScreenState extends State<InvoiceDraftScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.statusColors;
     final t = Theme.of(context).textTheme;
     final qty = num.tryParse(_qty.text.replaceAll(',', '.')) ?? 0;
     final net = ((parseZl(_net.text) ?? 0) * qty).round();
@@ -300,16 +299,17 @@ class _InvoiceDraftScreenState extends State<InvoiceDraftScreen> {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              DropdownButton<String>(
-                value: _rate,
-                items: [
+              DropdownMenu<String>(
+                initialSelection: _rate,
+                requestFocusOnTap: false,
+                dropdownMenuEntries: [
                   for (final r in vatRates.keys)
-                    DropdownMenuItem(
+                    DropdownMenuEntry(
                       value: r,
-                      child: Text(vatRates[r]! > 0 || r == '0' ? '$r%' : '$r.'),
+                      label: vatRates[r]! > 0 || r == '0' ? '$r%' : '$r.',
                     ),
                 ],
-                onChanged: (r) => setState(() => _rate = r!),
+                onSelected: (r) => setState(() => _rate = r!),
               ),
             ],
           ),
@@ -323,11 +323,14 @@ class _InvoiceDraftScreenState extends State<InvoiceDraftScreen> {
           ],
           gap,
           Card(
-            color: _ksef?.live ?? false ? s.warning : s.info,
             child: ListTile(
-              textColor: s.onStatus,
-              iconColor: s.onStatus,
-              leading: const Icon(Icons.info),
+              leading: AppPill.icon(
+                Icons.info,
+                label: 'KSeF',
+                tone: _ksef?.live ?? false
+                    ? AppPillTone.warning
+                    : AppPillTone.info,
+              ),
               title: Text(switch (_ksef?.live) {
                 true => 'KSeF: PRAWDZIWY (od ${_ksef!.since ?? '?'})',
                 false => 'KSeF: tylko serwer testowy',
@@ -408,7 +411,6 @@ class InvoiceScreen extends StatelessWidget {
           ),
           for (final l in c?.lines ?? const <InvoiceLine>[])
             ListTile(
-              dense: true,
               title: Text(l.name),
               trailing: Text(pln((l.unitNet * l.quantity).round())),
             ),

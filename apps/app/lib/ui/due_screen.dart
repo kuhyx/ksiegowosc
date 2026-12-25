@@ -148,7 +148,6 @@ class _DueScreenState extends State<DueScreen> {
               padding: const EdgeInsets.all(AppSpacing.sm),
               children: [
                 SwitchListTile(
-                  dense: true,
                   title: Text('Dziś ${list.today}. Pokaż też zrobione'),
                   value: _all,
                   onChanged: (v) {
@@ -177,7 +176,7 @@ class _DueScreenState extends State<DueScreen> {
 
 /// One duty on two short lines: what and how much (nothing at 0), then by when
 /// and what it asks (and a DIFF mark); a tap opens its steps, with the file,
-/// the page and the transfer. The colour says late (danger), soon (warning)
+/// the page and the transfer. The pill says late (danger), soon (warning)
 /// or DIFF (info).
 class DueTile extends StatelessWidget {
   const new({
@@ -193,23 +192,17 @@ class DueTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.statusColors;
     final u = urgency(row, today);
-    final fill = switch (u) {
-      Urgency.late => s.danger,
-      Urgency.soon => s.warning,
-      Urgency.diff => s.info,
-      Urgency.none => null,
+    final (IconData icon, String mark, AppPillTone tone) = switch (u) {
+      Urgency.late => (Icons.error, 'po terminie', AppPillTone.danger),
+      Urgency.soon => (Icons.schedule, 'wkrótce', AppPillTone.warning),
+      Urgency.diff => (Icons.difference, 'różnica', AppPillTone.info),
+      Urgency.none => (Icons.event, 'termin', AppPillTone.neutral),
     };
-    final ink = fill == null ? null : s.onStatus;
     return Card(
-      color: fill,
       margin: const EdgeInsets.symmetric(vertical: AppSpacing.xs / 2),
       child: ListTile(
-        dense: true,
-        visualDensity: VisualDensity.compact,
-        textColor: ink,
-        iconColor: ink,
+        leading: AppPill.icon(icon, label: mark, tone: tone),
         title: Text(dutyTitle(row.kind, row.period)),
         subtitle: Text(
           [

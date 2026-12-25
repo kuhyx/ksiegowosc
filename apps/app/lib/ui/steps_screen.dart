@@ -392,14 +392,14 @@ class _StepsScreenState extends State<StepsScreen> {
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
               children: [
                 for (final w in s.warnings)
-                  Card(
-                    color: context.statusColors.warning,
-                    child: ListTile(
-                      dense: true,
-                      textColor: context.statusColors.onStatus,
-                      iconColor: context.statusColors.onStatus,
-                      leading: const Icon(Icons.warning_amber),
-                      title: Text(pl(w)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.xs,
+                    ),
+                    child: AppBanner(
+                      pl(w),
+                      tone: AppPillTone.warning,
+                      icon: Icons.warning_amber,
                     ),
                   ),
                 ..._plan(s),

@@ -212,7 +212,6 @@ class MonthsScreen extends StatelessWidget {
         for (final m in months)
           if (m.income != 0 || m.costs != 0)
             ListTile(
-              dense: true,
               title: Text(m.period),
               subtitle: Text(
                 'przychód ${pln(m.income)} · koszty ${pln(m.costs)}',
@@ -245,11 +244,14 @@ class KindsScreen extends StatelessWidget {
               children: [
                 for (final k in kinds)
                   ListTile(
-                    title: Text(
-                      k.category.isEmpty ? 'bez kategorii' : k.category,
-                    ),
-                    subtitle: LinearProgressIndicator(
-                      value: all > 0 ? k.net / all : 0,
+                    title: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(k.category.isEmpty ? 'bez kategorii' : k.category),
+                        LinearProgressIndicator(
+                          value: all > 0 ? k.net / all : 0,
+                        ),
+                      ],
                     ),
                     trailing: Text(pln(k.net)),
                   ),

@@ -129,7 +129,6 @@ class _RowState extends State<_Row> {
   Widget build(BuildContext context) {
     final r = widget.row;
     return ListTile(
-      dense: true,
       title: Text(r.label),
       subtitle: SelectableText(
         _hidden ? '•' * r.value.length : r.value,

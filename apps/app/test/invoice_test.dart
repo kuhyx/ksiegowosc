@@ -82,7 +82,10 @@ void main() {
         today: '2026-12-10',
       ),
     );
-    expect(find.widgetWithText(TextField, 'Example Client Ltd'), findsOneWidget);
+    expect(
+      find.widgetWithText(TextField, 'Example Client Ltd'),
+      findsOneWidget,
+    );
     expect(find.text('1 Main St, N1 1AA London, GB'), findsOneWidget);
     expect(find.widgetWithText(TextField, '10.12.2026'), findsNWidgets(2));
     expect(
@@ -106,7 +109,7 @@ void main() {
     expect(find.textContaining('Termin zapłaty: —'), findsOneWidget);
 
     await t.enterText(find.widgetWithText(TextField, 'Cena netto'), '100');
-    await t.tap(find.text('np.'));
+    await t.tap(find.byType(DropdownMenu<String>));
     await t.pumpAndSettle();
     await t.tap(find.text('23%').last);
     await t.pumpAndSettle();
@@ -135,10 +138,13 @@ void main() {
       ),
     );
     expect(find.text('szt.'), findsOneWidget);
-    expect(find.text('np.'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'np.'), findsOneWidget);
 
     await show(t, InvoiceDraftScreen(past: [sale()]));
-    expect(find.widgetWithText(TextField, 'Example Client Ltd'), findsOneWidget);
+    expect(
+      find.widgetWithText(TextField, 'Example Client Ltd'),
+      findsOneWidget,
+    );
     expect(find.text('Suma brutto 0,00 zł'), findsOneWidget);
     expect(find.textContaining('(14 dni) · Waluta: PLN'), findsOneWidget);
   });

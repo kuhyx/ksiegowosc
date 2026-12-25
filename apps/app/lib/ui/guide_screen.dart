@@ -241,10 +241,11 @@ class MockScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Card(
-    // one-look: the line frames a drawing of another program's screen
-    shape: RoundedRectangleBorder(
-      side: BorderSide(color: Theme.of(context).colorScheme.outline),
+  // one-look: content, the line frames a drawing of another program's screen
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.all(AppSpacing.xs),
+    decoration: BoxDecoration(
+      border: Border.all(color: Theme.of(context).colorScheme.outline),
       borderRadius: BorderRadius.circular(12),
     ),
     child: Padding(

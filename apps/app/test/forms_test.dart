@@ -103,17 +103,18 @@ void main() {
     await t.tap(find.text('Rocznie'));
     await t.pumpAndSettle();
     expect(find.textContaining('zł na rok'), findsNWidgets(3));
-    await t.tap(find.text('Ryczałt 12%'));
+    await t.tap(find.byType(DropdownMenu<double>));
     await t.pumpAndSettle();
     await t.tap(find.text('Ryczałt 8,5%').last);
     await t.pumpAndSettle();
-    await t.tap(find.text('Rok 2027'));
+    await t.tap(find.byType(DropdownMenu<int>));
     await t.pumpAndSettle();
     await t.tap(find.text('Rok 2027').last);
     await t.pumpAndSettle();
-    await t.enterText(find.byType(TextField).at(0), '240 000,00');
-    await t.enterText(find.byType(TextField).at(1), '1000');
-    await t.enterText(find.byType(TextField).at(2), '');
+    // The first two TextFields belong to the two menus.
+    await t.enterText(find.byType(TextField).at(2), '240 000,00');
+    await t.enterText(find.byType(TextField).at(3), '1000');
+    await t.enterText(find.byType(TextField).at(4), '');
     await t.tap(find.text('Policz'));
     await t.pumpAndSettle();
     expect(asked.last, {

@@ -89,24 +89,26 @@ class _FormsScreenState extends State<FormsScreen> {
                   selected: {_per},
                   onSelectionChanged: (s) => setState(() => _per = s.first),
                 ),
-                DropdownButton<int>(
-                  value: _year ?? a.year,
-                  items: [
+                DropdownMenu<int>(
+                  initialSelection: _year ?? a.year,
+                  requestFocusOnTap: false,
+                  dropdownMenuEntries: [
                     for (final y in {now, now + 1, a.year}.toList()..sort())
-                      DropdownMenuItem(value: y, child: Text('Rok $y')),
+                      DropdownMenuEntry(value: y, label: 'Rok $y'),
                   ],
-                  onChanged: (y) => setState(() => _year = y),
+                  onSelected: (y) => setState(() => _year = y),
                 ),
-                DropdownButton<double>(
-                  value: _rate ?? a.rate,
-                  items: [
+                DropdownMenu<double>(
+                  initialSelection: _rate ?? a.rate,
+                  requestFocusOnTap: false,
+                  dropdownMenuEntries: [
                     for (final r in a.rates)
-                      DropdownMenuItem(
+                      DropdownMenuEntry(
                         value: r,
-                        child: Text('Ryczałt ${rateLabel(r)}%'),
+                        label: 'Ryczałt ${rateLabel(r)}%',
                       ),
                   ],
-                  onChanged: (r) => setState(() => _rate = r),
+                  onSelected: (r) => setState(() => _rate = r),
                 ),
               ],
             ),
