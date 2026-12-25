@@ -58,15 +58,14 @@ class _FilesScreenState extends State<FilesScreen> {
   late final FilePicker _picker = widget.picker ?? FilePicker();
 
   Future<void> _send() async {
-    final messenger = ScaffoldMessenger.of(context);
+    final bars = Navigator.of(context, rootNavigator: true).context;
     final line = await sendFile(widget.api, _picker);
     if (line == null) return;
     setState(() {
       _files = widget.api.files();
     });
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(line)));
+    if (!bars.mounted) return;
+    showToast(bars, line);
   }
 
   @override
@@ -94,11 +93,11 @@ class _FilesScreenState extends State<FilesScreen> {
         // One folded card a folder, so the screen fits the phone; a folder
         // opens to its files (on its own when it is the only one).
         for (final label in {for (final f in files) f.label})
-          Card(
+          AppCard(
+            margin: const EdgeInsets.all(AppSpacing.xs),
+            padding: EdgeInsets.zero,
             child: ExpansionTile(
               initiallyExpanded: files.every((f) => f.label == label),
-              // one-look: the card is the frame; an open folder needs no lines
-              shape: const Border(),
               // One line a folder: its name, and its count on the right.
               title: Row(
                 children: [
@@ -165,16 +164,15 @@ class _FileViewState extends State<FileView> {
   late final FileSaver _saver = widget.saver ?? platformFileSaver();
 
   Future<void> _save() async {
-    final messenger = ScaffoldMessenger.of(context);
+    final bars = Navigator.of(context, rootNavigator: true).context;
     String line;
     try {
       line = await _saver.save(widget.file, widget.api.bytes);
     } on Object catch (e) {
       line = 'Nie zapisano: $e';
     }
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(line)));
+    if (!bars.mounted) return;
+    showToast(bars, line);
   }
 
   /// Each path fetched once while the file is open (a failed one is asked

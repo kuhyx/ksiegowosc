@@ -149,49 +149,48 @@ class _StartScreenState extends State<StartScreen> {
     final step = taxStep(b.form, b.total);
     final share = (step.value / step.limit).clamp(0.0, 1.0);
     final small = Theme.of(context).textTheme.bodySmall;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: SmallSum(
-                    label: 'Przychód netto',
-                    grosze: b.total.income,
-                  ),
+    return AppCard(
+      margin: const EdgeInsets.all(AppSpacing.xs),
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: SmallSum(
+                  label: 'Przychód netto',
+                  grosze: b.total.income,
                 ),
-                Expanded(
-                  child: SmallSum(label: 'Koszty netto', grosze: b.total.costs),
+              ),
+              Expanded(
+                child: SmallSum(label: 'Koszty netto', grosze: b.total.costs),
+              ),
+              Expanded(
+                child: SmallSum(
+                  label: 'Dochód',
+                  grosze: b.total.gain,
+                  sign: true,
                 ),
-                Expanded(
-                  child: SmallSum(
-                    label: 'Dochód',
-                    grosze: b.total.gain,
-                    sign: true,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Row(
-              children: [
-                Expanded(child: Text(step.label)),
-                Text('${(share * 100).round()}%'),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            LinearProgressIndicator(value: share, semanticsLabel: step.label),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              '${step.counts} ${pln(step.value)} z ${pln(step.limit)}',
-              style: small,
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              Expanded(child: Text(step.label)),
+              Text('${(share * 100).round()}%'),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          LinearProgressIndicator(value: share, semanticsLabel: step.label),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            '${step.counts} ${pln(step.value)} z ${pln(step.limit)}',
+            style: small,
+          ),
+        ],
       ),
     );
   }

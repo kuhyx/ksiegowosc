@@ -18,38 +18,37 @@ class TaxesCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final name = monthName(month.period);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
-          vertical: AppSpacing.xs,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SmallSum(label: 'Podatki i ZUS', grosze: month.total),
-            for (final i in month.items) ...[
-              const Divider(),
-              _Item(item: i, month: name, today: month.today),
-            ],
-            if (!month.booked) ...[
-              const Divider(),
-              Row(
-                children: [
-                  Icon(Icons.info, color: context.statusColors.warning),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      '${_cap(name.split(' ').first)} nie został jeszcze '
-                      'zaksięgowany. Kwoty podatków mogą ulec zmianie.',
-                      style: t.bodySmall,
-                    ),
-                  ),
-                ],
-              ),
-            ],
+    return AppCard(
+      margin: const EdgeInsets.all(AppSpacing.xs),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SmallSum(label: 'Podatki i ZUS', grosze: month.total),
+          for (final i in month.items) ...[
+            const Divider(),
+            _Item(item: i, month: name, today: month.today),
           ],
-        ),
+          if (!month.booked) ...[
+            const Divider(),
+            Row(
+              children: [
+                Icon(Icons.info, color: context.statusColors.warning),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Text(
+                    '${_cap(name.split(' ').first)} nie został jeszcze '
+                    'zaksięgowany. Kwoty podatków mogą ulec zmianie.',
+                    style: t.bodySmall,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
       ),
     );
   }

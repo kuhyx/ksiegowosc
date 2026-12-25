@@ -143,47 +143,43 @@ class _AskScreenState extends State<AskScreen> {
                     for (final turn in _turns) ...[
                       Align(
                         alignment: Alignment.centerRight,
-                        child: Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(AppSpacing.sm),
-                            child: SelectableText(turn.q),
-                          ),
+                        child: AppCard(
+                          margin: const EdgeInsets.all(AppSpacing.xs),
+                          padding: const EdgeInsets.all(AppSpacing.sm),
+                          child: SelectableText(turn.q),
                         ),
                       ),
-                      Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppSpacing.md),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              SelectableText(turn.a),
-                              if (turn.tools.isNotEmpty)
-                                Text(
-                                  'Źródła sprawdzone: ${turn.tools.join('; ')}',
-                                  style: t.bodySmall,
-                                ),
-                            ],
-                          ),
+                      AppCard(
+                        margin: const EdgeInsets.all(AppSpacing.xs),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SelectableText(turn.a),
+                            if (turn.tools.isNotEmpty)
+                              Text(
+                                'Źródła sprawdzone: ${turn.tools.join('; ')}',
+                                style: t.bodySmall,
+                              ),
+                          ],
                         ),
                       ),
                     ],
                     for (final w in _waiting)
                       Align(
                         alignment: Alignment.centerRight,
-                        child: Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(AppSpacing.sm),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                SelectableText(w.title),
-                                Text(
-                                  'Czeka na komputer: odpowiedź przyjdzie tu '
-                                  'sama.',
-                                  style: t.bodySmall,
-                                ),
-                              ],
-                            ),
+                        child: AppCard(
+                          margin: const EdgeInsets.all(AppSpacing.xs),
+                          padding: const EdgeInsets.all(AppSpacing.sm),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              SelectableText(w.title),
+                              Text(
+                                'Czeka na komputer: odpowiedź przyjdzie tu '
+                                'sama.',
+                                style: t.bodySmall,
+                              ),
+                            ],
                           ),
                         ),
                       ),

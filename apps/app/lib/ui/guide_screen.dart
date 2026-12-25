@@ -75,9 +75,7 @@ class _GuideScreenState extends State<GuideScreen> {
   Future<void> _copy(String label, String value) async {
     await Clipboard.setData(ClipboardData(text: value));
     if (mounted) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text('Skopiowano: $label')));
+      showToast(context, 'Skopiowano: $label');
     }
   }
 
@@ -241,23 +239,15 @@ class MockScreen extends StatelessWidget {
   }
 
   @override
-  // one-look: content, the line frames a drawing of another program's screen
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => AppCard(
     margin: const EdgeInsets.all(AppSpacing.xs),
-    decoration: BoxDecoration(
-      border: Border.all(color: Theme.of(context).colorScheme.outline),
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: Padding(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(title, style: Theme.of(context).textTheme.titleMedium),
-          const Divider(),
-          for (final p in parts) _part(context, p),
-        ],
-      ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(title, style: Theme.of(context).textTheme.titleMedium),
+        const Divider(),
+        for (final p in parts) _part(context, p),
+      ],
     ),
   );
 }

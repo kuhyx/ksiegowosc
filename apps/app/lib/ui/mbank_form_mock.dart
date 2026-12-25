@@ -5,16 +5,12 @@
 /// arrows and "?", radios, the info box, the red "dalej" and "cofnij".
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:ksiegowosc_app/guide.dart';
 import 'package:ksiegowosc_app/ui/mock_looks.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _red = Color(0xFFB00000);
-const _blue = Color(0xFF0B5CAD);
-const _grey = Color(0xFF6B6B6B);
-const _line = Color(0xFFBDBDBD);
-const _small = TextStyle(fontSize: 11, color: _grey);
-const _dark = TextStyle(color: Color(0xFF222222));
+const _small = TextStyle(fontSize: 11);
 const _stripe = [
   Color(0xFF2E7D32),
   Color(0xFFF7941D),
@@ -38,34 +34,25 @@ class MbankFormMock extends StatelessWidget {
   final List<MockPart> parts;
   final int? progress;
 
-  static Widget _labelled(MockPart p, {Color label = _grey}) =>
-      (p.value ?? '').isEmpty
-      ? Text(p.label, style: const TextStyle(color: _grey))
+  static Widget _labelled(MockPart p) => (p.value ?? '').isEmpty
+      ? Text(p.label)
       : Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (p.label.isNotEmpty)
-              Text(p.label, style: _small.copyWith(color: label)),
-            Text(p.value!, style: _dark),
+            if (p.label.isNotEmpty) Text(p.label, style: _small),
+            Text(p.value!),
           ],
         );
 
   static Widget _field(MockPart p) {
-    final box = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(
-          color: p.focus ? _blue : const Color(0xFF555555),
-          width: p.focus ? 2 : 1,
-        ),
-      ),
+    final box = InputDecorator(
+      isFocused: p.focus,
+      decoration: const InputDecoration(),
       child: Row(
         children: [
-          Expanded(child: _labelled(p, label: p.focus ? _blue : _grey)),
-          if (p.on) const Icon(Icons.expand_more, color: _blue),
-          if (p.label.startsWith('Data'))
-            const Icon(Icons.calendar_month, color: _blue),
+          Expanded(child: _labelled(p)),
+          if (p.on) const Icon(Icons.expand_more),
+          if (p.label.startsWith('Data')) const Icon(Icons.calendar_month),
         ],
       ),
     );
@@ -77,7 +64,7 @@ class MbankFormMock extends StatelessWidget {
             Expanded(child: box),
             if (p.help) ...[
               const SizedBox(width: 8),
-              const Icon(Icons.help_outline, color: _blue),
+              const Icon(Icons.help_outline),
             ],
           ],
         ),
@@ -101,52 +88,45 @@ class MbankFormMock extends StatelessWidget {
         p.kind == MockKind.check
             ? (p.on ? Icons.check_box : Icons.check_box_outline_blank)
             : (p.on ? Icons.radio_button_checked : Icons.radio_button_off),
-        color: p.on ? _blue : _grey,
         size: 20,
       ),
       const SizedBox(width: 8),
-      Flexible(child: Text(p.label, style: _dark)),
+      Flexible(child: Text(p.label)),
     ],
   );
 
   static Widget _part(MockPart p) => switch (p.kind) {
-    MockKind.section => Container(
-      padding: const EdgeInsets.only(top: 12, bottom: 4),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: _line)),
-      ),
-      child: Text(
-        p.label.toUpperCase(),
-        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
-      ),
+    MockKind.section => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: AppSpacing.md),
+        Text(
+          p.label.toUpperCase(),
+          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+        ),
+        const Divider(),
+      ],
     ),
-    MockKind.text when (p.value ?? '').isNotEmpty && p.on => Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      color: const Color(0xFFF0F0F0),
+    MockKind.text when (p.value ?? '').isNotEmpty && p.on => InputDecorator(
+      decoration: const InputDecoration(),
       child: Row(
         children: [
           Expanded(child: _labelled(p)),
-          const Icon(Icons.expand_more, color: _grey),
+          const Icon(Icons.expand_more),
         ],
       ),
     ),
     MockKind.text when (p.value ?? '').isNotEmpty => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       child: _labelled(p),
     ),
-    MockKind.card => Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: const Color(0xFFE0E0E0)),
-        boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 4)],
-      ),
+    MockKind.card => AppCard(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.info, color: Color(0xFF43A047), size: 20),
+          const Icon(Icons.info, size: 20),
           const SizedBox(width: 8),
-          Expanded(child: Text(p.label, style: _dark)),
+          Expanded(child: Text(p.label)),
         ],
       ),
     ),
@@ -154,28 +134,13 @@ class MbankFormMock extends StatelessWidget {
     MockKind.choice || MockKind.check || MockKind.toggle => _radio(p),
     MockKind.add => Row(
       children: [
-        const Icon(Icons.add_circle_outline, color: _blue),
+        const Icon(Icons.add_circle_outline),
         const SizedBox(width: 8),
-        Expanded(child: Text(p.label, style: _dark)),
+        Expanded(child: Text(p.label)),
       ],
     ),
-    MockKind.button => Container(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: BoxDecoration(
-        color: p.on ? Colors.white : _red,
-        border: Border.all(color: p.on ? _line : _red),
-        borderRadius: BorderRadius.circular(24),
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        p.label,
-        style: TextStyle(
-          color: p.on ? _red : Colors.white,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-    ),
-    _ => Text(p.label, style: _dark),
+    MockKind.button => mockButton(p.label, second: p.on),
+    _ => Text(p.label),
   };
 
   /// The parts in order; a run of short radios becomes one line.
@@ -207,28 +172,26 @@ class MbankFormMock extends StatelessWidget {
     Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          color: const Color(0xFF231F1C),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          child: const Row(
-            children: [
-              Icon(Icons.close, color: Colors.white, size: 18),
-              SizedBox(width: 8),
-              Icon(Icons.lock, color: Colors.white, size: 14),
-              Text(
-                'form.mbank.pl',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
+        const AppPanel(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            child: Row(
+              children: [
+                Icon(Icons.close, size: 18),
+                SizedBox(width: 8),
+                Icon(Icons.lock, size: 14),
+                Text(
+                  'form.mbank.pl',
+                  style: TextStyle(fontWeight: FontWeight.bold),
                 ),
-              ),
-              Spacer(),
-              Icon(Icons.arrow_back, color: Colors.white70, size: 18),
-              SizedBox(width: 10),
-              Icon(Icons.refresh, color: Colors.white70, size: 18),
-              SizedBox(width: 10),
-              Icon(Icons.open_in_browser, color: Colors.white70, size: 18),
-            ],
+                Spacer(),
+                Icon(Icons.arrow_back, size: 18),
+                SizedBox(width: 10),
+                Icon(Icons.refresh, size: 18),
+                SizedBox(width: 10),
+                Icon(Icons.open_in_browser, size: 18),
+              ],
+            ),
           ),
         ),
         Row(
@@ -244,9 +207,9 @@ class MbankFormMock extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.chevron_left, color: _blue),
-                  Expanded(child: Text(title, style: _dark)),
-                  const Icon(Icons.close, color: _blue),
+                  const Icon(Icons.chevron_left),
+                  Expanded(child: Text(title)),
+                  const Icon(Icons.close),
                 ],
               ),
               if (progress case final n?) ...[
@@ -254,15 +217,7 @@ class MbankFormMock extends StatelessWidget {
                   alignment: Alignment(n / 50 - 1, 0),
                   child: Text('$n%', style: _small),
                 ),
-                // one-look: content, a drawing of mBank's own bar
-                LinearProgressIndicator(
-                  value: n / 100,
-                  // one-look: content
-                  minHeight: 2,
-                  color: _blue,
-                  // one-look: content
-                  backgroundColor: const Color(0xFFE0E0E0),
-                ),
+                LinearProgressIndicator(value: n / 100),
               ],
               ..._rows(),
             ],
@@ -270,6 +225,5 @@ class MbankFormMock extends StatelessWidget {
         ),
       ],
     ),
-    Colors.white,
   );
 }

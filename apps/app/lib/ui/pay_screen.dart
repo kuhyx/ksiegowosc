@@ -133,13 +133,13 @@ class TransferCard extends StatelessWidget {
     Future<void> copy(String text, String what) async {
       await Clipboard.setData(ClipboardData(text: text));
       if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Skopiowano: $what')));
+        showToast(context, 'Skopiowano: $what');
       }
     }
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
+    return AppCard(
+      margin: const EdgeInsets.all(AppSpacing.xs),
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

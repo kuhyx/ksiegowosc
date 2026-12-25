@@ -325,7 +325,9 @@ class _InvoiceDraftScreenState extends State<InvoiceDraftScreen> {
             Text('Odwrotne obciążenie / Reverse charge', style: t.bodySmall),
           ],
           gap,
-          Card(
+          AppCard(
+            margin: const EdgeInsets.all(AppSpacing.xs),
+            padding: EdgeInsets.zero,
             child: ListTile(
               leading: AppPill.icon(
                 Icons.info,
@@ -393,13 +395,17 @@ class InvoiceScreen extends StatelessWidget {
               icon: const Icon(Icons.copy_all),
               label: const Text('Wystaw podobną'),
             ),
-          Card(
+          AppCard(
+            margin: const EdgeInsets.all(AppSpacing.xs),
+            padding: EdgeInsets.zero,
             child: ListTile(
               title: Text(c?.client ?? doc.party),
               subtitle: Text(c?.address ?? doc.country),
             ),
           ),
-          Card(
+          AppCard(
+            margin: const EdgeInsets.all(AppSpacing.xs),
+            padding: EdgeInsets.zero,
             child: ListTile(
               title: Text(
                 'Termin zapłaty: '

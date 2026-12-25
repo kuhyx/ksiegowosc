@@ -74,10 +74,11 @@ class _MainScreenState extends State<MainScreen> {
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
   Future<void> _addCost() async {
-    final messenger = ScaffoldMessenger.of(context);
+    final bars = Navigator.of(context, rootNavigator: true).context;
     final line = await sendFile(widget.api, _picker);
     if (line == null) return;
-    messenger.showSnackBar(SnackBar(content: Text(line)));
+    if (!bars.mounted) return;
+    showToast(bars, line);
   }
 
   Future<void> _newInvoice({BookDoc? from}) async {
@@ -171,28 +172,27 @@ class _MainScreenState extends State<MainScreen> {
     future: _cash,
     builder: (context, snap) {
       final c = snap.data;
-      return Card(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: AppSpacing.xs,
-          ),
-          child: c == null
-              ? const ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text('Konto firmowe'),
-                  subtitle: Text(
-                    'brak danych: bank nie jest połączony. Gdy założysz '
-                    'konto firmowe w swoim banku, połączysz je raz, na '
-                    'komputerze: ksiegowosc bank link',
-                  ),
-                )
-              : SmallSum(
-                  label: 'Konto firmowe',
-                  grosze: c.balance!,
-                  under: 'stan na ${c.date}',
-                ),
+      return AppCard(
+        margin: const EdgeInsets.all(AppSpacing.xs),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm,
+          vertical: AppSpacing.xs,
         ),
+        child: c == null
+            ? const ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text('Konto firmowe'),
+                subtitle: Text(
+                  'brak danych: bank nie jest połączony. Gdy założysz '
+                  'konto firmowe w swoim banku, połączysz je raz, na '
+                  'komputerze: ksiegowosc bank link',
+                ),
+              )
+            : SmallSum(
+                label: 'Konto firmowe',
+                grosze: c.balance!,
+                under: 'stan na ${c.date}',
+              ),
       );
     },
   );
@@ -206,8 +206,9 @@ class _MainScreenState extends State<MainScreen> {
     builder: (context, snap) {
       final (l, k) = snap.data ?? (null, null);
       if (l == null && k == null) return const SizedBox.shrink();
-      return Card(
-        clipBehavior: Clip.antiAlias,
+      return AppCard(
+        margin: const EdgeInsets.all(AppSpacing.xs),
+        padding: EdgeInsets.zero,
         child: Column(
           children: [
             if (l != null)
@@ -259,8 +260,9 @@ class _MainScreenState extends State<MainScreen> {
       final (b, (l, k)) = snap.data ?? (null, (null, null));
       final sales = [...?b?.sales]..sort((a, b) => b.date.compareTo(a.date));
       if (sales.isEmpty) return const SizedBox.shrink();
-      return Card(
-        clipBehavior: Clip.antiAlias,
+      return AppCard(
+        margin: const EdgeInsets.all(AppSpacing.xs),
+        padding: EdgeInsets.zero,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

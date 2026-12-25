@@ -126,7 +126,7 @@ class _WebScreenState extends State<WebScreen> {
   }
 
   Future<void> _got(Grabbed g) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final bars = Navigator.of(context, rootNavigator: true).context;
     final said = switch (g) {
       GrabbedFile(:final name, :final bytes) =>
         await widget.onDownload!(name, bytes).catchError(
@@ -134,9 +134,8 @@ class _WebScreenState extends State<WebScreen> {
         ),
       GrabFailed(:final why) => 'Pliku nie udało się pobrać ($why).',
     };
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(said)));
+    if (!bars.mounted) return;
+    showToast(bars, said);
   }
 
   Future<void> _fill(String url) async {
@@ -160,15 +159,13 @@ class _WebScreenState extends State<WebScreen> {
   }
 
   Future<void> _outside() async {
-    final messenger = ScaffoldMessenger.of(context);
+    final bars = Navigator.of(context, rootNavigator: true).context;
     var ok = false;
     try {
       ok = await launchUrl(_at, mode: LaunchMode.externalApplication);
     } on Object catch (_) {}
-    if (!ok) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('W telefonie nie ma innej przeglądarki.')),
-      );
+    if (!ok && bars.mounted) {
+      showError(bars, 'W telefonie nie ma innej przeglądarki.');
     }
   }
 

@@ -54,8 +54,8 @@ class _DocsScreenState extends State<DocsScreen> {
     final today = widget.today ?? isoDay(DateTime.now());
     final shown = pick(widget.docs, _filter, _query);
     final sales = widget.sales || widget.docs.any((d) => d.status != null);
-    Widget rows(List<BookDoc> ds) => Card(
-      margin: EdgeInsets.zero,
+    Widget rows(List<BookDoc> ds) => AppCard(
+      padding: EdgeInsets.zero,
       child: Column(
         children: [
           for (var i = 0; i < ds.length; i++) ...[

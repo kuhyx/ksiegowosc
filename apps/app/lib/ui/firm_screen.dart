@@ -35,7 +35,9 @@ class FirmScreen extends StatelessWidget {
       onSignedOut: onSignedOut,
       builder: (context, f) => [
         for (final w in f.warnings)
-          Card(
+          AppCard(
+            margin: const EdgeInsets.all(AppSpacing.xs),
+            padding: EdgeInsets.zero,
             child: ListTile(
               leading: const Icon(Icons.warning_amber),
               title: Text(w),
@@ -80,8 +82,9 @@ class _SectionCard extends StatelessWidget {
   final FirmSection section;
 
   @override
-  Widget build(BuildContext context) => Card(
-    clipBehavior: Clip.antiAlias,
+  Widget build(BuildContext context) => AppCard(
+    margin: const EdgeInsets.all(AppSpacing.xs),
+    padding: EdgeInsets.zero,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -119,9 +122,7 @@ class _RowState extends State<_Row> {
   Future<void> _copy() async {
     await Clipboard.setData(ClipboardData(text: widget.row.copy!));
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Skopiowano: ${widget.row.label}')),
-      );
+      showToast(context, 'Skopiowano: ${widget.row.label}');
     }
   }
 

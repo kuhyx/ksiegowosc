@@ -16,5 +16,6 @@ cd ../..
 # Flutter copies its own flutter.js.map next to the engine; no map goes out.
 find "$out" -name '*.map' -delete
 bun apps/server/site/build.ts "$out"
-cp apps/server/site/site.css "$out/"
+# The looks: the shared library's one file, from the tag package.json pins.
+cp node_modules/@kuhyx/web-ui/web_ui/dist/ui.css apps/server/site/site.css "$out/"
 python3 apps/server/site/page.py "$out/index.html"

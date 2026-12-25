@@ -44,7 +44,7 @@ export function panel(today: () => string): void {
       else if (value[name] !== undefined) input.value = String(value[name]);
       return el("label", { className: type === "checkbox" ? "check" : "" }, el("span", { textContent: label }), input);
     });
-    const f = el("form", {}, ...inputs, el("button", { textContent: submit, className: "main" }));
+    const f = el("form", {}, ...inputs, el("button", { textContent: submit, className: "btn-primary" }));
     f.onsubmit = (e) => {
       e.preventDefault();
       const v = Object.fromEntries(fields.map(([name, , type]) => {
@@ -113,6 +113,6 @@ export function panel(today: () => string): void {
   }
 
   dialog.onclose = () => { if (changed) location.reload(); };
-  document.getElementById("bar")!.append(button("Moje dane", () => { problem = ""; render(); dialog.showModal(); }, "main"));
+  document.getElementById("bar")!.append(button("Moje dane", () => { problem = ""; render(); dialog.showModal(); }, "btn-primary"));
   document.body.append(dialog);
 }

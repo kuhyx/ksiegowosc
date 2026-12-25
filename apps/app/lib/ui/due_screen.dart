@@ -199,8 +199,9 @@ class DueTile extends StatelessWidget {
       Urgency.diff => (Icons.difference, 'różnica', AppPillTone.info),
       Urgency.none => (Icons.event, 'termin', AppPillTone.neutral),
     };
-    return Card(
+    return AppCard(
       margin: const EdgeInsets.symmetric(vertical: AppSpacing.xs / 2),
+      padding: EdgeInsets.zero,
       child: ListTile(
         leading: AppPill.icon(icon, label: mark, tone: tone),
         title: Text(dutyTitle(row.kind, row.period)),

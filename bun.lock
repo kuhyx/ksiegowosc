@@ -5,6 +5,7 @@
     "": {
       "name": "ksiegowosc",
       "devDependencies": {
+        "@kuhyx/web-ui": "github:kuhyx/utils#web_ui-v0.7.0",
         "bun-types": "^1.4.5",
         "typescript": "^7.0.2",
       },
@@ -147,6 +148,8 @@
     "@ksiegowosc/test-month": ["@ksiegowosc/test-month@workspace:tools/test-month"],
 
     "@ksiegowosc/xml": ["@ksiegowosc/xml@workspace:packages/xml"],
+
+    "@kuhyx/web-ui": ["utils@github:kuhyx/utils#eba5354", {}, "kuhyx-utils-eba5354", "sha512-CqL1XFp1a9PMgfpsosUt+LW90gAvDFJLRCsYq8ynlzxz5GJcIYanbTFPJpMLeK56Y/e4YgKiWKmMIKhCoEvGhA=="],
 
     "@levischuck/tiny-cbor": ["@levischuck/tiny-cbor@0.2.13", "", {}, "sha512-cGi6gJbe8/gC11KLNeBSUlq6jyuPTO4xQWka+8xn3m3JROdW062nu/x156z/7N4TnhMMBKSNOOpNw7++prLr5Q=="],
 

@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit -p ."
   },
   "devDependencies": {
+    "@kuhyx/web-ui": "github:kuhyx/utils#web_ui-v0.7.0",
     "bun-types": "^1.4.5",
     "typescript": "^7.0.2"
   }

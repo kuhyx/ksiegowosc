@@ -113,8 +113,13 @@ void main() {
     expect(nie.dx, greaterThan(tak.dx));
     expect(find.byIcon(Icons.check_box), findsOneWidget);
     expect(find.byIcon(Icons.check_box_outline_blank), findsOneWidget);
-    final miasto = t.widget<Text>(find.text('Miasto'));
-    expect(miasto.style!.color, const Color(0xFF0B5CAD));
+    final miasto = t.widget<InputDecorator>(
+      find.ancestor(
+        of: find.text('Miasto'),
+        matching: find.byType(InputDecorator),
+      ),
+    );
+    expect(miasto.isFocused, isTrue);
   });
 
   testWidgets('The provider app: the cards, the switch, the blue key', (
@@ -162,10 +167,10 @@ void main() {
     expect(find.byIcon(Icons.circle_outlined), findsNWidgets(2));
     final start = t.widget<Icon>(find.byIcon(Icons.home_outlined));
     final konto = t.widget<Icon>(find.byIcon(Icons.credit_card));
-    expect(
-      [start.color, konto.color],
-      [const Color(0xFF1E88E5), const Color(0xFF444444)],
-    );
+    final accent = Theme.of(t.element(find.byIcon(Icons.home_outlined)))
+        .colorScheme
+        .primary;
+    expect([start.color, konto.color], [accent, null]);
     final cam = t.getCenter(find.byIcon(Icons.photo_camera_outlined));
     final add = t.getCenter(find.byIcon(Icons.add));
     expect(cam.dy, add.dy);

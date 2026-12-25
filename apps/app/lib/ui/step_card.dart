@@ -62,9 +62,11 @@ class StepCard extends StatelessWidget {
     final a = step.action;
     final due = step.due;
     final when = step.when;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      margin: compact ? const EdgeInsets.symmetric(vertical: 1) : null,
+    return AppCard(
+      margin: compact
+          ? const EdgeInsets.symmetric(vertical: 1)
+          : const EdgeInsets.all(AppSpacing.xs),
+      padding: EdgeInsets.zero,
       child: ExpansionTile(
         initiallyExpanded: open,
         leading: when == null

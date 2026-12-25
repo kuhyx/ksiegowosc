@@ -33,9 +33,7 @@ class _OutboxScreenState extends State<OutboxScreen> {
     _items = _load();
   });
 
-  void _say(String line) => ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(line)));
+  void _say(String line) => showToast(context, line);
 
   Future<void> _run(Future<String?> Function() job) async {
     setState(() => _busy = true);

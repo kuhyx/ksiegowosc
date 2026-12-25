@@ -60,44 +60,42 @@ class ChecksCard extends StatelessWidget {
   };
 
   @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      child: FutureBuilder<List<CheckLine>>(
-        future: checks,
-        builder: (context, snap) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Sprawdzone przez aplikację',
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            if (snap.hasError)
-              Text('Nie udało się sprawdzić: ${snap.error}')
-            else if (snap.data == null)
-              const LinearProgressIndicator()
-            else
-              for (final l in snap.data!)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        _icons[l.state],
-                        size: 20,
-                        color: l.state == CheckState.warn
-                            ? Theme.of(context).colorScheme.error
-                            : null,
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(child: Text(l.text)),
-                    ],
-                  ),
+  Widget build(BuildContext context) => AppCard(
+    margin: const EdgeInsets.all(AppSpacing.xs),
+    child: FutureBuilder<List<CheckLine>>(
+      future: checks,
+      builder: (context, snap) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Sprawdzone przez aplikację',
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          if (snap.hasError)
+            Text('Nie udało się sprawdzić: ${snap.error}')
+          else if (snap.data == null)
+            const LinearProgressIndicator()
+          else
+            for (final l in snap.data!)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      _icons[l.state],
+                      size: 20,
+                      color: l.state == CheckState.warn
+                          ? Theme.of(context).colorScheme.error
+                          : null,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(child: Text(l.text)),
+                  ],
                 ),
-          ],
-        ),
+              ),
+        ],
       ),
     ),
   );
@@ -113,56 +111,51 @@ class OfficialTile extends StatelessWidget {
   final Future<OfficialIds> Function()? ids;
 
   Future<void> _open(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final bars = Navigator.of(context, rootNavigator: true).context;
     var ok = false;
     try {
       ok = await open(context, o, ids: ids);
     } on Object catch (_) {}
-    if (!ok) {
-      messenger.showSnackBar(
-        SnackBar(content: Text('Nie otwarto. Wpisz adres sam: ${o.url}')),
-      );
+    if (!ok && bars.mounted) {
+      showError(bars, 'Nie otwarto. Wpisz adres sam: ${o.url}');
     }
   }
 
   Future<void> _copy(BuildContext context) async {
     await Clipboard.setData(ClipboardData(text: o.url));
     if (context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Skopiowano adres: ${o.url}')));
+      showToast(context, 'Skopiowano adres: ${o.url}');
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final small = Theme.of(context).textTheme.bodySmall;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(o.name, style: Theme.of(context).textTheme.titleSmall),
-            const SizedBox(height: AppSpacing.xs),
-            Text(o.how),
-            SelectableText(o.url, style: small),
-            Wrap(
-              alignment: WrapAlignment.end,
-              children: [
-                TextButton.icon(
-                  icon: const Icon(Icons.copy),
-                  label: const Text('Kopiuj adres'),
-                  onPressed: () => _copy(context),
-                ),
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.open_in_new),
-                  label: const Text('Otwórz'),
-                  onPressed: () => _open(context),
-                ),
-              ],
-            ),
-          ],
-        ),
+    return AppCard(
+      margin: const EdgeInsets.all(AppSpacing.xs),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(o.name, style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: AppSpacing.xs),
+          Text(o.how),
+          SelectableText(o.url, style: small),
+          Wrap(
+            alignment: WrapAlignment.end,
+            children: [
+              TextButton.icon(
+                icon: const Icon(Icons.copy),
+                label: const Text('Kopiuj adres'),
+                onPressed: () => _copy(context),
+              ),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.open_in_new),
+                label: const Text('Otwórz'),
+                onPressed: () => _open(context),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

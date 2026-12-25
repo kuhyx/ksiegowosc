@@ -11,7 +11,7 @@ html = re.sub(r'<meta name="description"[^>]*>', "", html)
 html = html.replace(
     "</head>",
     '<meta name="description" content="Podatki, ZUS i terminy jednoosobowej firmy. Dane zostają w Twojej przeglądarce.">\n'
-    '<link rel="stylesheet" href="site.css">\n<script type="module" src="server.js"></script>\n</head>',
+    '<link rel="stylesheet" href="ui.css">\n<link rel="stylesheet" href="site.css">\n<script type="module" src="server.js"></script>\n</head>',
 )
 html = html.replace("<body>", '<body>\n<div id="bar"><small>Dane tylko w tej przeglądarce</small></div>\n<div id="app"></div>')
 page.write_text(html)

@@ -171,14 +171,9 @@ class MonthBars extends StatelessWidget {
     final s = context.statusColors;
     Widget bar(int v, Color c) => FractionallySizedBox(
       heightFactor: v <= 0 ? 0 : math.max(0.02, v / top),
-      child: Container(
+      child: SizedBox(
         width: AppSpacing.sm,
-        decoration: BoxDecoration(
-          color: c,
-          borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(AppSpacing.xs),
-          ),
-        ),
+        child: ColoredBox(color: c),
       ),
     );
     final small = Theme.of(context).textTheme.bodySmall;

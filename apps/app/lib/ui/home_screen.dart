@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:ksiegowosc_app/api.dart';
 import 'package:ksiegowosc_app/backup_copy.dart';
 import 'package:ksiegowosc_app/offline.dart';
@@ -117,8 +118,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  void _say(String line) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(line)));
+  void _say(String line) => showToast(context, line);
 
   Future<void> _copyBackup() async {
     String? line;

@@ -72,96 +72,89 @@ class _FormsScreenState extends State<FormsScreen> {
     final hint = _per == 'month' ? 'zł na miesiąc' : 'zł na rok';
     String typical(int yearly) =>
         'domyślnie ${pln(_per == 'month' ? yearly ~/ 12 : yearly)}';
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Wrap(
-              spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                SegmentedButton<String>(
-                  segments: const [
-                    ButtonSegment(value: 'month', label: Text('Miesięcznie')),
-                    ButtonSegment(value: 'year', label: Text('Rocznie')),
+    return AppCard(
+      margin: const EdgeInsets.all(AppSpacing.xs),
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              SegmentedButton<String>(
+                segments: const [
+                  ButtonSegment(value: 'month', label: Text('Miesięcznie')),
+                  ButtonSegment(value: 'year', label: Text('Rocznie')),
+                ],
+                selected: {_per},
+                onSelectionChanged: (s) => setState(() => _per = s.first),
+              ),
+              IntrinsicWidth(
+                child: AppMenuField<int>(
+                  initialValue: year,
+                  items: [
+                    for (final y in {
+                      now,
+                      now + 1,
+                      a.year,
+                      year,
+                    }.toList()..sort())
+                      DropdownMenuItem(value: y, child: Text('Rok $y')),
                   ],
-                  selected: {_per},
-                  onSelectionChanged: (s) => setState(() => _per = s.first),
+                  onChanged: (y) => setState(() => _year = y),
                 ),
-                IntrinsicWidth(
-                  child: AppMenuField<int>(
-                    initialValue: year,
-                    items: [
-                      for (final y in {
-                        now,
-                        now + 1,
-                        a.year,
-                        year,
-                      }.toList()..sort())
-                        DropdownMenuItem(value: y, child: Text('Rok $y')),
-                    ],
-                    onChanged: (y) => setState(() => _year = y),
-                  ),
+              ),
+              IntrinsicWidth(
+                child: AppMenuField<double>(
+                  initialValue: rate,
+                  items: [
+                    for (final r in {...a.rates, rate})
+                      DropdownMenuItem(
+                        value: r,
+                        child: Text('Ryczałt ${rateLabel(r)}%'),
+                      ),
+                  ],
+                  onChanged: (r) => setState(() => _rate = r),
                 ),
-                IntrinsicWidth(
-                  child: AppMenuField<double>(
-                    initialValue: rate,
-                    items: [
-                      for (final r in {...a.rates, rate})
-                        DropdownMenuItem(
-                          value: r,
-                          child: Text('Ryczałt ${rateLabel(r)}%'),
-                        ),
-                    ],
-                    onChanged: (r) => setState(() => _rate = r),
-                  ),
-                ),
-              ],
+              ),
+            ],
+          ),
+          TextField(
+            controller: _revenue,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              labelText: 'Przychód netto z faktur ($hint)',
+              hintText: typical(a.revenue),
+              floatingLabelBehavior: FloatingLabelBehavior.always,
             ),
-            TextField(
-              controller: _revenue,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              decoration: InputDecoration(
-                labelText: 'Przychód netto z faktur ($hint)',
-                hintText: typical(a.revenue),
-                floatingLabelBehavior: FloatingLabelBehavior.always,
-              ),
+          ),
+          TextField(
+            controller: _costs,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              labelText: 'Koszty firmy netto ($hint)',
+              hintText: 'domyślnie 0 zł',
+              floatingLabelBehavior: FloatingLabelBehavior.always,
             ),
-            TextField(
-              controller: _costs,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              decoration: InputDecoration(
-                labelText: 'Koszty firmy netto ($hint)',
-                hintText: 'domyślnie 0 zł',
-                floatingLabelBehavior: FloatingLabelBehavior.always,
-              ),
+          ),
+          TextField(
+            controller: _social,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              labelText: 'Składki społeczne ZUS ($hint)',
+              hintText: typical(a.social),
+              floatingLabelBehavior: FloatingLabelBehavior.always,
             ),
-            TextField(
-              controller: _social,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              decoration: InputDecoration(
-                labelText: 'Składki społeczne ZUS ($hint)',
-                hintText: typical(a.social),
-                floatingLabelBehavior: FloatingLabelBehavior.always,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            FilledButton.icon(
-              onPressed: _count,
-              icon: const Icon(Icons.calculate),
-              label: const Text('Policz'),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          FilledButton.icon(
+            onPressed: _count,
+            icon: const Icon(Icons.calculate),
+            label: const Text('Policz'),
+          ),
+        ],
       ),
     );
   }
@@ -188,50 +181,49 @@ class _Table extends StatelessWidget {
         textAlign: end ? TextAlign.end : TextAlign.start,
       ),
     );
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        child: Table(
-          columnWidths: const {0: FlexColumnWidth(1.2)},
-          defaultVerticalAlignment: TableCellVerticalAlignment.bottom,
-          children: [
+    return AppCard(
+      margin: const EdgeInsets.all(AppSpacing.xs),
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Table(
+        columnWidths: const {0: FlexColumnWidth(1.2)},
+        defaultVerticalAlignment: TableCellVerticalAlignment.bottom,
+        children: [
+          TableRow(
+            children: [
+              cell(per == 'month' ? 'na miesiąc' : 'na rok', end: false),
+              for (final (i, f) in forms.indexed)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    if (i == 0)
+                      Text(
+                        'Najtaniej',
+                        style: t.labelSmall?.copyWith(color: best),
+                      ),
+                    cell(f.label, style: t.labelMedium),
+                  ],
+                ),
+            ],
+          ),
+          for (final (label, g) in [
+            ('Podatek', (FormCost f) => f.tax),
+            ('Zdrowotna', (FormCost f) => f.health),
+            ('Razem', (FormCost f) => f.total),
+            ('Na rękę', (FormCost f) => f.onHand),
+          ])
             TableRow(
               children: [
-                cell(per == 'month' ? 'na miesiąc' : 'na rok', end: false),
-                for (final (i, f) in forms.indexed)
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      if (i == 0)
-                        Text(
-                          'Najtaniej',
-                          style: t.labelSmall?.copyWith(color: best),
-                        ),
-                      cell(f.label, style: t.labelMedium),
-                    ],
+                cell(label, end: false),
+                for (final f in forms)
+                  cell(
+                    sum(g(f)),
+                    style: label == 'Na rękę'
+                        ? t.bodySmall?.copyWith(fontWeight: FontWeight.bold)
+                        : null,
                   ),
               ],
             ),
-            for (final (label, g) in [
-              ('Podatek', (FormCost f) => f.tax),
-              ('Zdrowotna', (FormCost f) => f.health),
-              ('Razem', (FormCost f) => f.total),
-              ('Na rękę', (FormCost f) => f.onHand),
-            ])
-              TableRow(
-                children: [
-                  cell(label, end: false),
-                  for (final f in forms)
-                    cell(
-                      sum(g(f)),
-                      style: label == 'Na rękę'
-                          ? t.bodySmall?.copyWith(fontWeight: FontWeight.bold)
-                          : null,
-                    ),
-                ],
-              ),
-          ],
-        ),
+        ],
       ),
     );
   }

@@ -155,9 +155,7 @@ class _StepsScreenState extends State<StepsScreen> {
   bool _showDone = false;
 
   /// The newest word replaces the one shown (a copy, then a step done).
-  void _say(String s) => ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(s)));
+  void _say(String s) => showToast(context, s);
 
   Future<void> _copy(String label, String value) async {
     await Clipboard.setData(ClipboardData(text: value));
@@ -418,7 +416,9 @@ class _StepsScreenState extends State<StepsScreen> {
         child: Text(s.intro, style: Theme.of(context).textTheme.bodyLarge),
       ),
       for (final w in s.warnings)
-        Card(
+        AppCard(
+          margin: const EdgeInsets.all(AppSpacing.xs),
+          padding: EdgeInsets.zero,
           child: ListTile(
             leading: const Icon(Icons.warning_amber),
             title: Text(w),

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:design_system/design_system.dart';
 import 'package:ksiegowosc_app/steps.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -200,8 +201,7 @@ class _PlanTimelineState extends State<PlanTimeline> {
       child: Semantics(
         button: true,
         selected: on,
-        // one-look: a bar on the timeline chart is content, not a button
-        child: InkWell(
+        child: AppTap(
           onTap: () => setState(() => _picked = on ? null : _id(s)),
           child: Stack(
             children: [
@@ -210,17 +210,7 @@ class _PlanTimelineState extends State<PlanTimeline> {
                 width: math.max(x1 - x0, 6),
                 top: 18,
                 height: 9,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(4),
-                    color: end == null ? null : color,
-                    gradient: end == null
-                        ? LinearGradient(
-                            colors: [color, color.withValues(alpha: 0)],
-                          )
-                        : null,
-                  ),
-                ),
+                child: CustomPaint(painter: _Bar(color, open: end == null)),
               ),
               Positioned(
                 left: left,
@@ -239,4 +229,29 @@ class _PlanTimelineState extends State<PlanTimeline> {
       ),
     );
   }
+}
+
+/// One step on the timeline; a step with no end fades out to the right.
+class _Bar extends CustomPainter {
+  const new(this.color, {required this.open});
+
+  final Color color;
+  final bool open;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = Offset.zero & size;
+    final paint = Paint()..color = color;
+    if (open) {
+      paint.shader = LinearGradient(colors: [color, color.withValues(alpha: 0)])
+          .createShader(box);
+    }
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(box, const Radius.circular(AppSpacing.xs)),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Bar old) => old.color != color || old.open != open;
 }
