@@ -1,2 +1,6 @@
 [site_app]
 skip = "the app is not a public website"
+
+# PhoneCalendar.kt only deletes what versions before 0.1.4 wrote there.
+[calendar]
+skip = "it takes the app's old events out of the phone's calendar"
