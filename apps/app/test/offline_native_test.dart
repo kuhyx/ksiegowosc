@@ -45,6 +45,32 @@ void main() {
     expect(await s.names('bin'), isEmpty);
   });
 
+  test(
+    'two writes of one name at once: both end, the later one stays',
+    () async {
+      // Two stores on one folder, as when the app's side is opened twice.
+      DirStore store() => DirStore(() async => Directory('${tmp.path}/copy'));
+      final (a, b) = (store(), store());
+      await a.write('bin/x', [0]);
+      await b.write('bin/x', [0]);
+      await Future.wait([
+        for (var i = 1; i <= 20; i++)
+          (i.isEven ? a : b).write('bin/x', List.filled(5000, i)),
+      ]);
+      expect(await a.read('bin/x'), List.filled(5000, 20));
+      expect(Directory('${tmp.path}/copy/bin').listSync().map((f) => f.path), [
+        '${tmp.path}/copy/bin/x',
+      ]);
+      // One that fails (a folder has the name) does not stop the next.
+      final inWay = Directory('${tmp.path}/copy/bin/y')..createSync();
+      final fails = a.write('bin/y', [1]);
+      await expectLater(fails, throwsA(isA<FileSystemException>()));
+      inWay.deleteSync();
+      await b.write('bin/y', [2]);
+      expect(await a.read('bin/y'), [2]);
+    },
+  );
+
   test('the folder from Session.kt; none off Android', () async {
     const session = MethodChannel('ksiegowosc/session');
     String? dir = '${tmp.path}/from-android';

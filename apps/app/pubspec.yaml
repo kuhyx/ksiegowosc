@@ -1,7 +1,7 @@
 name: ksiegowosc_app
 description: "Księgowość: what to file and pay, on the PC (Flutter web in a Chrome window) and the phone (Android)."
 publish_to: 'none'
-version: 0.1.4+6
+version: 0.1.5+7
 
 environment:
   sdk: ^3.14.0

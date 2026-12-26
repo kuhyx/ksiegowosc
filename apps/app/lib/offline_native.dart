@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -14,6 +15,9 @@ class DirStore implements OfflineStore {
   final Future<Directory> Function() _root;
   Directory? _dir;
 
+  /// The last write of each file still on its way, in every store of the app.
+  static final _writing = <String, Future<void>>{};
+
   Future<Directory> _at() async =>
       _dir ??= await (await _root()).create(recursive: true);
 
@@ -25,9 +29,27 @@ class DirStore implements OfflineStore {
     return f.existsSync() ? await f.readAsBytes() : null;
   }
 
+  /// Two writes of one file share its .part, so the later one waits: a
+  /// screen and the prefetch may ask for the same answer at once.
   @override
   Future<void> write(String name, List<int> bytes) async {
     final f = await _file(name);
+    final before = _writing[f.path];
+    final mine = before == null
+        ? _put(f, bytes)
+        : before.then((_) => _put(f, bytes));
+    final ended = mine.then<void>((_) {}, onError: (_) {});
+    _writing[f.path] = ended;
+    try {
+      await mine;
+    } finally {
+      if (identical(_writing[f.path], ended)) {
+        unawaited(_writing.remove(f.path));
+      }
+    }
+  }
+
+  static Future<void> _put(File f, List<int> bytes) async {
     await f.parent.create(recursive: true);
     final part = File('${f.path}.part');
     await part.writeAsBytes(bytes, flush: true);
