@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { evaluate, inPage, keptPrinter, withPage } from "./cdp";
@@ -36,6 +36,23 @@ test("withPage keeps a lasting profile, adds the flags and hands each event over
     onEvent: (e) => events.push(e.method) })).toBe("ran a in https://example.test/");
   expect(existsSync(profile)).toBe(true);
   expect(events).toContain("Page.loadEventFired");
+});
+
+test("Chromium takes a free port itself: one that another program has, as an old port file names, stops nothing", async () => {
+  const other = Bun.serve({ port: 0, hostname: "127.0.0.1", fetch: () => Response.json([]) }), random = Math.random;
+  const profile = join(tmpdir(), `cdp-port-${process.pid}`);
+  mkdirSync(profile, { recursive: true });
+  writeFileSync(join(profile, "DevToolsActivePort"), `${other.port}\n/devtools/browser/old`);
+  Math.random = () => (other.port! - 9300) / 600; // the port a random pick used to give
+  try {
+    expect(await inPage("https://example.test/", "a", { chromium, wait: 0, profile, tries: 25 })).toBe("ran a in https://example.test/");
+    const pr = keptPrinter({ chromium });
+    expect((await pr.print("p")).toString()).toBe("%PDF p");
+    await pr.close();
+  } finally {
+    Math.random = random;
+    other.stop(true);
+  }
 });
 
 test("keptPrinter: one Chromium for many prints, one at a time; a new one after a crash or the idle time", async () => {

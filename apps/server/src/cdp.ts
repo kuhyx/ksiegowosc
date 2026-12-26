@@ -3,7 +3,7 @@
 // (/usr/lib/chromium/chromium: /usr/bin/chromium is a launcher that starts it as a child and adds extensions, so
 // killing the launcher would leave the browser running) with an ordinary user agent. Used to ask CEIDG's search (ceidg-public.ts) and to take the pictures of
 // the step-by-step guides (guide-pictures.ts); and kept open, to print the invoice preview at once (keptPrinter).
-import { existsSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -47,18 +47,26 @@ async function connect(ws: string, onEvent?: (e: any) => void): Promise<{ send: 
   return { send, sock };
 }
 
+/** Where a Chromium started with port 0 says which free port it took; a port we picked could be another program's. */
+const PORT_FILE = "DevToolsActivePort";
+/** Its list of open pages; empty while it has not started yet. */
+async function targets(profile: string, port?: number): Promise<any[]> { // eslint-disable-line @typescript-eslint/no-explicit-any
+  const file = join(profile, PORT_FILE), at = port ?? (existsSync(file) ? Number(readFileSync(file, "utf8").split("\n")[0]) : 0);
+  return at ? fetch(`http://127.0.0.1:${at}/json`).then((r) => r.json() as Promise<any[]>, () => []) : []; // eslint-disable-line @typescript-eslint/no-explicit-any
+}
+
 /** Opens `page` (a phone-sized window by default), waits for it to settle, then lets `run` drive it. */
 export async function withPage<T>(page: string, run: (send: Send) => Promise<T>, o: PageOpts = {}): Promise<T> {
-  const port = o.port ?? 9300 + Math.floor(Math.random() * 600), profile = o.profile ?? join(tmpdir(), `ksiegowosc-cdp-${port}`);
+  const profile = o.profile ?? (o.port ? join(tmpdir(), `ksiegowosc-cdp-${o.port}`) : mkdtempSync(join(tmpdir(), "ksiegowosc-cdp-")));
+  rmSync(join(profile, PORT_FILE), { force: true }); // a lasting profile still has the last run's
   const [w, h] = o.size ?? [412, 915];
   const p = Bun.spawn([o.chromium ?? CHROMIUM, "--headless=new", "--disable-gpu", "--no-sandbox", `--user-agent=${UA}`,
-    `--window-size=${w},${h}`, `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, ...(o.flags ?? []), page], { stdout: "ignore", stderr: "ignore" });
+    `--window-size=${w},${h}`, `--remote-debugging-port=${o.port ?? 0}`, `--user-data-dir=${profile}`, ...(o.flags ?? []), page], { stdout: "ignore", stderr: "ignore" });
   try {
     let ws: string | undefined;
     for (let i = 0; i < (o.tries ?? 100) && !ws; i++) {
       await Bun.sleep(200);
-      const list = await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json() as Promise<any[]>, () => []); // eslint-disable-line @typescript-eslint/no-explicit-any
-      ws = list.find((t) => t.type === "page" && t.url.startsWith(page.slice(0, 20)))?.webSocketDebuggerUrl;
+      ws = (await targets(profile, o.port)).find((t) => t.type === "page" && t.url.startsWith(page.slice(0, 20)))?.webSocketDebuggerUrl;
     }
     if (!ws) throw new Error("Chromium nie ruszył");
     await Bun.sleep(o.wait ?? 6000); // the page sets its cookies first
@@ -106,14 +114,13 @@ export function keptPrinter(o: { chromium?: string; idle?: number; port?: number
     rmSync(c.profile, { recursive: true, force: true });
   };
   const start = async (): Promise<Open> => {
-    const port = o.port ?? 9300 + Math.floor(Math.random() * 600), profile = join(tmpdir(), `ksiegowosc-print-${port}`);
+    const profile = o.port ? join(tmpdir(), `ksiegowosc-print-${o.port}`) : mkdtempSync(join(tmpdir(), "ksiegowosc-print-"));
     const p = Bun.spawn([o.chromium ?? CHROMIUM, "--headless=new", "--disable-gpu", "--no-sandbox",
-      `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "about:blank"], { stdout: "ignore", stderr: "ignore" });
+      `--remote-debugging-port=${o.port ?? 0}`, `--user-data-dir=${profile}`, "about:blank"], { stdout: "ignore", stderr: "ignore" });
     let ws: string | undefined;
     for (let i = 0; i < (o.tries ?? 100) && !ws; i++) {
       await Bun.sleep(50);
-      const list = await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json() as Promise<any[]>, () => []); // eslint-disable-line @typescript-eslint/no-explicit-any
-      ws = list.find((t) => t.type === "page")?.webSocketDebuggerUrl;
+      ws = (await targets(profile, o.port)).find((t) => t.type === "page")?.webSocketDebuggerUrl;
     }
     if (!ws) {
       await stop({ p, profile });
