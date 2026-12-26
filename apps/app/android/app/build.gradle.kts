@@ -142,6 +142,20 @@ flutter {
     source = "../.."
 }
 
+// The Dart compile starts first and runs beside Kotlin, dex and packaging, not in :app's one task slot.
+apply(from = rootProject.file("flutter_worker.gradle"))
+
+// A debug APK only goes to the phone (arm64-v8a) or an x86_64 emulator. Flutter packs three ABIs into each one, and
+// the merging, stripping and zipping of libraries that no debug install loads cost the build seconds: the 32-bit ABIs
+// and the engine's Vulkan validation layer, which loads only when the manifest asks for it.
+androidComponents {
+    onVariants(selector().withBuildType("debug")) { variant ->
+        variant.packaging.jniLibs.excludes.addAll(
+            listOf("lib/armeabi-v7a/**", "lib/x86/**", "**/libVkLayer_khronos_validation.so"),
+        )
+    }
+}
+
 dependencies {
     // Passkeys through Android's own Credential Manager (API 34+): the phone's passkey provider holds
     // them. No credentials-play-services-auth: it pulls in five non-free GMS libraries.
