@@ -27,22 +27,19 @@
 - The spis, the ryczałt, the `PIT-11` and the `PIT-36` have their own notes in `remind.ts`, which know more, so this skips them.
 - A new step on the timeline comes in the note by itself, with no new code.
 
-## Google Calendar shows what to do
+## The calendar app shows what to do
 
-- The phone app puts each step of `Kontrola`'s timeline that has days in your Google calendar as a one-day event on the first day you can act on it (the spis of `31.12–5.01` on 31.12); the whole span is the first line of its text.
-- It puts each ZUS, PIT and VAT day not paid there too, on its day.
+- The phone app hands each step of `Kontrola`'s timeline that has days to the owner's own calendar app ([`google-calendar-client`](https://github.com/kuhyx/google-calendar-client)), as a one-day event on the first day you can act on it (the spis of `31.12–5.01` on 31.12); the whole span is the first line of its text.
+- It hands over each ZUS, PIT and VAT day not paid too, on its day.
 - Such an event says `Zapłać` only with a sum to pay; a `JPK` with 0 zł says `Wyślij`.
-- So each step shows in Google Calendar on the first day you can act on it.
-- The app writes them into the calendar of the Google account on the phone, as any app adds an event.
-- Android then sends them to Google, so you see them on the web and on each device too.
-- The last line of each one reads `ksiegowosc-id: ...`: by it the app finds its own events again.
-- The app writes them again each time it loads the books (`lib/phone_calendar.dart`, `PhoneCalendar.kt`).
+- It goes through the package `calendar_handoff` (`lib/phone_calendar.dart`), without a tap or a question.
+- No other calendar gets them; the calendar app keeps them in step with your Google account itself.
+- The app hands them over again each time it loads the books.
 - A step you did, or a duty you paid, goes out; a new one comes in; a changed day moves.
-- An event you delete in Google Calendar comes back while the step is still to do.
-- The first time, Android asks for the right to change calendars.
-- With no Google account on the phone, the events go in a calendar `Księgowość: do zrobienia` on the phone only.
+- With no calendar app on the phone, or one signed with another key, no event is written.
 - You sign out of the app: the app takes its events out.
-- The PC sends nothing to Google: only the phone does, with the account you set up on it.
+- Versions before 0.1.4 wrote into the phone's Google calendar themselves, with a last line `ksiegowosc-id: ...`. Once the calendar app has the events, `PhoneCalendar.kt` takes those old ones out.
+- The PC sends nothing to a calendar: only the phone does.
 
 ## The PC keeps the note
 

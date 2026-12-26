@@ -64,7 +64,7 @@ class PhonePush {
 
   final bool supported;
 
-  /// The app's own calendar on the phone (phone_calendar.dart).
+  /// The owner's calendar app on the phone (phone_calendar.dart).
   final PhoneCalendar _calendar;
 
   /// Runs at each start and sign-in: Android asks once for the right to show
@@ -95,11 +95,11 @@ class PhonePush {
   }
 
   /// Hands Android what is due, from the copy the app just fetched: for the
-  /// note with the PC off, and for the app's calendar.
+  /// note with the PC off, and for the calendar app.
   Future<void> keepDue(DueList due, Steps? plan) async {
     if (!supported) return;
     await _local(dueNotes(due, plan));
-    // Not awaited: it waits for the answer to Android's question.
+    // Not awaited: Android may have to start the calendar app first.
     unawaited(_calendar.keep(due, plan));
   }
 

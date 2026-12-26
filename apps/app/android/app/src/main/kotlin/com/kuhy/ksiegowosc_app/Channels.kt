@@ -11,9 +11,6 @@ class Channels(private val activity: Activity) {
     /** The file chooser: MainActivity passes it the chooser's answer. */
     val files = Files(activity)
 
-    /** The app's own calendar: MainActivity passes it the answer to its permission question. */
-    val calendar = PhoneCalendarChannel(activity)
-
     fun install(messenger: BinaryMessenger) {
         MethodChannel(messenger, "ksiegowosc/passkeys").setMethodCallHandler(
             Passkeys(activity, CredentialManager.create(activity), ContextCompat.getMainExecutor(activity)),
@@ -22,7 +19,7 @@ class Channels(private val activity: Activity) {
         MethodChannel(messenger, "ksiegowosc/notes").setMethodCallHandler(NoteChannel(activity))
         MethodChannel(messenger, "ksiegowosc/files").setMethodCallHandler(files)
         MethodChannel(messenger, "ksiegowosc/session").setMethodCallHandler(SessionChannel(activity))
-        MethodChannel(messenger, "ksiegowosc/calendar").setMethodCallHandler(calendar)
+        MethodChannel(messenger, "ksiegowosc/calendar").setMethodCallHandler(PhoneCalendarChannel(activity))
         MethodChannel(messenger, "ksiegowosc/open").setMethodCallHandler(Opener(activity))
     }
 }

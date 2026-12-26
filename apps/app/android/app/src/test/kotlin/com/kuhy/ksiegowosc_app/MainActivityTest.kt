@@ -33,16 +33,11 @@ class MainActivityTest {
         val result = MainActivity::class.java.getDeclaredMethod(
             "onActivityResult", Int::class.java, Int::class.java, Intent::class.java,
         ).apply { isAccessible = true }
-        val permission = MainActivity::class.java.getDeclaredMethod(
-            "onRequestPermissionsResult", Int::class.java, Array<String>::class.java, IntArray::class.java,
-        ).apply { isAccessible = true }
-        permission.invoke(activity, 7, arrayOf<String>(), intArrayOf()) // before the engine: no channels yet
         result.invoke(activity, 1, 0, null) // before the engine: no channels yet
         activity.configureFlutterEngine(engine)
         for (name in listOf("ksiegowosc/passkeys", "ksiegowosc/backup", "ksiegowosc/notes", "ksiegowosc/files", "ksiegowosc/session", "ksiegowosc/calendar", "ksiegowosc/open")) {
             verify { messenger.setMessageHandler(name, any()) }
         }
         result.invoke(activity, 1, 0, null) // another request's answer: Files.kt leaves it
-        permission.invoke(activity, 7, arrayOf<String>(), intArrayOf()) // the notes' answer: the calendar leaves it
     }
 }

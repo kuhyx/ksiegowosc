@@ -1,20 +1,25 @@
-// The app's own calendar on the phone: the events from the copy of the
-// books, and Android's channel answered by a fake.
+// What the owner's calendar app gets: the events from the copy of the books,
+// with both of Android's channels answered by a fake.
 import 'dart:convert';
 
+import 'package:calendar_handoff/calendar_handoff.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ksiegowosc_app/due.dart';
 import 'package:ksiegowosc_app/phone_calendar.dart';
 import 'package:ksiegowosc_app/steps.dart';
 
-const channel = MethodChannel('ksiegowosc/calendar');
+const old = MethodChannel('ksiegowosc/calendar');
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-  tearDown(() => messenger.setMockMethodCallHandler(channel, null));
+  tearDown(() {
+    messenger
+      ..setMockMethodCallHandler(calendarHandoffChannel, null)
+      ..setMockMethodCallHandler(old, null);
+  });
 
   final due = DueList.fromJson({
     'today': '2026-12-20',
@@ -74,7 +79,7 @@ void main() {
 
   test('an event for each unpaid day and each step with days', () {
     final events = calendarEvents(due, plan);
-    expect(events.map((e) => e['id']), [
+    expect(events.keys, [
       'due ZUS 12/2026',
       'due JPK_V7M 2026-12',
       'due tax-form 2027-02-20',
@@ -83,73 +88,87 @@ void main() {
       'step Tylko termin',
       'step Odwrotnie',
     ]);
-    expect(events.first, {
-      'id': 'due ZUS 12/2026',
-      'title': 'Zapłać: ZUS 12/2026 1 234,56 zł',
-      'start': '2027-01-20',
-      'end': '2027-01-20',
-      'text':
-          'Składki\nTermin: 2027-01-20. Plik, strona i przelew: '
-          'Aplikacja > Terminy, dotknij tej pozycji.',
-    });
-    expect(events[1]['title'], 'Wyślij: JPK_V7M 2026-12');
+    final zus = events['due ZUS 12/2026']!;
+    expect(zus.title, 'Zapłać: ZUS 12/2026 1\u00a0234,56 zł');
     expect(
-      events[1]['text'],
+      zus.description,
+      'Składki\nTermin: 2027-01-20. Plik, strona i przelew: '
+      'Aplikacja > Terminy, dotknij tej pozycji.',
+    );
+    final jpk = events['due JPK_V7M 2026-12']!;
+    expect(jpk.title, 'Wyślij: JPK_V7M 2026-12');
+    expect(
+      jpk.description,
       startsWith('Wyślij JPK_V7M za 2026-12 (bez podatku do zapłaty)\n'),
     );
-    expect(events[2]['title'], 'Termin: Forma opodatkowania');
-    events.removeRange(1, 3);
-    expect(events[1]['start'], '2026-12-31');
-    // One day, the first you can act on, not 31.12-5.01.
-    expect(events[1]['end'], '2026-12-31');
-    expect(events[1]['text'], 'x\nLinia\nAplikacja > Kontrola.');
-    // From, no due day: that one day. Due day only: that day.
-    // Due before from: the first day.
     expect(
-      [events[2]['start'], events[2]['end']],
-      ['2027-01-01', '2027-01-01'],
+      events['due tax-form 2027-02-20']!.title,
+      'Termin: Forma opodatkowania',
     );
     expect(
-      [events[3]['start'], events[3]['end']],
-      ['2027-02-01', '2027-02-01'],
+      events['step Spis z natury']!.description,
+      'x\nLinia\nAplikacja > Kontrola.',
     );
+    // One whole day each. A step: the first you can act on, not 31.12-5.01;
+    // from, no due day: that one; due day only: that day; due before from: the
+    // first day.
+    expect(events.values.every((e) => e.allDay), isTrue);
     expect(
-      [events[4]['start'], events[4]['end']],
-      ['2027-03-05', '2027-03-05'],
+      [for (final e in events.values) (e.start, e.end)],
+      [
+        (DateTime(2027, 1, 20), DateTime(2027, 1, 21)),
+        (DateTime(2027, 1, 25), DateTime(2027, 1, 26)),
+        (DateTime(2027, 2, 20), DateTime(2027, 2, 21)),
+        (DateTime(2026, 12, 31), DateTime(2027)),
+        (DateTime(2027), DateTime(2027, 1, 2)),
+        (DateTime(2027, 2), DateTime(2027, 2, 2)),
+        (DateTime(2027, 3, 5), DateTime(2027, 3, 6)),
+      ],
     );
     expect(calendarEvents(due, null), hasLength(3));
   });
 
-  test('keep sends the events; clear sends none', () async {
-    final calls = <Object?>[];
-    messenger.setMockMethodCallHandler(channel, (call) async {
-      calls.add([call.method, call.arguments]);
-      return true;
-    });
+  /// Answers both channels: the calendar app takes the events when [taken].
+  List<String> android({required bool taken}) {
+    final calls = <String>[];
+    messenger
+      ..setMockMethodCallHandler(calendarHandoffChannel, (call) async {
+        final {'events': String events} = call.arguments as Map;
+        calls.add('${call.method} ${(jsonDecode(events) as List).length}');
+        return taken;
+      })
+      ..setMockMethodCallHandler(old, (call) async {
+        calls.add('old ${call.method}');
+        return true;
+      });
+    return calls;
+  }
+
+  test('the calendar app has them: what old versions wrote goes', () async {
+    final calls = android(taken: true);
     final cal = PhoneCalendar(android: true);
     expect(await cal.keep(due, plan), isTrue);
     expect(await cal.clear(), isTrue);
-    expect(calls, [
-      [
-        'sync',
-        {'events': jsonEncode(calendarEvents(due, plan))},
-      ],
-      [
-        'sync',
-        {'events': '[]'},
-      ],
-    ]);
+    expect(calls, ['keep 7', 'old clear', 'keep 0', 'old clear']);
+  });
+
+  test('no calendar app: the old events stay till you sign out', () async {
+    final calls = android(taken: false);
+    final cal = PhoneCalendar(android: true);
+    expect(await cal.keep(due, plan), isFalse);
+    expect(calls, ['keep 7']);
+    expect(await cal.clear(), isFalse);
+    expect(calls, ['keep 7', 'keep 0', 'old clear']);
   });
 
   test('quiet off Android, with no Android side, or when it fails', () async {
     expect(await PhoneCalendar(android: false).keep(due, plan), isFalse);
     expect(await PhoneCalendar(android: true).keep(due, plan), isFalse);
+    expect(await PhoneCalendar(android: true).clear(), isFalse);
     messenger.setMockMethodCallHandler(
-      channel,
-      (_) async => throw PlatformException(code: 'bad_events'),
+      calendarHandoffChannel,
+      (_) async => throw PlatformException(code: 'broken'),
     );
-    expect(await PhoneCalendar(android: true).keep(due, plan), isFalse);
-    messenger.setMockMethodCallHandler(channel, (_) async => null);
     expect(await PhoneCalendar(android: true).keep(due, plan), isFalse);
   });
 }

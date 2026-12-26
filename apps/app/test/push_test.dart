@@ -2,6 +2,7 @@
 // server by http's MockClient.
 import 'dart:convert';
 
+import 'package:calendar_handoff/calendar_handoff.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -172,26 +173,24 @@ void main() {
     await PhonePush(android: true).keepDue(due, null);
   });
 
-  test("keepDue fills the app's calendar; signing out empties it", () async {
-    final events = <Object?>[];
-    const cal = MethodChannel('ksiegowosc/calendar');
-    messenger.setMockMethodCallHandler(cal, (call) async {
-      events.add(call.arguments);
+  test('keepDue fills the calendar app; signing out empties it', () async {
+    final events = <int>[];
+    messenger.setMockMethodCallHandler(calendarHandoffChannel, (call) async {
+      final {'events': String rows} = call.arguments as Map;
+      events.add((jsonDecode(rows) as List).length);
       return true;
     });
-    addTearDown(() => messenger.setMockMethodCallHandler(cal, null));
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(calendarHandoffChannel, null),
+    );
     android(hasKey: true);
     await PhonePush(android: true).keepDue(due, plan);
     await Future<void>.delayed(Duration.zero);
-    expect(events, [
-      {'events': jsonEncode(calendarEvents(due, plan))},
-    ]);
+    expect(events, [calendarEvents(due, plan).length]);
     events.clear();
     await PhonePush(android: true).register(api, signedIn: false);
     await Future<void>.delayed(Duration.zero);
-    expect(events, [
-      {'events': '[]'},
-    ]);
+    expect(events, [0]);
     events.clear();
     await PhonePush(android: false).keepDue(due, plan);
     expect(events, isEmpty);

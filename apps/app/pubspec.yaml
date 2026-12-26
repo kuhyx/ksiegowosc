@@ -1,12 +1,17 @@
 name: ksiegowosc_app
 description: "Księgowość: what to file and pay, on the PC (Flutter web in a Chrome window) and the phone (Android)."
 publish_to: 'none'
-version: 0.1.3+5
+version: 0.1.4+6
 
 environment:
   sdk: ^3.14.0
 
 dependencies:
+  calendar_handoff:
+    git:
+      url: https://github.com/kuhyx/utils
+      ref: calendar_handoff-v0.1.1
+      path: calendar_handoff
   design_system:
     git:
       url: https://github.com/kuhyx/utils

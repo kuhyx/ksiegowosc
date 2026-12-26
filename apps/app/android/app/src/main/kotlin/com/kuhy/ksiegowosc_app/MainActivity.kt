@@ -19,10 +19,4 @@ class MainActivity : FlutterActivity() {
         super.onActivityResult(requestCode, resultCode, data)
         channels?.files?.onResult(requestCode, resultCode, data)
     }
-
-    /** The answer to the question about the calendar goes to PhoneCalendar.kt. */
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        channels?.calendar?.onPermission(requestCode)
-    }
 }

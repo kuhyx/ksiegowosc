@@ -4,7 +4,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
     <!-- Phone notes (Notes.kt): Android 13+ asks the user once. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-    <!-- The app's own calendar (PhoneCalendar.kt): Android asks the user once. -->
+    <!-- To take out what old versions wrote into the phone's calendars (PhoneCalendar.kt); the app does not ask for it. -->
     <uses-permission android:name="android.permission.READ_CALENDAR"/>
     <uses-permission android:name="android.permission.WRITE_CALENDAR"/>
     <application

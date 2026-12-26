@@ -114,7 +114,7 @@ bun apps/server/src/main.ts   # it starts just the server, on http://127.0.0.1:8
 - The rows come from `Koniec roku`, the next step of the bank move, the notice to the provider and the clean up after it.
 - A tap on a row shows its whole step under the timeline; a second tap hides it.
 - The daily note, on the PC and the phone, names each step of the timeline from its first day till it is done (`docs/push.md`).
-- The phone puts the same steps and the days to pay in your Google calendar (`docs/push.md`).
+- The phone puts the same steps and the days to pay in your own calendar app (`docs/push.md`).
 - Above the list, the app shows only what is wrong: jumps of last month, or a month that differs from the provider.
 - You pull the list down to load it again.
 - It also loads again each time you open the tab and when the app comes back on screen, so a change on the server shows at once.
