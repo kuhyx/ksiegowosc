@@ -166,9 +166,13 @@ Future<void> _files(
 /// Sends what waited, the oldest first, and gives a line for each: each
 /// file, and each question (its answer waits for Zapytaj). An invoice waits
 /// for you to send it again ("Do wysłania"). It stops when the server goes.
+/// One at a time: the app opened again may ask while the last one still sends.
 Future<List<String>> flush(Api api) async {
   final box = api.outbox;
-  if (box == null) return const [];
+  return box == null ? const [] : await box.alone(() => _flush(api, box));
+}
+
+Future<List<String>> _flush(Api api, Outbox box) async {
   final said = <String>[];
   for (final i in await box.items()) {
     try {

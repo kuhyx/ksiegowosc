@@ -288,6 +288,19 @@ void main() {
       expect(await flush(api), isEmpty);
     });
 
+    test('two at once: each file and question goes once', () async {
+      pc
+        ..upload = ((r) => Server.j({'name': 'a.pdf'}))
+        ..ask = ((r) => Server.j({'answer': 'Tak', 'tools': const <String>[]}));
+      final box = api.outbox!;
+      await box.add(OutKind.file, 'a.pdf', {'name': 'a.pdf'}, bytes: [1]);
+      await box.add(OutKind.ask, 'Czy?', {'q': 'Czy?'});
+      final said = await Future.wait([flush(api), flush(api)]);
+      expect(pc.seen, ['/api/files?name=a.pdf', '/api/ask']);
+      expect(said.first, hasLength(2));
+      expect(said.last, isEmpty);
+    });
+
     test('the server says no: the line, and it goes', () async {
       pc
         ..upload = ((r) => http.Response('{"error":"za duzy"}', 413))

@@ -59,6 +59,22 @@ class Outbox {
   /// How many wait for the PC (answers not counted); the bar shows it.
   final count = ValueNotifier<int>(0);
 
+  Future<void>? _sending;
+
+  /// Runs [send] once the one before it has ended: two at once would both
+  /// read what waits and send all of it twice.
+  Future<T> alone<T>(Future<T> Function() send) async {
+    final before = _sending;
+    final mine = before == null ? send() : before.then((_) => send());
+    final ended = mine.then<void>((_) {}, onError: (_) {});
+    _sending = ended;
+    try {
+      return await mine;
+    } finally {
+      if (identical(_sending, ended)) _sending = null;
+    }
+  }
+
   /// All, the oldest first; a broken one is left out.
   Future<List<OutItem>> items() async {
     final names = [
