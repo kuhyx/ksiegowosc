@@ -122,6 +122,24 @@ void main() {
     expect(miasto.isFocused, isTrue);
   });
 
+  testWidgets('a drawn button looks alive, and pressing it does nothing', (
+    t,
+  ) async {
+    await _show(
+      t,
+      Column(children: [mockButton('dalej'), mockButton('c', second: true)]),
+    );
+    for (final type in [FilledButton, OutlinedButton]) {
+      final button = find.byType(type);
+      expect(t.widget<ButtonStyleButton>(button).enabled, isTrue);
+      expect(button.hitTestable(), findsNothing);
+      t.widget<ButtonStyleButton>(button).onPressed!();
+    }
+    await t.pump();
+    expect(find.text('dalej'), findsOneWidget);
+    expect(find.text('c'), findsOneWidget);
+  });
+
   testWidgets('The provider app: the cards, the switch, the blue key', (
     t,
   ) async {
