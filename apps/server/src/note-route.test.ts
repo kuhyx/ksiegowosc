@@ -52,6 +52,10 @@ test("the phone's key also reads what is due and the plan; with one of them miss
     plan = 500;
     expect((await get(key)).status).toBe(503);
     expect(log).toEqual(["phone calendar: 401", "phone calendar: 200", "phone calendar: 503"]);
+    const sent = (q: string, k: string) => app.request(`/api/note/calendar/sent?${q}`, { headers: { authorization: `Bearer ${k}` } });
+    expect((await sent("ran=1", "nope")).status).toBe(401);
+    expect((await sent("ran=1&signedIn=1&waiting=0&left=2&notices=x%0Ay", key)).status).toBe(200);
+    expect(log.slice(3)).toEqual(["phone calendar to Google: ran 1, signedIn 1, waiting 0, left 2, notices ?"]);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
