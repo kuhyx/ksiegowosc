@@ -13,6 +13,7 @@ bun run scripts/coverage-gate.ts
 - The gate gives 0% to a file that no test loads.
 - Then the gate runs `flutter test --coverage` in `apps/app`.
 - Each Dart file in `apps/app/lib` must reach 100% of its lines.
+- A Dart file with only comments, imports, exports and `const` strings has no line to run, so it is no gap.
 - Only a browser can run `lib/passkey_web.dart`, so the gate skips its count.
 - Instead, the gate runs the tests in `apps/app/test/web` in Chrome.
 - Chrome gives no coverage, so this part has no count.

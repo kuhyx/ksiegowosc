@@ -56,6 +56,17 @@ class Broken extends Base {
       throw StateError('broken copy');
 }
 
+/// A copy that asks about the network, then cannot be fetched.
+class NoFetch extends Base {
+  bool? unmetered;
+
+  @override
+  Future<void> sync(Api api, {Future<bool> Function()? unmetered}) async {
+    this.unmetered = await unmetered!();
+    throw StateError('no copy');
+  }
+}
+
 /// The PC: off, broken in the middle of an ask, failing, or answering.
 class Pc {
   String mode = 'on';
@@ -218,6 +229,55 @@ void main() {
     expect((await ask()).problem, contains('internetu'));
   });
 
+  test('every failure of the phone is said in plain words', () {
+    String said(String code, [DateTime? resetsAt]) =>
+        phoneProblem(PhoneClaudeException(code, '', resetsAt));
+    expect(said('limit'), 'Limit Claude jest wyczerpany.');
+    expect(
+      said('limit', DateTime(2026, 12, 28, 9, 5)),
+      'Limit Claude jest wyczerpany do 9:05.',
+    );
+    expect(said('not_set_up'), contains('dokończ instalację'));
+    expect(said('no_local_model'), contains('przez Wi-Fi'));
+    expect(said('not_allowed'), contains('nie przyjęła'));
+    expect(said('timeout'), contains('nie zdążył'));
+    expect(said('busy_update'), contains('aktualizuje'));
+    expect(said('cancelled'), contains('przerwano'));
+    expect(said('odd'), 'Telefon nie odpowiedział (odd).');
+  });
+
+  test('the PC is told which old answers came from the phone', () async {
+    const old = [
+      Turn('a?', 'z telefonu', by: AnsweredBy.phoneClaude),
+      Turn('b?', 'z komputera'),
+    ];
+    await askZapytaj(pc.api, Base(), 'kiedy?', old);
+    final told = [
+      for (final t in pc.asked.single['history']! as List<Object?>)
+        (t! as Map<String, Object?>)['a']! as String,
+    ];
+    expect(told.first, startsWith('[Odpowiedź z telefonu, niesprawdzona'));
+    expect(told.first, endsWith('z telefonu'));
+    expect(told.last, 'z komputera');
+  });
+
+  test('the copy of the law: no PC and a refusal are told apart', () async {
+    pc.mode = 'off';
+    await expectLater(
+      pc.api.legalFile('ab'),
+      throwsA(isA<ApiException>().having((e) => e.unreachable, 'off', isTrue)),
+    );
+    final gone = Api(
+      Uri.parse('http://pc'),
+      copy: MemStore(),
+      client: MockClient((_) async => http.Response('', 404)),
+    );
+    await expectLater(
+      gone.legalFile('ab'),
+      throwsA(isA<ApiException>().having((e) => e.status, 'status', 404)),
+    );
+  });
+
   test('no copy of the law: only Claude, and said so', () async {
     pc.mode = 'off';
     await ask(Base(const []));
@@ -244,6 +304,60 @@ void main() {
       isNot(contains(unknownMark)),
     );
     expect(checked('Tak.', [unit]).note, contains('nie powołuje'));
+  });
+
+  test('a short article, a section, a list and a quotation are checked', () {
+    const whole = Unit(
+      kind: 'act',
+      source: 'OP',
+      cite: 'art. 70 OP',
+      ref: 'Dz.U. 2020 poz. 2',
+      date: '2020-01-02',
+      text:
+          '§ 1. Zobowiązanie przedawnia się z upływem 5 lat. '
+          '§ 6. Bieg terminu zawiesza: 1) wniosek podatnika.',
+    );
+    const section = Unit(
+      kind: 'act',
+      source: 'RMF-odsetki',
+      cite: '§ 12 RMF-odsetki',
+      ref: 'Dz.U. 2020 poz. 3',
+      date: '2020-01-02',
+      text: '1. Odsetki zaokrągla się do pełnych złotych.',
+    );
+    bool marked(String answer) =>
+        checked(answer, const [whole, section]).text.contains(unknownMark);
+    expect(marked('Zob. art. 70 § 1 OP.'), isFalse);
+    expect(marked('Zob. art. 70 § 3 OP.'), isTrue);
+    expect(marked('Zob. art. 70 § 6 pkt 1 OP.'), isFalse);
+    expect(marked('Zob. art. 70 § 6 pkt 2 OP.'), isTrue);
+    // The act after the last one counts for the whole list.
+    expect(marked('Zob. art. 70 § 1, art. 70 § 6 OP.'), isFalse);
+    expect(marked('Zob. art. 70 § 1 albo inaczej art. 70 § 6 OP.'), isTrue);
+    expect(marked('Zob. § 12 RMF-odsetki.'), isFalse);
+    expect(marked('Zob. § 70 OP.'), isTrue);
+  });
+
+  test('a cite inside words copied from the law is the law’s own', () {
+    const law = Unit(
+      kind: 'act',
+      source: 'PIT',
+      cite: 'art. 22p ust. 1 PIT',
+      ref: 'Dz.U. 2020 poz. 1',
+      date: '2020-01-02',
+      text: 'Podatnicy, o których mowa w art. 99, nie zaliczają kosztu.',
+    );
+    bool marked(String answer) =>
+        checked(answer, const [law]).text.contains(unknownMark);
+    expect(
+      marked('Ustawa: „o których mowa w art. 99, nie zaliczają”.'),
+      isFalse,
+    );
+    expect(
+      marked('Ustawa: „o których mowa w art. 98, nie zaliczają”.'),
+      isTrue,
+    );
+    expect(marked('„Podatnicy, o których mowa” to art. 99.'), isTrue);
   });
 
   test('the small model needs a cite and only the units’ numbers', () {
@@ -288,10 +402,8 @@ void main() {
       return Future.value();
     });
     addTearDown(
-      () => messenger.setMockMethodCallHandler(
-        ChannelPhoneClaude.channel,
-        null,
-      ),
+      () =>
+          messenger.setMockMethodCallHandler(ChannelPhoneClaude.channel, null),
     );
     await leftWithPhone();
     await flush(pc.api);
@@ -377,6 +489,23 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   }
+
+  testWidgets('a copy that cannot be fetched leaves the start screen', (
+    tester,
+  ) async {
+    pc.mode = 'off';
+    final base = NoFetch();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: HomeScreen(api: pc.api, onSignedOut: () {}, legal: base),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(base.unmetered, isFalse);
+    expect(tester.takeException(), isNull);
+    expect(find.byType(HomeScreen), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('Zapytaj shows who answered', (tester) async {
     pc.mode = 'off';

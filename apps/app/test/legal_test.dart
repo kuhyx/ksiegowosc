@@ -179,5 +179,14 @@ void main() {
           (_) async => dir.path,
         );
     expect(await platformLegal(android: true)!.units('x'), isEmpty);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('ksiegowosc/session'),
+          (_) async => null,
+        );
+    await expectLater(
+      platformLegal(android: true)!.units('x'),
+      throwsStateError,
+    );
   });
 }

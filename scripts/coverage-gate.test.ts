@@ -2,7 +2,7 @@ import { test, expect } from "bun:test";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
-import { INPUTS, bunExec, dartSources, findChrome, gaps, ktSources, parseJacoco, parseKcov, parseLcov, passes, realDeps, run, shSources, tsSources, type Exec } from "./coverage-gate";
+import { INPUTS, bunExec, dartSources, findChrome, gaps, ktSources, noDartLines, parseJacoco, parseKcov, parseLcov, passes, realDeps, run, shSources, tsSources, type Exec } from "./coverage-gate";
 
 const lcov = (sf: string, lf: number, lh: number, fnf?: number, fnh?: number) =>
   [`TN:`, `SF:${sf}`, ...(fnf === undefined ? [] : [`FNF:${fnf}`, `FNH:${fnh}`]), `DA:1,1`, `LF:${lf}`, `LH:${lh}`, "end_of_record"].join("\n");
@@ -31,6 +31,14 @@ test("tsSources and dartSources pick the gated files", () => {
 const kcov = (...files: Array<[string, number, number]>) =>
   JSON.stringify({ files: files.map(([file, total, covered]) => ({ file, percent_covered: "x", covered_lines: `${covered}`, total_lines: `${total}` })) });
 
+test("noDartLines: comments, directives and const strings run nothing; anything else does", () => {
+  const quiet = "// Made by a script.\n/// Doc.\nlibrary;\n\nimport 'a.dart';\nexport 'b.dart'\n    if (dart.library.js_interop) 'c.dart';\n\n";
+  const text = "const a = r'''\n# T\nfinal x = f();\n// \\d\n''';\nconst b =\n    'one';\n";
+  expect(noDartLines(quiet + text)).toBe(true);
+  for (const line of ["final x = f();", "void f() {}", "class A {}", "const c = 3;", "const d = 'a'; void f() {}"])
+    expect(noDartLines(`${quiet}${line}\n${text}`)).toBe(false);
+});
+
 test("parseKcov reads kcov's coverage.json; shSources picks the scripts", () => {
   expect(parseKcov(kcov(["/r/run.sh", 5, 4], ["/r/.githooks/pre-push", 2, 2]), "/r")).toEqual(new Map([
     ["run.sh", { lf: 5, lh: 4, fnf: 0, fnh: 0 }], [".githooks/pre-push", { lf: 2, lh: 2, fnf: 0, fnh: 0 }],
@@ -54,7 +62,7 @@ test("parseJacoco reads each source file's line and method counters; ktSources p
     .toEqual(["app/src/main/kotlin/a/B.kt"]);
 });
 
-function fake(over: { bun?: number; flutter?: number; web?: number; bats?: number; gradle?: number; ts?: string; dart?: string; sh?: string; kt?: string }) {
+function fake(over: { bun?: number; flutter?: number; web?: number; bats?: number; gradle?: number; ts?: string; dart?: string; src?: string; sh?: string; kt?: string }) {
   const calls: string[] = [];
   const exec: Exec = async (cmd, cwd) => {
     calls.push(`${cmd.join(" ")} @${cwd}`);
@@ -77,7 +85,7 @@ function fake(over: { bun?: number; flutter?: number; web?: number; bats?: numbe
   };
   const log: string[] = [];
   const read = async (p: string) => p.endsWith("report.xml") ? over.kt ?? jacoco(["k", "M.kt", [0, 3], [0, 1]])
-    : p.endsWith(join("coverage", "lcov.info")) ? over.dart ?? lcov("lib/m.dart", 2, 2) : Bun.file(p).text();
+    : p.endsWith(join("coverage", "lcov.info")) ? over.dart ?? lcov("lib/m.dart", 2, 2) : p.endsWith(".dart") ? over.src ?? "void main() {}" : Bun.file(p).text();
   return { calls, log, deps: { exec, root: "/root", log: (s: string) => log.push(s), read, chrome: "/c" } };
 }
 
@@ -112,6 +120,7 @@ test("run: gaps and failed tests are exit 1 and named", async () => {
     "coverage gate: Shell: 2 file(s) short of 100%:", "  run.sh: lines 3/4", "  ksiegowosc: no test loads it (0%)",
     "coverage gate: Kotlin: 1 file(s) short of 100%:", "  apps/app/android/app/src/main/kotlin/k/M.kt: lines 3/3, functions 1/2",
   ]);
+  expect(await run(["--only=Flutter"], fake({ dart: "", src: "export 'n.dart';\n" }).deps)).toBe(0); // nothing in it can run
   const g = fake({ bun: 1, flutter: 1, bats: 1, gradle: 1 });
   expect(await run([], g.deps)).toBe(1);
   expect(g.log[0]).toBe("coverage gate: TypeScript: bun test failed:\n(fail) one");

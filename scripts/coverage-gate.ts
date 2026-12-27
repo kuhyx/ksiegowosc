@@ -58,6 +58,15 @@ export function dartSources(lsFiles: string): string[] {
   return lsFiles.split("\n").filter((f) => f.startsWith("lib/") && f.endsWith(".dart"));
 }
 
+/** Whether a Dart file has no line that can run: only comments, directives and const strings. The VM never lists such a file. */
+export function noDartLines(source: string): boolean {
+  return source
+    .replace(/^const \w+ =\s*r?(?:'''[^]*?'''|'[^'\n]*');$/gm, "")
+    .replace(/^\s*\/\/.*$/gm, "")
+    .replace(/^(?:library|import|export|part)\b[^;]*;$/gm, "")
+    .trim() === "";
+}
+
 /** The tracked shell scripts: *.sh, the git hooks and the `ksiegowosc` command. */
 export function shSources(lsFiles: string): string[] {
   return lsFiles.split("\n").filter((f) => f.endsWith(".sh") || f.startsWith(".githooks/") || f === "ksiegowosc");
@@ -181,7 +190,10 @@ async function dartGate(d: GateDeps): Promise<Gap[] | string> {
   if (web.code !== 0) return `flutter test in Chrome (test/web) failed:\n${web.out.split("\n").slice(-15).join("\n")}`;
   const ls = await d.exec(["git", "ls-files"], app);
   const files = dartSources(ls.out).filter((f) => !WEB_ONLY.includes(f));
-  return gaps(files, parseLcov(await d.read(join(app, "coverage", "lcov.info")), app), false)
+  const cov = parseLcov(await d.read(join(app, "coverage", "lcov.info")), app);
+  const held: string[] = [];
+  for (const f of files) if (cov.has(f) || !noDartLines(await d.read(join(app, f)))) held.push(f);
+  return gaps(held, cov, false)
     .map((g) => ({ ...g, file: `apps/app/${g.file}` }));
 }
 
