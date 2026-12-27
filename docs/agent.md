@@ -81,3 +81,22 @@ bun tools/legal-rag/src/cli.ts status             # it lists each source and the
 - The server can still use a key in `~/.config/ksiegowosc/anthropic_key`.
 - You pick that route with `KSIEGOWOSC_AGENT=api`.
 - `KSIEGOWOSC_MODEL` picks a new model for each route.
+
+## Zapytaj with the PC off (Android)
+
+The order is the PC, then Claude on the phone (the `claude-phone` app, with the owner's own login), then the small
+local model there. The page on the PC and a phone without that app behave as before.
+
+- The phone first asks `/api/health`. No answer: the PC never got the question, so the phone may answer it. A request
+  that broke after that may still run on the PC, so it waits there under the same id (the server runs an id once).
+  A 5xx answer from the server also lets the phone answer. Any other refusal is shown.
+- A question the phone answers leaves the offline queue, so the PC never answers it too.
+- The phone keeps a copy of the legal library (`/api/legal`, signed in, Wi-Fi only, at most once a day, checked by
+  SHA-256, swapped in whole). Its search is the PC's (`tools/legal-rag/search-cases.json` holds both to it).
+- Every cite in a phone answer is compared with the units that were sent; an unknown one gets `[niesprawdzone]`. With
+  no copy, or no matching unit, only Claude may answer and the answer says it was not checked. A cite that matches
+  does not mean the answer reads the provision correctly.
+- The small model gets three units, cut short. Its answer is shown only when it cites them and every number in it
+  (digits or words: amounts, rates, terms) stands in them; else the question waits for the PC.
+- `run_check` on the books works only on the PC.
+- The phone's prompts are made from `SKILL.md` by `bun apps/server/src/phone-prompt.ts`; a test fails when they drift.

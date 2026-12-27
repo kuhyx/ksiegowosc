@@ -1,6 +1,8 @@
 /// The answers of `/api/pay` and `/api/ask`.
 library;
 
+import 'package:phone_claude/phone_claude.dart';
+
 String _s(Object? v) => v == null ? '' : '$v';
 
 /// One transfer to make: to the tax mikrorachunek or to ZUS.
@@ -79,7 +81,19 @@ class PayList {
 
 /// One question to the tax agent and its answer.
 class Turn {
-  const new(this.q, this.a, {this.tools = const []});
+  const new(
+    this.q,
+    this.a, {
+    this.tools = const [],
+    this.by = AnsweredBy.desktop,
+    this.note = '',
+  });
+
+  /// Who answered: the PC, or the phone.
+  final AnsweredBy by;
+
+  /// What was checked of a phone answer.
+  final String note;
 
   final String q;
   final String a;
@@ -87,7 +101,12 @@ class Turn {
   /// The tools the agent used, e.g. "get_provision art. 22p PIT".
   final List<String> tools;
 
-  Map<String, Object?> toJson() => {'q': q, 'a': a};
+  Map<String, Object?> toJson() => {
+    'q': q,
+    'a': by == AnsweredBy.desktop
+        ? a
+        : '[Odpowiedź z telefonu, niesprawdzona przez komputer]\n$a',
+  };
 }
 
 Turn turnFromJson(String q, Map<String, Object?> j) => Turn(

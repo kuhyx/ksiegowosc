@@ -26,6 +26,8 @@ import 'package:ksiegowosc_app/taxes.dart';
 
 export 'package:ksiegowosc_app/session.dart';
 
+part 'api_phone.dart';
+
 /// A call failed; [status] 401 means the session is gone.
 class ApiException implements Exception {
   const new(this.status, this.message);
@@ -380,16 +382,18 @@ class Api {
   }
 
   /// Asks the tax agent; [history] gives it the turns before.
-  Future<Turn> ask(String question, List<Turn> history) async => turnFromJson(
-    question,
-    await _send(
-      '/api/ask',
-      body: {
-        'question': question,
-        'history': [for (final t in history) t.toJson()],
-      },
-    ),
-  );
+  Future<Turn> ask(String question, List<Turn> history, {String? id}) async =>
+      turnFromJson(
+        question,
+        await _send(
+          '/api/ask',
+          body: {
+            'id': ?id,
+            'question': question,
+            'history': [for (final t in history) t.toJson()],
+          },
+        ),
+      );
 
   /// [code] comes from a signed-in device; the first passkey on this PC
   /// needs none.

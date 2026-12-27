@@ -83,3 +83,6 @@
 - You need the PC to see how an invoice will look.
 - You need the PC to run the checks of the state's sites.
 - The page on the PC keeps no copy, since the server sends the page.
+
+A question for the agent may be answered by the phone itself instead of waiting (docs/agent.md, "Zapytaj with the PC
+off"); it then leaves this queue. The copy of the legal library is public law and our notes, so it stays after sign-out.

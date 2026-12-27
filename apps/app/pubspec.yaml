@@ -12,6 +12,7 @@ dependencies:
       url: https://github.com/kuhyx/utils
       ref: calendar_handoff-v0.1.1
       path: calendar_handoff
+  crypto: 3.0.7
   design_system:
     git:
       url: https://github.com/kuhyx/utils
@@ -31,6 +32,12 @@ dependencies:
       ref: kuhy-credit-v0.4.3
       path: kuhy_credit/flutter
   material_ui: 1.14.0
+  phone_claude:
+    git:
+      url: https://github.com/kuhyx/utils
+      ref: phone_claude-v0.1.0
+      path: phone_claude
+  sqlite3: 3.9.4
   url_launcher: 6.3.3
   web: 1.1.2
   webview_flutter: 4.14.1

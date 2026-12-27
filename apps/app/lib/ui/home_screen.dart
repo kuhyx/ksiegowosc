@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:design_system/design_system.dart';
 import 'package:ksiegowosc_app/api.dart';
 import 'package:ksiegowosc_app/backup_copy.dart';
+import 'package:ksiegowosc_app/legal/base.dart';
+import 'package:ksiegowosc_app/legal/store.dart';
 import 'package:ksiegowosc_app/offline.dart';
 import 'package:ksiegowosc_app/offline_sync.dart';
 import 'package:ksiegowosc_app/push.dart';
@@ -59,6 +61,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   late Offline? _was = widget.api.offline.value;
   Timer? _retry;
   late final PackStore _packs = widget.packs ?? platformPackStore();
+  late final LegalBase? _legal = platformLegal();
 
   @override
   void initState() {
@@ -116,6 +119,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       wifi: _packs.supported ? _packs.unmetered : null,
       onDue: widget.push?.keepDue,
     );
+    try {
+      await _legal?.sync(
+        widget.api,
+        unmetered: () async => _packs.supported && await _packs.unmetered(),
+      );
+    } on Object catch (e) {
+      // The old copy stays; without one a phone answer says so.
+      debugPrint('legal copy: $e');
+    }
   }
 
   void _say(String line) => showToast(context, line);
@@ -143,7 +155,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       onSignedOut: widget.onSignedOut,
       reload: _checks,
     ),
-    _ => AskScreen(api: widget.api, onSignedOut: widget.onSignedOut),
+    _ => AskScreen(
+      api: widget.api,
+      onSignedOut: widget.onSignedOut,
+      legal: _legal,
+    ),
   };
 
   @override

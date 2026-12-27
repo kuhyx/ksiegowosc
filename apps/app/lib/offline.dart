@@ -85,7 +85,12 @@ const noServer = 'Brak połączenia z komputerem.';
 /// Paths whose answer the phone never keeps: the numbers it types into the
 /// official forms (the server says no-store), the server's "I run", and the
 /// newest backup pack (only worth knowing when it can be fetched).
-const neverKept = {'/api/official/ids', '/api/health', '/api/backup'};
+const neverKept = {
+  '/api/official/ids',
+  '/api/health',
+  '/api/backup',
+  '/api/legal',
+};
 
 /// The server gave no answer of its own (offline.dart): status 0.
 typedef Unreachable = Exception Function(String message);

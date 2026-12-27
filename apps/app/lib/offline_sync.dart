@@ -12,7 +12,9 @@ import 'package:ksiegowosc_app/files.dart';
 import 'package:ksiegowosc_app/guide.dart';
 import 'package:ksiegowosc_app/offline.dart';
 import 'package:ksiegowosc_app/outbox.dart';
+import 'package:ksiegowosc_app/screens.dart';
 import 'package:ksiegowosc_app/steps.dart';
+import 'package:phone_claude/phone_claude.dart';
 
 /// The copy is fetched again after an hour, at the soonest.
 const every = Duration(hours: 1);
@@ -188,9 +190,8 @@ Future<List<String>> _flush(Api api, Outbox box) async {
           }
           await box.remove(i);
         case OutKind.ask:
-          final t = await api.ask('${i.data['q']}', const []);
-          await box.answered(i, {'q': t.q, 'a': t.a, 'tools': t.tools});
-          said.add('Agent odpowiedział na pytanie: „${t.q}”');
+          final t = await _sendAsk(api, box, i);
+          if (t != null) said.add('Agent odpowiedział na pytanie: „${t.q}”');
         case OutKind.answer || OutKind.invoice:
           continue;
       }
@@ -206,6 +207,30 @@ Future<List<String>> _flush(Api api, Outbox box) async {
     }
   }
   return said;
+}
+
+/// Sends a waiting question, unless the phone answers it (now, or did).
+Future<Turn?> _sendAsk(Api api, Outbox box, OutItem listed) async {
+  if (!box.take(listed.id)) return null;
+  try {
+    var i = await box.item(listed.id);
+    if (i == null || i.kind != OutKind.ask) return null;
+    final id = i.data['id'] as String?;
+    if (i.data['phone'] == true && id != null) {
+      // Left with the phone when the app stopped: stop it there first.
+      try {
+        await PhoneClaude.instance.cancel(id);
+      } on PhoneClaudeException {
+        // No phone to stop.
+      }
+      i = await box.update(i, {'q': i.data['q'], 'id': id});
+    }
+    final t = await api.ask('${i.data['q']}', const [], id: id);
+    await box.answered(i, {'q': t.q, 'a': t.a, 'tools': t.tools});
+    return t;
+  } finally {
+    box.release(listed.id);
+  }
 }
 
 /// Sends a file to "Z telefonu": the name the PC saved it under. With no
@@ -231,10 +256,10 @@ Future<({String? saved, String waits})> sendOrKeep(
 
 /// Keeps a question for the agent while the PC does not answer; its answer
 /// comes to Zapytaj later. False on the PC (no copy).
-Future<bool> keepQuestion(Api api, String q) async {
+Future<bool> keepQuestion(Api api, String q, {String? id}) async {
   final box = api.outbox;
   if (box == null) return false;
-  await box.add(OutKind.ask, q, {'q': q});
+  await box.add(OutKind.ask, q, {'q': q, 'id': ?id});
   return true;
 }
 

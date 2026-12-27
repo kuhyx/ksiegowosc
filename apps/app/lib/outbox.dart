@@ -36,7 +36,8 @@ class OutItem {
   final String title;
   final DateTime at;
 
-  /// file: {name}; ask: {q}; answer: {q, a, tools}; invoice: the draft
+  /// file: {name}; ask: {q, id, phone}; answer: {q, a, tools or by, note};
+  /// invoice: the draft
   /// the server takes, and {buyer, gross} to show.
   final Map<String, Object?> data;
 
@@ -60,6 +61,35 @@ class Outbox {
   final count = ValueNotifier<int>(0);
 
   Future<void>? _sending;
+
+  /// The questions someone answers now (the PC's send, or the phone): taken
+  /// at once, so the two never both take one.
+  final _held = <String>{};
+
+  bool take(String id) => _held.add(id);
+
+  void release(String id) => _held.remove(id);
+
+  /// The item [id] as it is kept now.
+  Future<OutItem?> item(String id) async {
+    for (final i in await items()) {
+      if (i.id == id) return i;
+    }
+    return null;
+  }
+
+  /// Keeps [i] with other [data].
+  Future<OutItem> update(OutItem i, Map<String, Object?> data) async {
+    final next = OutItem(
+      id: i.id,
+      kind: i.kind,
+      title: i.title,
+      at: i.at,
+      data: data,
+    );
+    await _put(next);
+    return next;
+  }
 
   /// Runs [send] once the one before it has ended: two at once would both
   /// read what waits and send all of it twice.
@@ -106,11 +136,13 @@ class Outbox {
     String title,
     Map<String, Object?> data, {
     List<int>? bytes,
+    bool hold = false,
   }) async {
     final now = _clock();
     final id =
         '${now.microsecondsSinceEpoch.toString().padLeft(17, '0')}-'
         '${_made++}';
+    if (hold) _held.add(id);
     if (bytes != null) await store.write('out/$id.bin', bytes);
     final i = OutItem(id: id, kind: kind, title: title, at: now, data: data);
     await _put(i);

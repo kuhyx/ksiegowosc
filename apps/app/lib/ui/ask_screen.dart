@@ -2,17 +2,27 @@ import 'dart:async';
 
 import 'package:design_system/design_system.dart';
 import 'package:ksiegowosc_app/api.dart';
-import 'package:ksiegowosc_app/offline_sync.dart';
+import 'package:ksiegowosc_app/legal/base.dart';
 import 'package:ksiegowosc_app/outbox.dart';
+import 'package:ksiegowosc_app/phone/ask.dart';
 import 'package:ksiegowosc_app/screens.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:phone_claude/phone_claude.dart';
 
 /// Ask the tax agent: it answers from the law library and cites each rule
 /// (docs/agent.md). The turns live in memory only. With no answer from the
 /// PC, a question waits on the phone (outbox.dart) and its answer comes
 /// here once the PC answers (docs/offline.md).
 class AskScreen extends StatefulWidget {
-  const new({required this.api, required this.onSignedOut, super.key});
+  const new({
+    required this.api,
+    required this.onSignedOut,
+    this.legal,
+    super.key,
+  });
+
+  /// The phone's copy of the law library; null off Android.
+  final LegalBase? legal;
 
   final Api api;
   final VoidCallback onSignedOut;
@@ -26,6 +36,9 @@ class _AskScreenState extends State<AskScreen> {
   final _turns = <Turn>[];
   bool _busy = false;
   String? _error;
+
+  /// What the phone does now, while it answers.
+  String? _state;
 
   /// The questions that wait for the PC.
   List<OutItem> _waiting = const [];
@@ -69,6 +82,10 @@ class _AskScreenState extends State<AskScreen> {
           Turn(
             '${i.data['q']}',
             '${i.data['a']}',
+            by:
+                AnsweredBy.values.asNameMap()['${i.data['by']}'] ??
+                AnsweredBy.desktop,
+            note: '${i.data['note'] ?? ''}',
             tools: [
               for (final t in (i.data['tools'] as List<Object?>?) ?? []) '$t',
             ],
@@ -76,7 +93,7 @@ class _AskScreenState extends State<AskScreen> {
       ]);
       _waiting = [
         for (final i in items)
-          if (i.kind == OutKind.ask) i,
+          if (i.kind == OutKind.ask && i.data['phone'] != true) i,
       ];
     });
   }
@@ -89,22 +106,48 @@ class _AskScreenState extends State<AskScreen> {
       _error = null;
     });
     try {
-      final t = await widget.api.ask(q, List.of(_turns));
+      final asked = await askZapytaj(
+        widget.api,
+        widget.legal,
+        q,
+        List.of(_turns),
+        onState: _phone,
+      );
+      if (!mounted) return;
       _q.clear();
-      setState(() => _turns.add(t));
+      final t = asked.turn;
+      setState(() {
+        if (t != null) _turns.add(t);
+        _error = asked.problem;
+      });
+      _fromBox();
     } on ApiException catch (e) {
+      if (!mounted) return;
       if (e.signedOut) return widget.onSignedOut();
-      if (e.unreachable && await keepQuestion(widget.api, q)) {
-        _q.clear();
-        return _fromBox();
-      }
       setState(
         () =>
             _error = e.status == 503 ? 'Agent jest wyłączony: $e' : 'Błąd: $e',
       );
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _state = null;
+        });
+      }
     }
+  }
+
+  void _phone(PhoneState s) {
+    if (!mounted) return;
+    setState(
+      () => _state = switch (s.state) {
+        'queued' => 'Telefon: czekam w kolejce…',
+        'loading_model' => 'Telefon: wczytuję mały model…',
+        _ when s.engine == 'local' => 'Odpowiada mały model na telefonie…',
+        _ => 'Odpowiada Claude na telefonie…',
+      },
+    );
   }
 
   @override
@@ -155,6 +198,14 @@ class _AskScreenState extends State<AskScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             SelectableText(turn.a),
+                            if (turn.by != AnsweredBy.desktop) ...[
+                              AnsweredByLabel(turn.by, languageCode: 'pl'),
+                              Text(turn.note, style: t.bodySmall),
+                              Text(
+                                'Księgi sprawdza tylko komputer.',
+                                style: t.bodySmall,
+                              ),
+                            ],
                             if (turn.tools.isNotEmpty)
                               Text(
                                 'Źródła sprawdzone: ${turn.tools.join('; ')}',
@@ -184,6 +235,7 @@ class _AskScreenState extends State<AskScreen> {
                         ),
                       ),
                     if (_busy) const LinearProgressIndicator(),
+                    if (_state != null) Text(_state!, style: t.bodySmall),
                     if (_error != null)
                       Text(
                         _error!,
