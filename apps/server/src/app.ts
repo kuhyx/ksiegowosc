@@ -13,6 +13,7 @@ import { booksRoute } from "./books-route";
 import { type NoteFiles, noteRoute, phoneRoute } from "./note-route";
 import { balanceRoute } from "./balance-route";
 import { type FileFolders, filesRoute } from "./files-route";
+import { type LegalFiles, legalRoute } from "./legal-route";
 import { type InvoiceDeps, invoiceRoute } from "./invoice-route";
 import { type OfficialDeps, officialRoute } from "./official-route";
 import { firmRoute } from "./firm-route";
@@ -56,6 +57,8 @@ export interface AppOpts {
   leaveConfirms?: string;
   /** Where `check ... ok` keeps the days you confirmed a month (~/.config/ksiegowosc/checklist.json). */
   checklist?: string;
+  /** The legal library the phone keeps a copy of (legal-route.ts); none: 404. */
+  legal?: LegalFiles;
   /** The backup folder: the phone keeps a copy of the newest pack. */
   backups?: string;
   /** ~/.local/share/ksiegowosc/bank: where GET /bank/callback hands the bank's code to `bank link`. */
@@ -91,6 +94,7 @@ export interface AppOpts {
 
 const PACK = /^\d{8}T\d{6}Z\.tar\.zst\.age$/;
 const KEY_COPY = "restore-line.age";
+const RUN_KEPT_MS = 24 * 3600_000; // how long an answer waits for the phone that asked it
 
 export function createApp(src: Source, auth: Auth, opts: AppOpts = {}): Hono {
   const app = new Hono();
@@ -190,13 +194,28 @@ export function createApp(src: Source, auth: Auth, opts: AppOpts = {}): Hono {
     if (!opts.gate) return c.json({ error: "the gate is off" }, 503);
     return c.json(await opts.gate(await src.load(), src.today()));
   });
-  // The tax agent (ask.ts): { question, history?: [{ q, a }] } -> { answer, tools, model }.
+  legalRoute(app, opts.legal);
+  // The tax agent (ask.ts): { question, history?: [{ q, a }], id? } -> { answer, tools, model }.
+  // id: the phone's own (a ULID). The same id again joins the run or gets its answer, so a question that went out twice
+  // (the network broke, then the phone's queue) is answered once.
+  const runs = new Map<string, { at: number; answer: Promise<Answer> }>();
+  const once = (id: unknown, run: () => Promise<Answer>): Promise<Answer> => {
+    if (typeof id !== "string" || !/^[0-9A-HJKMNP-TV-Z]{26}$/.test(id)) return run();
+    for (const [k, r] of runs) if (Date.now() - r.at > RUN_KEPT_MS) runs.delete(k);
+    const known = runs.get(id);
+    if (known) return known.answer;
+    const answer = run();
+    runs.set(id, { at: Date.now(), answer });
+    answer.catch(() => runs.delete(id)); // a failed run may be asked again
+    return answer;
+  };
   app.post("/api/ask", async (c) => {
-    if (!opts.ask) return c.json({ error: "the agent is off" }, 503);
-    const b = (await c.req.json().catch(() => ({}))) as { question?: unknown; history?: unknown };
+    const agent = opts.ask;
+    if (!agent) return c.json({ error: "the agent is off" }, 503);
+    const b = (await c.req.json().catch(() => ({}))) as { question?: unknown; history?: unknown; id?: unknown };
     const history = Array.isArray(b.history) ? (b.history as Turn[]).filter((t) => t && typeof t.q === "string" && typeof t.a === "string") : [];
     try {
-      return c.json(await opts.ask(String(b.question ?? ""), history));
+      return c.json(await once(b.id, () => agent(String(b.question ?? ""), history)));
     } catch (e) {
       return c.json({ error: (e as Error).message }, e instanceof AskError ? e.status : 500);
     }

@@ -93,6 +93,7 @@ export function serverParts(deps: MainDeps = {}): { src: Source; auth: AuthConfi
     relink: { state: () => relinkState(bankIo()), start: () => relinkStart(bankIo()), finish: (code) => relinkFinish(bankIo(), code) },
     notes: { note: join(home, ".local/share/ksiegowosc/note.json"), phones: join(home, ".local/share/ksiegowosc/phones.json") },
     files: firmFolders(join(home, ".local/share/ksiegowosc")),
+    legal: { lib: join(home, ".local/share/ksiegowosc/legal.db"), dir: join(home, ".cache/ksiegowosc/legal-copy") },
     invoices: { config: join(home, ".config/ksiegowosc"), share: join(home, ".local/share/ksiegowosc"), printer: keptPrinter({ chromium: deps.chromium }) },
     official: { manual: join(home, ".local/share/ksiegowosc/provider-manual"), config: join(home, ".config/ksiegowosc") },
     pit11: () => void syncPit11({ dirs: defaultDirs(home), settings: join(home, ".config/ksiegowosc/tax.json"), pdfToText }),

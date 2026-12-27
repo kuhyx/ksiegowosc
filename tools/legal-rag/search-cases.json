@@ -1,0 +1,380 @@
+{
+ "about": "Made-up units and the search results they give. tools/legal-rag/src/copy.test.ts and apps/app/test/legal_test.dart both check them: the PC and the phone must find the same.",
+ "rows": [
+  {
+   "kind": "act",
+   "source": "PIT",
+   "cite": "art. 6 ust. 1 PIT",
+   "ref": "Dz.U. 2020 poz. 1",
+   "url": "https://example.pl/PIT",
+   "date": "2020-01-02",
+   "text": "Małżonkowie podlegają odrębnemu opodatkowaniu od osiąganych przez nich dochodów.",
+   "citation": "art. 6 ust. 1 PIT (Dz.U. 2020 poz. 1, tekst jednolity z 2020-01-02)"
+  },
+  {
+   "kind": "act",
+   "source": "PIT",
+   "cite": "art. 6 ust. 2 PIT",
+   "ref": "Dz.U. 2020 poz. 1",
+   "url": "https://example.pl/PIT",
+   "date": "2020-01-02",
+   "text": "Małżonkowie mogą być opodatkowani łącznie na wniosek wyrażony w zeznaniu.",
+   "citation": "art. 6 ust. 2 PIT (Dz.U. 2020 poz. 1, tekst jednolity z 2020-01-02)"
+  },
+  {
+   "kind": "act",
+   "source": "PIT",
+   "cite": "art. 22p ust. 1 PIT",
+   "ref": "Dz.U. 2020 poz. 1",
+   "url": "https://example.pl/PIT",
+   "date": "2020-01-02",
+   "text": "Podatnicy nie zaliczają do kosztów uzyskania przychodów kosztu, gdy płatność na rachunek spoza wykazu przekracza 15 000 zł.",
+   "citation": "art. 22p ust. 1 PIT (Dz.U. 2020 poz. 1, tekst jednolity z 2020-01-02)"
+  },
+  {
+   "kind": "act",
+   "source": "PIT",
+   "cite": "art. 22p ust. 4 PIT",
+   "ref": "Dz.U. 2020 poz. 1",
+   "url": "https://example.pl/PIT",
+   "date": "2020-01-02",
+   "text": "Przepisu nie stosuje się, jeżeli podatnik złożył zawiadomienie w terminie 7 dni od dnia zlecenia przelewu.",
+   "citation": "art. 22p ust. 4 PIT (Dz.U. 2020 poz. 1, tekst jednolity z 2020-01-02)"
+  },
+  {
+   "kind": "act",
+   "source": "PIT",
+   "cite": "art. 44 ust. 6 PIT",
+   "ref": "Dz.U. 2020 poz. 1",
+   "url": "https://example.pl/PIT",
+   "date": "2020-01-02",
+   "text": "Zaliczki miesięczne wpłaca się w terminie do 20 dnia każdego miesiąca za miesiąc poprzedni.",
+   "citation": "art. 44 ust. 6 PIT (Dz.U. 2020 poz. 1, tekst jednolity z 2020-01-02)"
+  },
+  {
+   "kind": "act",
+   "source": "PIT",
+   "cite": "art. 45 PIT (cz. 1)",
+   "ref": "Dz.U. 2020 poz. 1",
+   "url": "https://example.pl/PIT",
+   "date": "2020-01-02",
+   "text": "Podatnicy są obowiązani składać urzędom skarbowym zeznanie o wysokości osiągniętego dochodu do 30 kwietnia.",
+   "citation": "art. 45 PIT (cz. 1) (Dz.U. 2020 poz. 1, tekst jednolity z 2020-01-02)"
+  },
+  {
+   "kind": "act",
+   "source": "PIT",
+   "cite": "art. 45 PIT (cz. 2)",
+   "ref": "Dz.U. 2020 poz. 1",
+   "url": "https://example.pl/PIT",
+   "date": "2020-01-02",
+   "text": "W terminie złożenia zeznania podatnik wpłaca różnicę między podatkiem należnym a sumą zaliczek.",
+   "citation": "art. 45 PIT (cz. 2) (Dz.U. 2020 poz. 1, tekst jednolity z 2020-01-02)"
+  },
+  {
+   "kind": "act",
+   "source": "OP",
+   "cite": "art. 12 § 5 OP",
+   "ref": "Dz.U. 2020 poz. 1",
+   "url": "https://example.pl/OP",
+   "date": "2020-01-02",
+   "text": "Jeżeli ostatni dzień terminu przypada na sobotę lub dzień ustawowo wolny od pracy, za ostatni dzień terminu uważa się następny dzień.",
+   "citation": "art. 12 § 5 OP (Dz.U. 2020 poz. 1, tekst jednolity z 2020-01-02)"
+  },
+  {
+   "kind": "act",
+   "source": "OP",
+   "cite": "art. 117ba § 3 OP",
+   "ref": "Dz.U. 2020 poz. 1",
+   "url": "https://example.pl/OP",
+   "date": "2020-01-02",
+   "text": "Odpowiedzialność solidarna nabywcy wyłączona jest po zawiadomieniu naczelnika urzędu skarbowego.",
+   "citation": "art. 117ba § 3 OP (Dz.U. 2020 poz. 1, tekst jednolity z 2020-01-02)"
+  },
+  {
+   "kind": "act",
+   "source": "OP",
+   "cite": "art. 81 OP",
+   "ref": "Dz.U. 2020 poz. 1",
+   "url": "https://example.pl/OP",
+   "date": "2020-01-02",
+   "text": "Podatnicy mogą skorygować uprzednio złożoną deklarację przez złożenie korygującej deklaracji.",
+   "citation": "art. 81 OP (Dz.U. 2020 poz. 1, tekst jednolity z 2020-01-02)"
+  },
+  {
+   "kind": "act",
+   "source": "VAT",
+   "cite": "art. 28b ust. 1 VAT",
+   "ref": "Dz.U. 2020 poz. 1",
+   "url": "https://example.pl/VAT",
+   "date": "2020-01-02",
+   "text": "Miejscem świadczenia usług jest miejsce, w którym podatnik będący usługobiorcą posiada siedzibę.",
+   "citation": "art. 28b ust. 1 VAT (Dz.U. 2020 poz. 1, tekst jednolity z 2020-01-02)"
+  },
+  {
+   "kind": "act",
+   "source": "VAT",
+   "cite": "art. 99 ust. 1 VAT",
+   "ref": "Dz.U. 2020 poz. 1",
+   "url": "https://example.pl/VAT",
+   "date": "2020-01-02",
+   "text": "Podatnicy składają deklaracje podatkowe za okresy miesięczne do 25 dnia miesiąca.",
+   "citation": "art. 99 ust. 1 VAT (Dz.U. 2020 poz. 1, tekst jednolity z 2020-01-02)"
+  },
+  {
+   "kind": "act",
+   "source": "RMF-odsetki",
+   "cite": "§ 2 RMF-odsetki",
+   "ref": "Dz.U. 2020 poz. 1",
+   "url": "https://example.pl/RMF-odsetki",
+   "date": "2020-01-02",
+   "text": "Odsetki za zwłokę zaokrągla się do pełnych złotych.",
+   "citation": "§ 2 RMF-odsetki (Dz.U. 2020 poz. 1, tekst jednolity z 2020-01-02)"
+  },
+  {
+   "kind": "note",
+   "source": "docs/legal/proba.md",
+   "cite": "docs/legal/proba.md: Biała lista",
+   "ref": "notatka projektu",
+   "url": "docs/legal/proba.md",
+   "date": "2020-02-03",
+   "text": "Płatność powyżej 15 000 zł na rachunek spoza białej listy: złóż ZAW-NR w ciągu 7 dni.",
+   "citation": "docs/legal/proba.md: Biała lista (sprawdzone 2020-02-03)"
+  },
+  {
+   "kind": "ruling",
+   "source": "EUREKA",
+   "cite": "0000-TEST1.0000.1.2020.1.XX",
+   "ref": "Interpretacja, 2020-03-04",
+   "url": "https://eureka.mf.gov.pl/informacje/podglad/1",
+   "date": "2020-03-04",
+   "text": "Usługi programistyczne dla kontrahenta spoza Unii: miejsce świadczenia usług poza terytorium kraju.",
+   "citation": "0000-TEST1.0000.1.2020.1.XX (Interpretacja, 2020-03-04) https://eureka.mf.gov.pl/informacje/podglad/1"
+  }
+ ],
+ "cases": [
+  {
+   "q": "art. 22p PIT",
+   "k": 8,
+   "or": "\"art\"* OR \"22p\"* OR \"pit\"*",
+   "and": "\"art\"* AND \"22p\"* AND \"pit\"*",
+   "cites": [
+    "art. 22p ust. 1 PIT",
+    "art. 22p ust. 4 PIT"
+   ]
+  },
+  {
+   "q": "art 6 ust 2 pit",
+   "k": 8,
+   "or": "\"art\"* OR \"6\"* OR \"ust\"* OR \"2\"* OR \"pit\"*",
+   "and": "\"art\"* AND \"6\"* AND \"ust\"* AND \"2\"* AND \"pit\"*",
+   "cites": [
+    "art. 6 ust. 2 PIT"
+   ]
+  },
+  {
+   "q": "art. 117ba § 3 OP",
+   "k": 8,
+   "or": "\"art\"* OR \"117ba\"* OR \"3\"* OR \"op\"*",
+   "and": "\"art\"* AND \"117ba\"* AND \"3\"* AND \"op\"*",
+   "cites": [
+    "art. 117ba § 3 OP"
+   ]
+  },
+  {
+   "q": "§ 2 RMF-odsetki",
+   "k": 8,
+   "or": "\"2\"* OR \"rmf\"* OR \"odset\"*",
+   "and": "\"2\"* AND \"rmf\"* AND \"odset\"*",
+   "cites": [
+    "§ 2 RMF-odsetki"
+   ]
+  },
+  {
+   "q": "art. 12 § 9 OP",
+   "k": 8,
+   "or": "\"art\"* OR \"12\"* OR \"9\"* OR \"op\"*",
+   "and": "\"art\"* AND \"12\"* AND \"9\"* AND \"op\"*",
+   "cites": [
+    "art. 12 § 5 OP",
+    "art. 99 ust. 1 VAT",
+    "art. 81 OP",
+    "art. 117ba § 3 OP",
+    "art. 6 ust. 1 PIT",
+    "art. 6 ust. 2 PIT",
+    "art. 28b ust. 1 VAT",
+    "art. 45 PIT (cz. 2)"
+   ]
+  },
+  {
+   "q": "art. 81 § 2 OP",
+   "k": 8,
+   "or": "\"art\"* OR \"81\"* OR \"2\"* OR \"op\"*",
+   "and": "\"art\"* AND \"81\"* AND \"2\"* AND \"op\"*",
+   "cites": [
+    "art. 81 OP"
+   ]
+  },
+  {
+   "q": "art. 45 ust. 1 PIT",
+   "k": 8,
+   "or": "\"art\"* OR \"45\"* OR \"ust\"* OR \"1\"* OR \"pit\"*",
+   "and": "\"art\"* AND \"45\"* AND \"ust\"* AND \"1\"* AND \"pit\"*",
+   "cites": [
+    "art. 45 PIT (cz. 1)",
+    "art. 45 PIT (cz. 2)"
+   ]
+  },
+  {
+   "q": "art. 999 PIT",
+   "k": 3,
+   "or": "\"art\"* OR \"999\"* OR \"pit\"*",
+   "and": "\"art\"* AND \"999\"* AND \"pit\"*",
+   "cites": [
+    "art. 6 ust. 1 PIT",
+    "art. 6 ust. 2 PIT",
+    "art. 45 PIT (cz. 2)"
+   ]
+  },
+  {
+   "q": "Czy mogę rozliczyć się łącznie z małżonką?",
+   "k": 4,
+   "or": "\"rozlic\"* OR \"łaczn\"* OR \"małzon\"*",
+   "and": "\"rozlic\"* AND \"łaczn\"* AND \"małzon\"*",
+   "cites": [
+    "art. 6 ust. 2 PIT",
+    "art. 6 ust. 1 PIT"
+   ]
+  },
+  {
+   "q": "Kiedy zapłacić zaliczkę na podatek?",
+   "k": 5,
+   "or": "\"zapłac\"* OR \"zalicz\"* OR \"podat\"*",
+   "and": "\"zapłac\"* AND \"zalicz\"* AND \"podat\"*",
+   "cites": [
+    "art. 45 PIT (cz. 2)",
+    "art. 22p ust. 1 PIT",
+    "art. 44 ust. 6 PIT",
+    "art. 99 ust. 1 VAT",
+    "art. 81 OP"
+   ]
+  },
+  {
+   "q": "przelew na rachunek spoza białej listy powyżej 15 000 zł",
+   "k": 5,
+   "or": "\"przel\"* OR \"rachun\"* OR \"spoz\"* OR \"biał\"* OR \"list\"* OR \"powyz\"* OR \"15\"* OR \"000\"* OR \"zł\"*",
+   "and": "\"przel\"* AND \"rachun\"* AND \"spoz\"* AND \"biał\"* AND \"list\"* AND \"powyz\"* AND \"15\"* AND \"000\"* AND \"zł\"*",
+   "cites": [
+    "docs/legal/proba.md: Biała lista",
+    "art. 22p ust. 1 PIT",
+    "0000-TEST1.0000.1.2020.1.XX",
+    "art. 22p ust. 4 PIT",
+    "art. 81 OP"
+   ]
+  },
+  {
+   "q": "PŁATNOŚĆ BIAŁA LISTA",
+   "k": 3,
+   "or": "\"płatno\"* OR \"biał\"* OR \"list\"*",
+   "and": "\"płatno\"* AND \"biał\"* AND \"list\"*",
+   "cites": [
+    "docs/legal/proba.md: Biała lista",
+    "art. 22p ust. 1 PIT"
+   ]
+  },
+  {
+   "q": "miejsce świadczenia usług",
+   "k": 8,
+   "kind": "ruling",
+   "or": "\"miejs\"* OR \"swiadc\"* OR \"usłu\"*",
+   "and": "\"miejs\"* AND \"swiadc\"* AND \"usłu\"*",
+   "cites": [
+    "0000-TEST1.0000.1.2020.1.XX"
+   ]
+  },
+  {
+   "q": "miejsce świadczenia usług",
+   "k": 8,
+   "kind": "act",
+   "or": "\"miejs\"* OR \"swiadc\"* OR \"usłu\"*",
+   "and": "\"miejs\"* AND \"swiadc\"* AND \"usłu\"*",
+   "cites": [
+    "art. 28b ust. 1 VAT"
+   ]
+  },
+  {
+   "q": "odsetki za zwłokę",
+   "k": 2,
+   "or": "\"odset\"* OR \"zwło\"*",
+   "and": "\"odset\"* AND \"zwło\"*",
+   "cites": [
+    "§ 2 RMF-odsetki"
+   ]
+  },
+  {
+   "q": "zeznanie 30 kwietnia",
+   "k": 5,
+   "or": "\"zeznan\"* OR \"30\"* OR \"kwietn\"*",
+   "and": "\"zeznan\"* AND \"30\"* AND \"kwietn\"*",
+   "cites": [
+    "art. 45 PIT (cz. 1)",
+    "art. 6 ust. 2 PIT",
+    "art. 45 PIT (cz. 2)"
+   ]
+  },
+  {
+   "q": "czy to jest",
+   "k": 5,
+   "or": "",
+   "and": "",
+   "cites": []
+  },
+  {
+   "q": "",
+   "k": 5,
+   "or": "",
+   "and": "",
+   "cites": []
+  },
+  {
+   "q": "jak skorygowac deklaracje?",
+   "k": 5,
+   "or": "\"skoryg\"* OR \"deklar\"*",
+   "and": "\"skoryg\"* AND \"deklar\"*",
+   "cites": [
+    "art. 81 OP",
+    "art. 99 ust. 1 VAT"
+   ]
+  },
+  {
+   "q": "\"termin\" AND (dzień) OR *",
+   "k": 6,
+   "or": "\"term\"* OR \"dzie\"*",
+   "and": "\"term\"* AND \"dzie\"*",
+   "cites": [
+    "art. 12 § 5 OP",
+    "art. 45 PIT (cz. 2)",
+    "art. 44 ust. 6 PIT",
+    "art. 22p ust. 4 PIT"
+   ]
+  },
+  {
+   "q": "xyzzy",
+   "k": 5,
+   "or": "\"xyzz\"*",
+   "and": "\"xyzz\"*",
+   "cites": []
+  },
+  {
+   "q": "ZAW-NR 7 dni",
+   "k": 3,
+   "or": "\"zaw\"* OR \"nr\"* OR \"7\"* OR \"dni\"*",
+   "and": "\"zaw\"* AND \"nr\"* AND \"7\"* AND \"dni\"*",
+   "cites": [
+    "docs/legal/proba.md: Biała lista",
+    "art. 22p ust. 4 PIT",
+    "art. 117ba § 3 OP"
+   ]
+  }
+ ]
+}
