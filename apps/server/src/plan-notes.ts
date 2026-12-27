@@ -38,7 +38,7 @@ export async function jpkLines(d: Data, today: IsoDate, x: { config: string; doc
     const { mail } = jpkMailNow(jpk, office, r.period!);
     if (mail?.answered) continue;
     const say = jpkUpo(x, r.period!, text) ? "UPO jest, odeślij je do biura gotowym e-mailem"
-      : mail ? "plik z biura jest, wyślij go" : r.date <= addDays(today, 1) ? "plik z biura jeszcze nie przyszedł, aplikacja pobierze go sama" : "";
+      : mail ? `plik ${mail.own ? "" : "z biura "}jest, wyślij go` : r.date <= addDays(today, 1) ? "plik z biura jeszcze nie przyszedł, aplikacja pobierze go sama" : "";
     if (say) out.push(`${markDay(r.date, today)}${r.date} JPK ${r.period}: ${say}: aplikacja > Terminy`);
   }
   return out;

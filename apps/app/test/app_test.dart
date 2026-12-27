@@ -35,7 +35,7 @@ void main() {
       ],
       [
         'start',
-        {'base': 'http://localhost:8787'},
+        {'base': 'http://localhost:8787', 'signedIn': false},
       ],
     ]);
 

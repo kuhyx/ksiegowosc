@@ -196,4 +196,66 @@ void main() {
     );
     expect(await PhoneCalendar(android: true).keep(due, plan), isFalse);
   });
+
+  group('with the app shut', () {
+    /// The calendar app, and Android's check with [lists]; what they got.
+    (List<String>, List<Object?>) check(String lists) {
+      final taken = <String>[];
+      final done = <Object?>[];
+      messenger
+        ..setMockMethodCallHandler(calendarHandoffChannel, (call) async {
+          final {'events': String events} = call.arguments as Map;
+          taken.add(events);
+          return true;
+        })
+        ..setMockMethodCallHandler(calendarJobChannel, (call) async {
+          if (call.method == 'lists') return lists;
+          done.add(call.arguments);
+          return null;
+        });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(calendarJobChannel, null),
+      );
+      return (taken, done);
+    }
+
+    const row = {
+      'date': '2026-12-28',
+      'kind': 'JPK_V7M',
+      'period': '2026-11',
+      'what': 'send JPK_V7M for 2026-11 (no VAT to pay)',
+      'amount': 0,
+      'pay': 0,
+    };
+    const dues = {
+      'today': '2026-12-27',
+      'rows': [row],
+    };
+    final steps = {
+      'title': 'Kontrola',
+      'steps': [step('Konto firmowe', from: '2027-01-01')],
+    };
+
+    test('the check hands over what the open app would', () async {
+      final (taken, done) = check(jsonEncode({'due': dues, 'plan': steps}));
+      await calendarJob();
+      expect(done, [true]);
+      await PhoneCalendar(android: true)
+          .keep(DueList.fromJson(dues), Steps.fromJson(steps));
+      expect(taken, hasLength(2));
+      expect(taken.first, taken.last);
+      expect(taken.first, contains('Wyślij: JPK_V7M 2026-11'));
+    });
+
+    test('no plan: the dues alone; a broken list: done, not kept', () async {
+      final (taken, done) = check(jsonEncode({'due': dues, 'plan': null}));
+      await calendarJob();
+      expect(jsonDecode(taken.single), hasLength(1));
+      expect(done, [true]);
+      final (none, failed) = check('{}');
+      await expectLater(calendarJob(), throwsA(isA<TypeError>()));
+      expect(none, isEmpty);
+      expect(failed, [false]);
+    });
+  });
 }

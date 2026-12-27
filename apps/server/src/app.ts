@@ -1,5 +1,6 @@
 // The app's server, step 1: read-only JSON from the newest provider snapshot, the same sums as the CLI tools.
 // It listens on 127.0.0.1 only; a reverse proxy publishes it for the phone. Every /api route needs a passkey session (auth.ts).
+import { randomBytes } from "node:crypto";
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { Hono } from "hono";
@@ -97,8 +98,11 @@ export function createApp(src: Source, auth: Auth, opts: AppOpts = {}): Hono {
   auth.assetLinks(app); // before the page's catch-all
   if (opts.bank) bankCallback(app, opts.bank, undefined, opts.relink?.finish, opts.revolut);
   if (opts.web) serveWeb(app, opts.web); // the built page + security headers, before the API
-  noteRoute(app, opts.notes); // the phone's own key, not a session: before the guard
-  app.use("/api/*", auth.guard);
+  // The phone's own key, not a session: before the guard. Its calendar list asks two routes behind the guard; what lets
+  // that through is a random word that never leaves this process.
+  const inside = randomBytes(32).toString("hex");
+  noteRoute(app, opts.notes, (path) => app.request(path, { headers: { "x-inside": inside } }));
+  app.use("/api/*", (c, next) => (c.req.header("x-inside") === inside ? next() : auth.guard(c, next)));
   auth.routes(app);
   app.get("/api/health", (c) => c.json({ ok: true, today: src.today() }));
   formsRoute(app, () => src.load(), src.today, opts.contract ?? (() => undefined));

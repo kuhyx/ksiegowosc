@@ -11,6 +11,7 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
+import androidx.work.workDataOf
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import io.mockk.mockk
@@ -40,7 +41,7 @@ class NotesTest {
     private val notes = shadowOf(context.getSystemService(NotificationManager::class.java))
     private val note = """{"note":{"title":"ZUS","body":"do 5 grudnia\nPIT","urgent":true,"day":"2026-12-10","id":"abc"}}"""
 
-    private fun call(ch: NoteChannel, method: String, args: Map<String, String>? = null) =
+    private fun call(ch: NoteChannel, method: String, args: Map<String, Any>? = null) =
         mockk<MethodChannel.Result>(relaxed = true).also { ch.onMethodCall(MethodCall(method, args), it) }
 
     @Before
@@ -67,6 +68,9 @@ class NotesTest {
         call(ch, "start").let { r -> verify { r.success(true) } }
         assertEquals("https://books.example.test", NoteStore.base(context))
         assertEquals(2, scheduled)
+        assertTrue(NoteStore.signedIn(context))
+        call(ch, "start", mapOf("signedIn" to false))
+        assertFalse(NoteStore.signedIn(context))
     }
 
     @Test
@@ -171,7 +175,7 @@ class NotesTest {
     @Test
     fun theWorkerAsksTheServerOverHttp() {
         val seen = mutableListOf<String?>()
-        val server = fakeServer(3, seen)
+        val server = fakeServer(5, seen)
         try {
             val base = "http://127.0.0.1:${server.localPort}"
             assertEquals(200 to note, httpGet("$base/api/note", "K"))
@@ -182,6 +186,11 @@ class NotesTest {
             val worker = TestListenableWorkerBuilder<NoteCheck>(context).build()
             assertEquals(Result.success(), worker.doWork())
             assertEquals("abc", NoteStore.shown(context))
+            // The note, then the calendar's list (this server's answer holds none); an open app needs only the note.
+            assertEquals(4, seen.size)
+            val open = TestListenableWorkerBuilder<NoteCheck>(context).setInputData(workDataOf(NoteSchedule.APP_OPEN to true)).build()
+            assertEquals(Result.success(), open.doWork())
+            assertEquals(5, seen.size)
         } finally {
             server.close()
         }

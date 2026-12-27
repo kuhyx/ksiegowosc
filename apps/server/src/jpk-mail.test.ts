@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, utimesSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Gmail } from "./ade-mail";
-import { askAgain, findJpkMail, jpkMailNow, jpkSubject, jpkUpo } from "./jpk-mail";
+import { askAgain, findJpkMail, jpkMailKnown, jpkMailNow, jpkSubject, jpkUpo } from "./jpk-mail";
 
 const dir = () => mkdtempSync(join(tmpdir(), "jpk-mail-"));
 const ACCOUNTANT = "biuro@example.com", XML = "jpk_v7m_2026-11-01_1111111111.xml";
@@ -88,4 +88,20 @@ test("jpkUpo: the month's UPO from the phone, Dokumenty firmy, or Pobrane (then 
   expect(existsSync(join(documents, "UPO-JPK-2026-11.pdf"))).toBe(true);
   put(join(phone, "skan.pdf"), upoText(11));
   expect(jpkUpo({ documents, downloads }, "2026-11", text)).toEqual({ folder: "telefon", file: "skan.pdf", ref: REF });
+});
+
+test("your own file in Dokumenty firmy: nothing waits for the accountant; your e-mail with the UPO means sent", async () => {
+  let sent = "no messages\n";
+  const asked: string[] = [], x = deps(async (args) => { asked.push(args[1]!); return args[1]!.startsWith("in:sent") ? sent : "no messages\n"; });
+  expect(jpkMailKnown(x, "2026-11")).toBeNull(); // no folder yet
+  mkdirSync(x.documents);
+  writeFileSync(join(x.documents, XML), "x");
+  utimesSync(join(x.documents, XML), new Date("2026-12-27T10:00:00Z"), new Date("2026-12-27T10:00:00Z"));
+  const own = { id: "", day: "2026-12-27", file: { folder: "firma", file: XML }, own: true as const };
+  expect(jpkMailKnown(x, "2026-11")).toEqual(own);
+  expect(jpkMailKnown(x, "2026-10")).toBeNull();
+  expect(await findJpkMail(x, ACCOUNTANT, "2026-11")).toBeNull();
+  expect(asked[1]).toBe(`in:sent to:${ACCOUNTANT} subject:"JPK 1126" has:attachment`);
+  sent = SENT;
+  expect(await findJpkMail(x, ACCOUNTANT, "2026-11")).toEqual({ ...own, answered: "2026-12-04" });
 });

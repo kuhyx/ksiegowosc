@@ -22,6 +22,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
+import androidx.work.workDataOf
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import org.json.JSONObject
@@ -34,7 +35,8 @@ import kotlin.concurrent.thread
 // Phone notes (docs/push.md): the app fetches the PC's note itself, with no push service and no other app.
 // The PC's daily `remind` keeps its note on the server. Every few hours, when there is a network, Android's
 // WorkManager runs NoteCheck: it asks GET /api/note with this phone's own key and shows a note it has not shown yet.
-// WorkManager keeps the schedule across restarts of the phone; the app need not be open.
+// WorkManager keeps the schedule across restarts of the phone; the app need not be open. The same run then brings the
+// owner's calendar up to date (CalendarCheck.kt).
 
 /** What the check needs, kept in the app's private storage: the server, the phone's key, the last note shown. */
 object NoteStore {
@@ -43,6 +45,9 @@ object NoteStore {
     fun base(c: Context): String? = prefs(c).getString("base", null)
     fun key(c: Context): String? = prefs(c).getString("key", null)
     fun shown(c: Context): String? = prefs(c).getString("shown", null)
+    /** Whether the app was signed in at its last start; true on a phone whose app has not said it yet. */
+    fun signedIn(c: Context): Boolean = prefs(c).getBoolean("signed_in", true)
+    fun setSignedIn(c: Context, v: Boolean) = prefs(c).edit().putBoolean("signed_in", v).apply()
     fun setBase(c: Context, v: String) = prefs(c).edit().putString("base", v).apply()
     fun setKey(c: Context, v: String) = prefs(c).edit().putString("key", v).apply()
     fun setShown(c: Context, v: String) = prefs(c).edit().putString("shown", v).apply()
@@ -56,6 +61,9 @@ object NoteSchedule {
     const val WORK = "note_check"
     const val NOW = "note_check_now"
 
+    /** Marks the check at a start of the app. */
+    const val APP_OPEN = "app_open"
+
     fun start(c: Context) {
         val req = PeriodicWorkRequestBuilder<NoteCheck>(3, TimeUnit.HOURS)
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
@@ -65,6 +73,7 @@ object NoteSchedule {
         // One check now too, at each start of the app: WorkManager skips a run of the periodic check before its
         // 3 hours are up, so a note kept since the last check shows when you open the app.
         val now = OneTimeWorkRequestBuilder<NoteCheck>()
+            .setInputData(workDataOf(APP_OPEN to true))
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .build()
         wm.enqueueUniqueWork(NOW, ExistingWorkPolicy.REPLACE, now)
@@ -88,7 +97,12 @@ fun httpGet(url: String, key: String): Pair<Int, String> {
 }
 
 class NoteCheck(context: Context, params: WorkerParameters) : Worker(context, params) {
-    override fun doWork(): Result = check(applicationContext, ::httpGet)
+    override fun doWork(): Result {
+        val note = check(applicationContext, ::httpGet)
+        // The open app hands its events to the calendar itself (lib/push.dart keepDue).
+        if (note != Result.success() || inputData.getBoolean(NoteSchedule.APP_OPEN, false)) return note
+        return CalendarCheck.check(applicationContext, ::httpGet)
+    }
 
     companion object {
         /** The only paths a note's button may POST (the server's routes for the phone's key). */
@@ -176,7 +190,7 @@ class NoteActReceiver(private val post: NoteGet = ::httpPost) : BroadcastReceive
     }
 }
 
-/** lib/push.dart's calls: "start" {base} keeps the server, asks once for the right to show notes, and says whether
+/** lib/push.dart's calls: "start" {base, signedIn} keeps both, asks once for the right to show notes, and says whether
  *  this phone has its key (then the check is scheduled); "key" {key} keeps the key the server gave and schedules;
  *  "local" {rows} keeps what is due for the note with the PC off (LocalNotes.kt) and schedules its check. */
 class NoteChannel(
@@ -189,6 +203,7 @@ class NoteChannel(
             "start" -> {
                 askPermission()
                 call.argument<String>("base")?.let { NoteStore.setBase(activity, it) }
+                call.argument<Boolean>("signedIn")?.let { NoteStore.setSignedIn(activity, it) }
                 val has = NoteStore.key(activity) != null
                 if (has) schedule(activity)
                 result.success(has)

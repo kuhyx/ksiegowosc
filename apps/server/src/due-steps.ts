@@ -57,7 +57,7 @@ export function dueNote(r: DueRow, jpk?: JpkMail | null): string {
   return [...send, ...(pay > 0 ? ["zapłać"] : [])].join(", ");
 }
 
-/** What a row waits for before you can do anything about it: the accountant's JPK file. A sum to pay is yours to do now. */
+/** What a row waits for before you can do anything about it: the accountant's JPK file, with none of your own. A sum to pay is yours to do now. */
 export const jpkWaits = (r: DueRow, jpk?: JpkMail | null): string | undefined =>
   r.kind === "JPK_V7M" && !r.provider?.done && toPay(r) === 0 && jpk === null && !jpkSent(r) ? "plik JPK z biura" : undefined;
 
@@ -90,7 +90,8 @@ function jpkSteps(r: DueRow, f: DueFacts): Step[] {
   }
   const file: Step = m
     ? { title: `Pobierz plik JPK za ${name}`, state: sent ? "done" : "todo", due: r.date, file: { label: "Pobierz plik JPK", ...m.file },
-      lines: [`Biuro przysłało go ${plDate(m.day)}: ${m.file.file}. Jest też w Dokumentach firmy i w Pobranych na komputerze.`] }
+      lines: [m.own ? `Jest w Dokumentach firmy od ${plDate(m.day)}: ${m.file.file}. Nie przyszedł z biura: zrobiony z Twoich ksiąg.`
+        : `Biuro przysłało go ${plDate(m.day)}: ${m.file.file}. Jest też w Dokumentach firmy i w Pobranych na komputerze.`] }
     : { title: `Plik JPK za ${name}`, state: sent ? "done" : "todo", due: r.date,
       lines: sent ? ["Ten JPK jest już wysłany."] : [`Robi go biuro i przysyła e-mailem „${jpkSubject(p)}”. Jeszcze go nie ma.`,
         "Nie musisz nic robić: aplikacja sprawdza pocztę co 15 minut, sama pobierze plik i da Ci znać."] };

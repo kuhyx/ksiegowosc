@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gr } from "@ksiegowosc/domain";
@@ -65,6 +65,11 @@ test("jpkLines: the office's file came, none the day before the last one, the UP
   expect(await at("2026-12-10")).toEqual([]);
   expect(await at("2026-12-22")).toEqual([]); // the office sends it unasked: nothing for you to do
   expect(await at("2026-12-27")).toEqual(["TOMORROW 2026-12-28 JPK 2026-11: plik z biura jeszcze nie przyszedł, aplikacja pobierze go sama: aplikacja > Terminy"]);
+  // Your own file: it is here, whoever made it.
+  const own = join(documents, "jpk_v7m_2026-11-01_own.xml");
+  writeFileSync(own, "x");
+  expect(await at("2026-12-22")).toEqual(["2026-12-28 JPK 2026-11: plik jest, wyślij go: aplikacja > Terminy"]);
+  unlinkSync(own);
   inbox = hit("7", "Mon, 21 Dec 2026 09:00:00 +0100");
   expect(await at("2026-12-27")).toEqual(["TOMORROW 2026-12-28 JPK 2026-11: plik z biura jest, wyślij go: aplikacja > Terminy"]);
   writeFileSync(join(documents, "upo.pdf"), "x");

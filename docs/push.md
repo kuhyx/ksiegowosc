@@ -33,12 +33,17 @@
 - It hands over each ZUS, PIT and VAT day not paid too, on its day.
 - Such an event says `Zapłać` only with a sum to pay; a `JPK` with 0 zł says `Wyślij`.
 - While the accountant's `JPK` file has not come, there is nothing to do: the event says `Czeka na plik JPK z biura`.
+- A `JPK` file of your own in Dokumenty firmy counts as well: then the event says `Wyślij`.
 - It goes through the package `calendar_handoff` (`lib/phone_calendar.dart`), without a tap or a question.
 - No other calendar gets them; the calendar app keeps them in step with your Google account itself.
 - The app hands them over again each time it loads the books.
+- With the app shut, the check of each 3 hours does it too, right after the note (`CalendarCheck.kt`).
+- It asks `GET /api/note/calendar` with the phone's key: what is due, and the timeline.
+- Then it runs the app's own code for the events (`calendarJob` in `lib/phone_calendar.dart`) with no screen.
+- So both ways write the same events, and none comes twice.
 - A step you did, or a duty you paid, goes out; a new one comes in; a changed day moves.
 - With no calendar app on the phone, or one signed with another key, no event is written.
-- You sign out of the app: the app takes its events out.
+- You sign out of the app: the app takes its events out, and the check leaves the calendar empty.
 - Versions before 0.1.4 wrote into the phone's Google calendar themselves, with a last line `ksiegowosc-id: ...`. Once the calendar app has the events, `PhoneCalendar.kt` takes those old ones out.
 - The PC sends nothing to a calendar: only the phone does.
 
@@ -58,7 +63,7 @@
 - Like each `/api` call, this one needs the passkey session.
 - The server keeps the hash of each key in `~/.local/share/ksiegowosc/phones.json` (mode 0600).
 - The server keeps the 5 last keys, one for each phone or new install.
-- The key can read the note, and no other data.
+- The key can read the note and the list for the calendar (what is due, and the timeline), and no other data.
 - The web app on the PC needs no key.
 
 ## The phone gets the note

@@ -62,7 +62,7 @@ void main() {
     expect(calls, [
       [
         'start',
-        {'base': 'https://books.example.test'},
+        {'base': 'https://books.example.test', 'signedIn': true},
       ],
       [
         'key',
@@ -86,7 +86,7 @@ void main() {
       ],
       [
         'start',
-        {'base': 'https://books.example.test'},
+        {'base': 'https://books.example.test', 'signedIn': false},
       ],
     ]);
   });

@@ -90,6 +90,12 @@ test("phone notes: the key comes only with a session; the note takes the key, no
   const { key } = (await (await phone(cookie)).json()) as { key: string };
   expect((await a.request("/api/note", { headers: { authorization: `Bearer ${key}` } })).status).toBe(200);
   expect((await a.request("/api/note", { headers: { ...LOCAL, cookie } })).status).toBe(401);
+  // The calendar's list: the app's own answers, by the same key; the key opens nothing else, and no guessed header does.
+  const list = await a.request("/api/note/calendar", { headers: { authorization: `Bearer ${key}` } });
+  const app = async (path: string) => (await a.request(path, { headers: { ...LOCAL, cookie } })).json();
+  expect([list.status, await list.json()]).toEqual([200, { due: await app("/api/due?days=90"), plan: await app("/api/plan") }]);
+  expect((await a.request("/api/note/calendar", { headers: { ...LOCAL, cookie } })).status).toBe(401);
+  expect((await a.request("/api/due", { headers: { authorization: `Bearer ${key}`, "x-inside": "" } })).status).toBe(401);
 });
 
 test("health and due rows come back as JSON", async () => {

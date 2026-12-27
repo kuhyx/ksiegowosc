@@ -2,6 +2,7 @@
 // "Do zrobienia" can hand it to you (due-steps.ts). Read only, with gmail_mcp.py (ade-mail.ts gmailCli), in the
 // background, each 15 minutes till it is here (jpk-watch.ts); what was found is kept in jpk-mail.json, the file in Dokumenty firmy.
 // Your own reply to that e-mail with an attachment (the UPO) means the JPK is sent.
+// A month's file that is in Dokumenty firmy with no e-mail (made here from your books) counts as here too: nothing waits for the accountant.
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -9,7 +10,7 @@ import { addMonths, type Period } from "@ksiegowosc/domain";
 import { type Gmail, hits } from "./ade-mail";
 import { jpkRef, pdfText } from "./official-route";
 
-export interface JpkMail { id: string; day: string; file: { folder: string; file: string }; answered?: string }
+export interface JpkMail { id: string; day: string; file: { folder: string; file: string }; answered?: string; /** Not from the accountant. */ own?: true }
 export interface JpkMailDeps {
   /** jpk-mail.json: by period. */
   file: string;
@@ -27,11 +28,17 @@ export const jpkSubject = (p: string) => `JPK ${p.slice(5, 7)}${p.slice(2, 4)}`;
 
 const readAll = (file: string): Record<string, JpkMail> => (existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) as Record<string, JpkMail> : {});
 
-/** What an earlier look found; null: the file has not come yet. */
-export const jpkMailKnown = (x: JpkMailDeps, period: string): JpkMail | null => readAll(x.file)[period] ?? null;
+/** The month's file in Dokumenty firmy that no e-mail brought. */
+function ownJpk(x: JpkMailDeps, period: string): JpkMail | null {
+  const file = existsSync(x.documents) && readdirSync(x.documents).find((n) => /^jpk.*\.xml$/i.test(n) && n.includes(`${period}-01`));
+  return file ? { id: "", day: statSync(join(x.documents, file)).mtime.toISOString().slice(0, 10), file: { folder: "firma", file }, own: true } : null;
+}
+
+/** What an earlier look found, else your own file; null: there is no file yet. */
+export const jpkMailKnown = (x: JpkMailDeps, period: string): JpkMail | null => readAll(x.file)[period] ?? ownJpk(x, period);
 
 /** Asks Gmail for the month's file and your reply; null when it has not come yet. The subject may
- *  differ, so the file's own name decides. */
+ *  differ, so the file's own name decides. With your own file, your e-mail with the month's UPO is enough. */
 export async function findJpkMail(x: JpkMailDeps, accountant: string, period: string): Promise<JpkMail | null> {
   const since = (day: string) => `subject:JPK has:attachment after:${day.replaceAll("-", "/")}`;
   for (const mail of hits(await x.gmail(["search", `from:${accountant} ${since(`${addMonths(period as Period, 1)}-01`)}`, "-n", "10"]))) {
@@ -48,7 +55,9 @@ export async function findJpkMail(x: JpkMailDeps, accountant: string, period: st
       rmSync(tmp, { recursive: true, force: true });
     }
   }
-  return null;
+  const own = ownJpk(x, period);
+  const [sent] = own ? hits(await x.gmail(["search", `in:sent to:${accountant} subject:"${jpkSubject(period)}" has:attachment`, "-n", "5"])) : [];
+  return own && sent ? { ...own, answered: sent.day } : null;
 }
 
 const HOUR = 3_600_000, SOON = 10 * 60_000; // SOON: under the watch's 15 minutes, so each of its looks asks

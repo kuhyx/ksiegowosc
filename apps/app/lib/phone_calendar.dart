@@ -2,13 +2,17 @@
 /// google-calendar-client, through `calendar_handoff`): each step of Kontrola
 /// with days, and each tax or ZUS day not paid, as an all-day event. No other
 /// calendar gets them. Each load of the app hands them over again from the
-/// copy it just fetched (what you did drops out, a new day comes in). The web
-/// build (the PC) does none of this.
+/// copy it just fetched (what you did drops out, a new day comes in). With the
+/// app shut, Android's check does the same every few hours ([calendarJob]).
+/// The web build (the PC) does none of this.
 library;
+
+import 'dart:convert';
 
 import 'package:calendar_handoff/calendar_handoff.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ksiegowosc_app/due.dart';
 import 'package:ksiegowosc_app/pl.dart';
 import 'package:ksiegowosc_app/steps.dart';
@@ -62,6 +66,31 @@ Map<String, CalendarEvent> calendarEvents(DueList due, Steps? plan) => {
           ].join('\n'),
         ),
 };
+
+/// Where [calendarJob] gets its lists and says that it is done.
+const calendarJobChannel = MethodChannel('ksiegowosc/calendar_job');
+
+/// What Android's check runs with the app shut, in an engine of its own with
+/// no screen (CalendarCheck.kt): the server's lists to the calendar app. It
+/// always says "done", so the engine goes at once, also after an error.
+@pragma('vm:entry-point')
+Future<void> calendarJob() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  var kept = false;
+  try {
+    final text = await calendarJobChannel.invokeMethod<String>('lists');
+    final lists = jsonDecode(text!) as Map<String, Object?>;
+    final plan = lists['plan'] as Map<String, Object?>?;
+    kept = await keepInCalendar(
+      calendarEvents(
+        DueList.fromJson(lists['due']! as Map<String, Object?>),
+        plan == null ? null : Steps.fromJson(plan),
+      ),
+    );
+  } finally {
+    await calendarJobChannel.invokeMethod<void>('done', kept);
+  }
+}
 
 class PhoneCalendar {
   /// [android] stands in for the platform check (tests).

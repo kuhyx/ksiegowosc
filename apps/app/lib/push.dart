@@ -82,6 +82,8 @@ class PhonePush {
     try {
       final hasKey = await _channel.invokeMethod<bool>('start', {
         'base': api.base.toString(),
+        // Signed out, the background check leaves the calendar empty.
+        'signedIn': signedIn,
       });
       if (hasKey ?? false) return true;
       if (!signedIn) return false;
