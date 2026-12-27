@@ -13,12 +13,27 @@ import 'package:ksiegowosc_app/due.dart';
 import 'package:ksiegowosc_app/pl.dart';
 import 'package:ksiegowosc_app/steps.dart';
 
-/// "Zapłać" only with a sum to pay; a JPK with none is still to send.
+/// "Zapłać" only with a sum to pay; a JPK with none is still to send, once
+/// its file is here.
 String _dueTitle(DueRow r) {
   final name = dutyTitle(r.kind, r.period);
   if ((r.pay ?? 0) > 0) return 'Zapłać: $name ${pln(r.pay)}';
-  return r.pay == 0 && r.kind == 'JPK_V7M' ? 'Wyślij: $name' : 'Termin: $name';
+  return r.pay == 0 && r.kind == 'JPK_V7M' && r.waits == null
+      ? 'Wyślij: $name'
+      : 'Termin: $name';
 }
+
+/// What the event says. universal-todo-lock skips a task with a line that
+/// starts with "Czeka na".
+String _dueText(DueRow r) => switch (r.waits) {
+  final what? =>
+    'Czeka na $what. Teraz nic nie musisz robić.\n'
+        'Gdy przyjdzie, zrób to do ${r.date}: '
+        'Aplikacja > Terminy, dotknij tej pozycji.',
+  null =>
+    '${pl(r.what)}\nTermin: ${r.date}. Plik, strona i przelew: '
+        'Aplikacja > Terminy, dotknij tej pozycji.',
+};
 
 /// The events of the calendar: one per tax or ZUS day not paid, one per step
 /// to do that has days. The keys stay the same from load to load, so a change
@@ -32,9 +47,7 @@ Map<String, CalendarEvent> calendarEvents(DueList due, Steps? plan) => {
         'due ${r.kind} ${r.period ?? r.date}': CalendarEvent.allDay(
           title: _dueTitle(r),
           day: day,
-          description:
-              '${pl(r.what)}\nTermin: ${r.date}. Plik, strona i przelew: '
-              'Aplikacja > Terminy, dotknij tej pozycji.',
+          description: _dueText(r),
         ),
   for (final s in plan?.steps ?? const <FirmStep>[])
     if (s.when != null && s.state == StepMark.todo)

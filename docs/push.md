@@ -32,6 +32,7 @@
 - The phone app hands each step of `Kontrola`'s timeline that has days to the owner's own calendar app ([`google-calendar-client`](https://github.com/kuhyx/google-calendar-client)), as a one-day event on the first day you can act on it (the spis of `31.12–5.01` on 31.12); the whole span is the first line of its text.
 - It hands over each ZUS, PIT and VAT day not paid too, on its day.
 - Such an event says `Zapłać` only with a sum to pay; a `JPK` with 0 zł says `Wyślij`.
+- While the accountant's `JPK` file has not come, there is nothing to do: the event says `Czeka na plik JPK z biura`.
 - It goes through the package `calendar_handoff` (`lib/phone_calendar.dart`), without a tap or a question.
 - No other calendar gets them; the calendar app keeps them in step with your Google account itself.
 - The app hands them over again each time it loads the books.

@@ -9,7 +9,7 @@ import { type DueRow, dueRows, openRows, toPay } from "@ksiegowosc/provider-expo
 import { type PayIds, payIds } from "@ksiegowosc/provider-export/pay";
 import { SCHEME, readAccountant, zusChange } from "./accountant";
 import type { Data } from "./app";
-import { type JpkMail, type JpkMailDeps, type JpkUpo, askAgain, jpkMailNow, jpkSubject, jpkUpo } from "./jpk-mail";
+import { type JpkMail, type JpkMailDeps, type JpkUpo, askAgain, jpkMailKnown, jpkMailNow, jpkSubject, jpkUpo } from "./jpk-mail";
 import { pit11Step } from "./pit11-step";
 import { withQr } from "./qr";
 import { formStep } from "./year-end-route";
@@ -45,14 +45,21 @@ const zl = (g: number) => `${formatPln(g as never).replace(".", ",")} zł`;
 
 const MONTHLY = ["JPK_V7M", "PIT-5", "PIT-5L", "ryczałt", "ZUS"];
 
-/** What a row asks of you, in a few words for its line on the list. */
-export function dueNote(r: DueRow): string {
+const jpkSent = (r: DueRow, m?: JpkMail | null) => r.provider?.status === "sent" || !!m?.answered;
+
+/** What a row asks of you, in a few words for its line on the list. `jpk`: the accountant's e-mail with the month's
+ *  file, null when it has not come yet; none: nobody looks for it. */
+export function dueNote(r: DueRow, jpk?: JpkMail | null): string {
   const pay = toPay(r);
   if (r.provider?.done || !MONTHLY.includes(r.kind)) return "";
   if (pay === undefined) return "miesiąc jeszcze trwa";
-  const send = r.kind === "JPK_V7M" && r.provider?.status !== "sent" ? ["wyślij plik"] : [];
+  const send = r.kind === "JPK_V7M" && !jpkSent(r, jpk) ? [jpk === null ? "czeka na plik z biura" : "wyślij plik"] : [];
   return [...send, ...(pay > 0 ? ["zapłać"] : [])].join(", ");
 }
+
+/** What a row waits for before you can do anything about it: the accountant's JPK file. A sum to pay is yours to do now. */
+export const jpkWaits = (r: DueRow, jpk?: JpkMail | null): string | undefined =>
+  r.kind === "JPK_V7M" && !r.provider?.done && toPay(r) === 0 && jpk === null && !jpkSent(r) ? "plik JPK z biura" : undefined;
 
 /** The payment as a step; none at 0. A month still running has no sum yet: it says when it comes. */
 export function payStep(r: DueRow, f: DueFacts, tax: string): Step | null {
@@ -76,7 +83,7 @@ export function payStep(r: DueRow, f: DueFacts, tax: string): Step | null {
 }
 
 function jpkSteps(r: DueRow, f: DueFacts): Step[] {
-  const p = r.period!, m = f.jpk, sent = r.provider?.status === "sent" || !!m?.answered, name = monthName(p);
+  const p = r.period!, m = f.jpk, sent = jpkSent(r, m), name = monthName(p);
   if (r.amount === undefined) {
     return [{ title: `Plik JPK za ${name}`, state: "info",
       lines: ["Miesiąc jeszcze trwa. Po jego zamknięciu biuro przyśle Ci plik e-mailem, a aplikacja pokaże go tutaj."] }];
@@ -158,11 +165,14 @@ export function dueStepsRoute(app: Hono, x: DueStepsDeps): void {
     const d = await x.load(), today = x.today();
     const days = Number(c.req.query("days") ?? 90);
     if (!Number.isInteger(days) || days < 0 || days > 400) return c.json({ error: "days must be 0-400" }, 400);
-    const rows = dueRows(d.books, d.inf, d.settings, today, days), agreed = (x.yearEnd && readAccountant(x.yearEnd.config).zusAgreed) ?? {};
+    const rows = dueRows(d.books, d.inf, d.settings, today, days), acc = x.yearEnd && readAccountant(x.yearEnd.config), agreed = acc?.zusAgreed ?? {};
     // The ZUS forms your accountant agreed to send are not yours to do.
     const theirs = (r: DueRow) => r.kind === "ZUS-forms" && !!agreed[String(Number(r.date.slice(0, 4)) - 1)];
     const open = c.req.query("all") ? rows : openRows(rows, today).filter((r) => !theirs(r));
-    return c.json({ today, snapshot: d.snapshot, rows: open.map((r) => ({ ...r, pay: toPay(r), note: theirs(r) ? "wysyła biuro" : dueNote(r) })) });
+    // Only reads what is known: jpk-watch.ts asks Gmail.
+    const mail = (r: DueRow) => (x.jpk && acc?.email && r.kind === "JPK_V7M" ? jpkMailKnown(x.jpk, r.period!) : undefined);
+    return c.json({ today, snapshot: d.snapshot, rows: open.map((r) => ({ ...r, pay: toPay(r), waits: jpkWaits(r, mail(r)),
+      note: theirs(r) ? "wysyła biuro" : dueNote(r, mail(r)) })) });
   });
   // A row is its kind and its day, as /api/due lists it.
   app.get("/api/due/steps", async (c) => {

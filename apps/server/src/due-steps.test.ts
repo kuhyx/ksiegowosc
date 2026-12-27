@@ -1,34 +1,16 @@
 // The rows of "Do zrobienia" as steps: the file, the page, the transfer; nothing to pay at 0. Made-up books only.
 import { expect, test } from "bun:test";
-import { existsSync, mkdirSync, mkdtempSync, utimesSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { Hono } from "hono";
 import { gr, taxMicroAccount } from "@ksiegowosc/domain";
 import type { DueRow } from "@ksiegowosc/provider-export/due";
-import { type DueFacts, type DueStepsDeps, EZUS, JPK_SEND, dueNote, dueSteps, dueStepsRoute, monthName, payStep } from "./due-steps";
-import type { Data } from "./app";
+import { type DueFacts, EZUS, JPK_SEND, dueSteps, payStep } from "./due-steps";
+import { NIP, REF, biuro, data, facts, home, row, serve } from "./fake-due";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-const NIP = "9999999999", REF = "0123456789abcdef0123456789abcdef";
-const row = (kind: string, o: Record<string, unknown> = {}): DueRow => ({ date: "2026-12-28", kind, period: "2026-11", amount: gr(0), what: "w", check: "", ...o }) as DueRow;
-const biuro = (amount: number, status = "unpaid", done = false) => ({ provider: { amount: gr(amount), status, done } });
-const facts = (o: Partial<DueFacts> = {}): DueFacts => ({ today: "2026-12-10" as any, ids: { nip: NIP, zusAccount: taxMicroAccount(NIP), warnings: [] },
-  qr: (t) => ({ ...t, qr: null }), draByAccountant: true, email: "biuro@example.com", ...o });
 const all = (r: DueRow, f: DueFacts) => dueSteps(r, f).steps;
 const text = (r: DueRow, f: DueFacts) => JSON.stringify(dueSteps(r, f));
-
-test("dueNote: what a row asks, in a few words; no pay at 0", () => {
-  expect(monthName("2026-11")).toBe("listopad 2026");
-  expect(dueNote(row("JPK_V7M"))).toBe("wyślij plik");
-  expect(dueNote(row("JPK_V7M", biuro(12300)))).toBe("wyślij plik, zapłać");
-  expect(dueNote(row("JPK_V7M", biuro(12300, "sent")))).toBe("zapłać");
-  expect(dueNote(row("ZUS", { amount: gr(43254) }))).toBe("zapłać");
-  expect(dueNote(row("ZUS", { amount: undefined, ...biuro(0, "draft") }))).toBe("miesiąc jeszcze trwa");
-  expect(dueNote(row("ZUS", biuro(43254, "paid", true)))).toBe("");
-  expect(dueNote(row("tax-form"))).toBe("");
-});
 
 test("payStep: the ready transfer; none at 0, no sum while the month runs, paid is done", () => {
   const f = facts();
@@ -101,36 +83,6 @@ test("the year's rows take Koniec roku's own steps; the health settlement says w
   expect(all(y("PIT-28"), facts())[0]!.lines).toEqual(["Nic nie musisz tu robić."]);
   expect(text(y("ZUS-health-year"), facts())).toContain("Biuro rozliczy je");
   expect(text(y("ZUS-health-year"), facts({ draByAccountant: false }))).toContain("blok XII");
-});
-
-// The route, on a firm of two months: ulga na start ends with December, the accountant's address is known.
-const settings: any = { taxOffice: "0202", firmStart: "2027-06-15", sickness: false, cut: {}, pit11From: { 2027: "Firma Zlecająca" }, jobs: {}, draFiledBy: "accountant" };
-const sale = (p: string) => ({ number: `1/${p}`, issueDate: `${p}-28`, workEnd: `${p}-28`, kind: "np-28b" as const, net: gr(1_000_000),
-  buyer: { name: "Example Client Ltd", country: "GB" }, ksef: { mode: "outside" as const } });
-const data = (o: any = {}): Data => ({ snapshot: "s", settings: { ...settings, ...o }, books: { sales: ["2027-10", "2027-11"].map(sale), buys: [] } as any,
-  account: { firm: { tax_id: NIP }, taxSetup: { zusAccountNo: taxMicroAccount(NIP) } } as any, inf: { saf: [], pit: [], zus: [] } });
-function serve(o: Partial<DueStepsDeps> = {}, d = data(), today = "2027-12-10") {
-  const app = new Hono();
-  dueStepsRoute(app, { load: async () => d, today: () => today as any, ...o });
-  return async (path: string, init?: RequestInit) => { const r = await app.request(path, init); return { status: r.status, body: await r.json() as any }; };
-}
-function home(acc: object) {
-  const h = mkdtempSync(join(tmpdir(), "due-steps-")), documents = join(h, "documents");
-  mkdirSync(documents);
-  writeFileSync(join(h, "accountant.json"), JSON.stringify(acc));
-  return { config: h, documents };
-}
-
-test("GET /api/due: each row with its sum to pay and its note; the ZUS forms the accountant agreed to send are not yours", async () => {
-  const bare = serve();
-  expect((await bare("/api/due?days=x")).status).toBe(400);
-  const rows = (await bare("/api/due?days=60")).body.rows as any[];
-  expect(rows.find((r) => r.kind === "JPK_V7M" && r.period === "2027-11")).toMatchObject({ pay: 0, note: "wyślij plik" });
-  expect(rows.find((r) => r.kind === "ZUS" && r.period === "2027-11").note).toBe("zapłać");
-  expect(rows.some((r) => r.kind === "ZUS-forms")).toBe(true);
-  const agreed = serve({ yearEnd: home({ email: "biuro@example.com", zusAgreed: { 2027: "2027-12-03" } }) });
-  expect((await agreed("/api/due?days=60")).body.rows.some((r: any) => r.kind === "ZUS-forms")).toBe(false);
-  expect((await agreed("/api/due?days=60&all=1")).body.rows.find((r: any) => r.kind === "ZUS-forms").note).toBe("wysyła biuro");
 });
 
 test("GET /api/due/steps: a row by its kind and day, with what the app knows about it", async () => {

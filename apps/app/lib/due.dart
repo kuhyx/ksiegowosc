@@ -30,6 +30,7 @@ class DueRow {
     this.provider,
     this.pay,
     this.note = '',
+    this.waits,
   });
 
   factory fromJson(Map<String, Object?> j) => DueRow(
@@ -44,6 +45,7 @@ class DueRow {
         : ProviderSide.fromJson(j['provider']! as Map<String, Object?>),
     pay: (j['pay'] as num?)?.toInt(),
     note: (j['note'] as String?) ?? '',
+    waits: j['waits'] as String?,
   );
 
   /// YYYY-MM-DD.
@@ -64,6 +66,9 @@ class DueRow {
 
   /// What it asks of you, in a few words ("wyślij plik, zapłać").
   final String note;
+
+  /// What must come before you can do anything ("plik JPK z biura"), else null.
+  final String? waits;
 
   /// The steps that hand you the file, the page and the transfer.
   String get steps =>

@@ -27,6 +27,9 @@ export const jpkSubject = (p: string) => `JPK ${p.slice(5, 7)}${p.slice(2, 4)}`;
 
 const readAll = (file: string): Record<string, JpkMail> => (existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) as Record<string, JpkMail> : {});
 
+/** What an earlier look found; null: the file has not come yet. */
+export const jpkMailKnown = (x: JpkMailDeps, period: string): JpkMail | null => readAll(x.file)[period] ?? null;
+
 /** Asks Gmail for the month's file and your reply; null when it has not come yet. The subject may
  *  differ, so the file's own name decides. */
 export async function findJpkMail(x: JpkMailDeps, accountant: string, period: string): Promise<JpkMail | null> {
@@ -54,7 +57,7 @@ const tried = new Map<string, number>();
 /** What is known now; unless the month is answered, it looks again behind: often till the file
  *  is here, then once an hour for your reply (or a corrected file). */
 export function jpkMailNow(x: JpkMailDeps, accountant: string | null, period: string, now = Date.now()): { mail: JpkMail | null; asked?: Promise<void> } {
-  const mail = readAll(x.file)[period] ?? null, key = `${x.file}|${period}`;
+  const mail = jpkMailKnown(x, period), key = `${x.file}|${period}`;
   if (!accountant || mail?.answered || now - (tried.get(key) ?? 0) < (mail ? HOUR : SOON)) return { mail };
   tried.set(key, now);
   const asked = findJpkMail(x, accountant, period).then((m) => {

@@ -77,6 +77,31 @@ void main() {
     ],
   });
 
+  test('a JPK whose file has not come says that it waits, not "Wyślij"', () {
+    final event = calendarEvents(
+      DueList.fromJson({
+        'today': '2026-12-20',
+        'rows': [
+          {
+            'date': '2026-12-28',
+            'kind': 'JPK_V7M',
+            'period': '2026-11',
+            'what': 'send JPK_V7M for 2026-11 (no VAT to pay)',
+            'amount': 0,
+            'pay': 0,
+            'waits': 'plik JPK z biura',
+          },
+        ],
+      }),
+      null,
+    ).values.single;
+    expect(event.title, 'Termin: JPK_V7M 2026-11');
+    // universal-todo-lock skips a task with a line that starts like this.
+    expect(event.description, startsWith('Czeka na plik JPK z biura.'));
+    expect(event.description, contains('2026-12-28'));
+    expect(event.description, isNot(contains('Wyślij')));
+  });
+
   test('an event for each unpaid day and each step with days', () {
     final events = calendarEvents(due, plan);
     expect(events.keys, [
