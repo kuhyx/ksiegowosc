@@ -13,8 +13,10 @@ import 'package:ksiegowosc_app/phone/prompt.dart';
 import 'package:ksiegowosc_app/phone/prompt_gen.dart';
 import 'package:ksiegowosc_app/screens.dart';
 import 'package:ksiegowosc_app/ui/ask_screen.dart';
+import 'package:ksiegowosc_app/ui/home_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phone_claude/phone_claude.dart';
+import 'package:phone_claude/src/client.dart' show ChannelPhoneClaude;
 import 'package:phone_claude/testing.dart';
 
 import 'fake_store.dart';
@@ -33,11 +35,25 @@ class Base implements LegalBase {
 
   final List<Unit> found;
 
-  @override
-  Future<void> sync(Api api, {Future<bool> Function()? unmetered}) async {}
+  int synced = 0;
+  int searched = 0;
 
   @override
-  Future<List<Unit>> units(String question, {int k = 14}) async => found;
+  Future<void> sync(Api api, {Future<bool> Function()? unmetered}) async =>
+      synced++;
+
+  @override
+  Future<List<Unit>> units(String question, {int k = 14}) async {
+    searched++;
+    return found;
+  }
+}
+
+/// A copy whose search breaks as sqlite can: with an Error.
+class Broken extends Base {
+  @override
+  Future<List<Unit>> units(String question, {int k = 14}) async =>
+      throw StateError('broken copy');
 }
 
 /// The PC: off, broken in the middle of an ask, failing, or answering.
@@ -254,6 +270,113 @@ void main() {
     ];
     expect(talk('{pytanie 3}', history), phonePromptExample.trimRight());
   });
+
+  Future<void> leftWithPhone() => pc.api.outbox!.add(OutKind.ask, 'q', {
+    'q': 'q',
+    'id': 'X',
+    'phone': true,
+  });
+
+  test('after a restart the real plugin client withdraws first', () async {
+    PhoneClaude.instance = ChannelPhoneClaude();
+    final sent = <Object?>[];
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(ChannelPhoneClaude.channel, (call) {
+      sent.add((call.arguments as Map<Object?, Object?>)['id']);
+      expect(pc.asked, isEmpty);
+      return Future.value();
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(
+        ChannelPhoneClaude.channel,
+        null,
+      ),
+    );
+    await leftWithPhone();
+    await flush(pc.api);
+    expect(sent, ['X']);
+    expect(pc.asked.single['id'], 'X');
+  });
+
+  test('the phone may still run it: not to the PC yet', () async {
+    phone.cancelConfirmed = false;
+    await leftWithPhone();
+    await flush(pc.api);
+    expect(pc.asked, isEmpty);
+    expect((await pc.waiting()).single.data['phone'], isTrue);
+    phone.cancelConfirmed = true;
+    await flush(pc.api);
+    expect(pc.asked, hasLength(1));
+  });
+
+  test('a date, a day of the month and tys. are checked whole', () {
+    const c = ' (art. 22p ust. 1 PIT)';
+    const law = Unit(
+      kind: 'act',
+      source: 'PIT',
+      cite: 'art. 22p ust. 1 PIT',
+      text:
+          '1. Termin: 20 lutego, w lutym, art. 7, 7) i pkt 9. Zapłata do 25. '
+          'dnia, limit 200 tys. zł albo 1,2 mln zł, siedem dni od 7-go marca.\n'
+          '2. Stawka wg ust. 3 i 4.',
+    );
+    for (final good in [
+      'Do 20 lutego$c',
+      'W lutym$c',
+      'Do 25 dnia$c',
+      'Do 25-go dnia$c',
+      'Limit 200 000 zł$c',
+      'Limit dwieście tysięcy złotych$c',
+      'Limit 1 200 000 zł$c',
+      'Od 7 marca$c',
+    ]) {
+      expect(trusted(good, [law]), isTrue, reason: good);
+    }
+    for (final bad in [
+      'Do 7 lutego$c',
+      'Do 25 lutego$c',
+      'Do 25. marca$c',
+      'Limit 200 zł$c',
+      'Limit 1000 zł$c',
+      'Do 25 zł$c',
+      'Liczba 9$c',
+      'Liczba 2$c',
+      'Liczba 4$c',
+      'Liczba 1$c',
+    ]) {
+      expect(trusted(bad, [law]), isFalse, reason: bad);
+    }
+  });
+
+  test('without claude-phone the copy is not searched', () async {
+    phone.statusValue = const PhoneStatus(claude: 'not_installed');
+    final base = Base();
+    await ask(base);
+    expect(base.searched, 0);
+  });
+
+  test('a copy that breaks never stops the PC question', () async {
+    expect((await ask(Broken())).turn!.a, 'od komputera');
+  });
+
+  for (final claude in ['not_installed', 'ready']) {
+    testWidgets('the law is fetched only with claude-phone: $claude', (
+      tester,
+    ) async {
+      pc.mode = 'off';
+      phone.statusValue = PhoneStatus(claude: claude);
+      final base = Base();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: HomeScreen(api: pc.api, onSignedOut: () {}, legal: base),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(base.synced, claude == 'ready' ? 1 : 0);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 
   testWidgets('Zapytaj shows who answered', (tester) async {
     pc.mode = 'off';

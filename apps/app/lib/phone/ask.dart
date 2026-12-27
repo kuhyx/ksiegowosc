@@ -27,6 +27,27 @@ const _untrusted =
     'Mały model w telefonie dał odpowiedź, której nie da się potwierdzić '
     'przepisami, więc jej nie pokazuję.';
 
+/// False only when the phone says it has no claude-phone: then nothing of the
+/// phone's copy of the law is fetched or searched.
+Future<bool> hasClaudePhone() async {
+  try {
+    return (await PhoneClaude.instance.status()).claude != 'not_installed';
+  } on PhoneClaudeException catch (e) {
+    return e.code != 'not_installed';
+  }
+}
+
+/// The units for [question]; none when the copy cannot be searched, which
+/// never stops the question on its way to the PC.
+Future<List<Unit>> _found(LegalBase? legal, String question) async {
+  if (legal == null || !await hasClaudePhone()) return const [];
+  try {
+    return await legal.units(question);
+  } on Object {
+    return const [];
+  }
+}
+
 /// Asks. Throws [ApiException] as [Api.ask] does when the question is
 /// neither answered nor kept.
 Future<Asked> askZapytaj(
@@ -41,7 +62,7 @@ Future<Asked> askZapytaj(
     return (turn: await api.ask(question, history), problem: null);
   }
   final id = phoneUlid();
-  final units = cut(await legal?.units(question) ?? const [], 3000);
+  final units = cut(await _found(legal, question), 3000);
   final short = cut(units.take(3), 700);
   OutItem? item;
   ApiException? pc;

@@ -42,7 +42,7 @@ const _words = <String, String>{
   r'dziewięć|dziewięciu|dziewiąt\p{L}*': '9',
   r'dziesięć|dziesięciu|dziesiąt\p{L}*': '10',
   r'sto|stu': '100',
-  r'tysiąc\p{L}*|tys': '1000',
+  r'tysiąc\p{L}*|tysięc\p{L}*|tys': '1000',
   r'milion\p{L}*|mln': '1000000',
   r'pół|połow\p{L}*': 'half',
   r'tydzień|tygodn\p{L}*': 'week',
@@ -78,12 +78,13 @@ const _units = <String, String>{
   r'lat|rok': 'y',
 };
 
+/// What may stand between a number and its unit or month: "25. dnia",
+/// "7-go", "14-dniowy".
+const _tail = '(?:-(?:go|ego|ej|ym|tym))?\\.?[ \u00a0-]*';
+
 String _kind(String after) {
   for (final e in _units.entries) {
-    if (RegExp(
-      '^[ \u00a0]*(?:${e.key})',
-      caseSensitive: false,
-    ).hasMatch(after)) {
+    if (RegExp('^$_tail(?:${e.key})', caseSensitive: false).hasMatch(after)) {
       return e.value;
     }
   }
@@ -94,29 +95,77 @@ String _value(String word) => _words.entries
     .firstWhere((e) => RegExp('^(?:${e.key})\$', unicode: true).hasMatch(word))
     .value;
 
-/// Each number of [text] with what it counts ('' when nothing says).
+final _gap = RegExp('^$_tail\$');
+
+String _of(RegExpMatch m) => m[1] != null
+    ? '${int.parse(m[1]!.replaceAll(RegExp(r'\D'), ''))}${m[2] ?? ''}'
+    : _value(m[3]!);
+
+/// [value] thousand or million times over.
+String _times(String value, String by) {
+  final n = double.tryParse(value.replaceAll(',', '.'));
+  if (n == null) return value;
+  final all = (n * int.parse(by)).toStringAsFixed(2);
+  return all.replaceAll(RegExp(r'\.00$'), '').replaceAll('.', ',');
+}
+
+/// Each number of [text] with what it counts ('' when nothing says). A day
+/// with its month is one 'date'; "tys." and "mln" belong to their amount.
 List<(String, String)> numbersIn(String text) {
   final t = text.toLowerCase();
-  return [
-    for (final m in _token.allMatches(t))
-      (
-        m[1] != null
-            ? '${int.parse(m[1]!.replaceAll(RegExp(r'\D'), ''))}${m[2] ?? ''}'
-            : _value(m[3]!),
-        _kind(t.substring(m.end)),
-      ),
-  ];
+  final all = _token.allMatches(t).toList();
+  final found = <(String, String)>[];
+  for (var i = 0; i < all.length; i++) {
+    var value = _of(all[i]);
+    var end = all[i].end;
+    var date = false;
+    while (i + 1 < all.length) {
+      final next = _of(all[i + 1]);
+      if (!_gap.hasMatch(t.substring(end, all[i + 1].start))) break;
+      if (next == '1000' || next == '1000000') {
+        value = _times(value, next);
+      } else if (next.startsWith('m') && !value.startsWith('m')) {
+        value = '$value $next';
+        date = true;
+      } else {
+        break;
+      }
+      end = all[++i].end;
+    }
+    found.add((value, date ? 'date' : _kind(t.substring(end))));
+  }
+  return found;
+}
+
+/// The numbering of articles, their parts and points: no amount or term.
+final _numbering = RegExp(
+  r'(?:(?<!\p{L})(?:art|ust|pkt|poz|lit)\.?|§)\s*\d+[a-z]*'
+  r'(?:\s*(?:,|[-–]|\bi\b|\boraz\b|\blub\b)\s*\d{1,3}[a-z]?'
+  r'(?![\p{L}\d]|[ \u00a0]?\d|\.?\s*(?:%|zł|dni|lat|mies|tys|mln)))*'
+  r'|(?<![\p{L}\d])\d{1,3}[a-z]?\)'
+  r'|(?:^|(?<=[.:;]\s))[ \t]*\d{1,2}[a-z]?\.(?=\s+\p{Lu})',
+  multiLine: true,
+  unicode: true,
+);
+
+/// Whether [n] of an answer is what [known] of a source says.
+bool _same((String, String) n, (String, String) known) {
+  // A month alone also stands in a date of that month.
+  if (n.$1.startsWith('m')) {
+    return known.$1 == n.$1 || known.$1.endsWith(' ${n.$1}');
+  }
+  return known.$1 == n.$1 && (n.$2.isEmpty || known.$2 == n.$2);
 }
 
 /// Whether every number of [answer] stands in one of [sources], counting the
 /// same thing. Numbers of a list's points ("1. ...") do not count.
 bool numbersBacked(String answer, List<String> sources) {
-  final known = [for (final s in sources) ...numbersIn(s)];
+  final known = [
+    for (final s in sources) ...numbersIn(s.replaceAll(_numbering, ' ')),
+  ];
   final body = answer.replaceAll(
     RegExp(r'^\s*\d{1,2}[.)](?=\s)', multiLine: true),
     '',
   );
-  return numbersIn(body).every(
-    (n) => known.any((k) => k.$1 == n.$1 && (n.$2.isEmpty || k.$2 == n.$2)),
-  );
+  return numbersIn(body).every((n) => known.any((k) => _same(n, k)));
 }

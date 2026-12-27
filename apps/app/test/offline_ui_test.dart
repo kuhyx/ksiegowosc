@@ -14,6 +14,8 @@ import 'package:ksiegowosc_app/ui/home_screen.dart';
 import 'package:ksiegowosc_app/ui/offline_bar.dart';
 import 'package:ksiegowosc_app/ui/outbox_screen.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:phone_claude/phone_claude.dart';
+import 'package:phone_claude/testing.dart';
 
 import 'fake_api.dart';
 import 'fake_store.dart';
@@ -76,6 +78,13 @@ Widget bar(Phone p, VoidCallback retry) => Scaffold(
 );
 
 void main() {
+  // No claude-phone here: an unmocked channel never answers in a widget test.
+  setUp(
+    () => PhoneClaude.instance = FakePhoneClaude(
+      error: const PhoneClaudeException(PhoneClaudeException.notInstalled),
+    ),
+  );
+
   testWidgets('the bar: none, why and from when, what waits, retry', (t) async {
     final p = Phone();
     var tries = 0;

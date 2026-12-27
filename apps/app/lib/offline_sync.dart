@@ -217,12 +217,9 @@ Future<Turn?> _sendAsk(Api api, Outbox box, OutItem listed) async {
     if (i == null || i.kind != OutKind.ask) return null;
     final id = i.data['id'] as String?;
     if (i.data['phone'] == true && id != null) {
-      // Left with the phone when the app stopped: stop it there first.
-      try {
-        await PhoneClaude.instance.cancel(id);
-      } on PhoneClaudeException {
-        // No phone to stop.
-      }
+      // Left with the phone when the app stopped: stop it there first. While
+      // that fails the phone may still run it, so the PC waits.
+      if (!await PhoneClaude.instance.cancel(id)) return null;
       i = await box.update(i, {'q': i.data['q'], 'id': id});
     }
     final t = await api.ask('${i.data['q']}', const [], id: id);

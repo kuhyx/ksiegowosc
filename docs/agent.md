@@ -98,5 +98,8 @@ local model there. The page on the PC and a phone without that app behave as bef
   does not mean the answer reads the provision correctly.
 - The small model gets three units, cut short. Its answer is shown only when it cites them and every number in it
   (digits or words: amounts, rates, terms) stands in them; else the question waits for the PC.
+  A date is checked as day and month together; numbering of articles and points backs nothing.
+- A question left with the phone when the app stopped is withdrawn there before the PC gets it; until the
+  withdrawal arrives it waits.
 - `run_check` on the books works only on the PC.
 - The phone's prompts are made from `SKILL.md` by `bun apps/server/src/phone-prompt.ts`; a test fails when they drift.

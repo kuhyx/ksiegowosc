@@ -7,6 +7,7 @@ import 'package:ksiegowosc_app/legal/base.dart';
 import 'package:ksiegowosc_app/legal/store.dart';
 import 'package:ksiegowosc_app/offline.dart';
 import 'package:ksiegowosc_app/offline_sync.dart';
+import 'package:ksiegowosc_app/phone/ask.dart';
 import 'package:ksiegowosc_app/push.dart';
 import 'package:ksiegowosc_app/site_app.dart';
 import 'package:ksiegowosc_app/ui/ask_screen.dart';
@@ -35,6 +36,7 @@ class HomeScreen extends StatefulWidget {
     required this.onSignedOut,
     this.packs,
     this.push,
+    this.legal,
     super.key,
   });
 
@@ -44,6 +46,9 @@ class HomeScreen extends StatefulWidget {
 
   /// Phone notes: what is due goes to Android's note with the PC off.
   final PhonePush? push;
+
+  /// The phone's copy of the law; the platform's when not given.
+  final LegalBase? legal;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -61,7 +66,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   late Offline? _was = widget.api.offline.value;
   Timer? _retry;
   late final PackStore _packs = widget.packs ?? platformPackStore();
-  late final LegalBase? _legal = platformLegal();
+  late final LegalBase? _legal = widget.legal ?? platformLegal();
 
   @override
   void initState() {
@@ -119,8 +124,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       wifi: _packs.supported ? _packs.unmetered : null,
       onDue: widget.push?.keepDue,
     );
+    final legal = _legal;
     try {
-      await _legal?.sync(
+      if (legal == null || !await hasClaudePhone()) return;
+      await legal.sync(
         widget.api,
         unmetered: () async => _packs.supported && await _packs.unmetered(),
       );
