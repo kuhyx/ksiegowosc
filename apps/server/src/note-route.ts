@@ -12,8 +12,9 @@ export interface NoteFiles { note: string; phones: string }
 /** Asks one of this server's own GET routes as a signed-in app would. */
 export type Ask = (path: string) => Response | Promise<Response>;
 
-/** Before the session guard: the phone's background check. */
-export function noteRoute(app: Hono, f: NoteFiles | undefined, ask: Ask): void {
+/** Before the session guard: the phone's background check. Each answer to the calendar's question is one line in the
+ *  server's log: the only sign on this PC that the phone does it with the app shut. */
+export function noteRoute(app: Hono, f: NoteFiles | undefined, ask: Ask, log: (line: string) => void = console.log): void {
   const refused = (c: Context) => {
     if (!f) return c.json({ error: "phone notes are off" }, 503);
     const key = /^Bearer (\S+)$/.exec(c.req.header("authorization") ?? "")?.[1];
@@ -22,12 +23,14 @@ export function noteRoute(app: Hono, f: NoteFiles | undefined, ask: Ask): void {
   app.get("/api/note", (c) => refused(c) ?? c.json({ note: readNote(f!.note) }));
   app.get("/api/note/calendar", async (c) => {
     const no = refused(c);
-    if (no) return no;
+    if (no) return log(`phone calendar: ${no.status}`), no;
     c.header("Cache-Control", "no-store");
     // The app's own questions (api.dart, offline_sync.dart), so both make the same events. Half of them would take the
     // other half's events out of the calendar: both, or an error.
     const [due, plan] = await Promise.all([ask("/api/due?days=90"), ask("/api/plan")]);
-    if (!due.ok || !plan.ok) return c.json({ error: "the lists are not ready" }, 503);
+    const ok = due.ok && plan.ok;
+    log(`phone calendar: ${ok ? 200 : 503}`);
+    if (!ok) return c.json({ error: "the lists are not ready" }, 503);
     return c.json({ due: await due.json(), plan: await plan.json() });
   });
 }

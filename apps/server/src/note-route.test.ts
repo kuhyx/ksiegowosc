@@ -38,9 +38,9 @@ test("a phone gets a key, then reads the kept note with it; a wrong or no key is
 test("the phone's key also reads what is due and the plan; with one of them missing it gets neither", async () => {
   const dir = mkdtempSync(join(tmpdir(), "ks-note-")), f = { note: join(dir, "note.json"), phones: join(dir, "phones.json") };
   try {
-    const app = new Hono(), asked: string[] = [];
+    const app = new Hono(), asked: string[] = [], log: string[] = [];
     let plan = 200;
-    noteRoute(app, f, (path) => { asked.push(path); return path === "/api/plan" ? Response.json({ steps: [] }, { status: plan }) : Response.json({ rows: [1] }); });
+    noteRoute(app, f, (path) => { asked.push(path); return path === "/api/plan" ? Response.json({ steps: [] }, { status: plan }) : Response.json({ rows: [1] }); }, (line) => log.push(line));
     phoneRoute(app, f);
     const { key } = await (await app.request("/api/note/phone", { method: "POST" })).json() as { key: string };
     const get = (k: string) => app.request("/api/note/calendar", { headers: { authorization: `Bearer ${k}` } });
@@ -51,6 +51,7 @@ test("the phone's key also reads what is due and the plan; with one of them miss
     expect(asked).toEqual(["/api/due?days=90", "/api/plan"]);
     plan = 500;
     expect((await get(key)).status).toBe(503);
+    expect(log).toEqual(["phone calendar: 401", "phone calendar: 200", "phone calendar: 503"]);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
