@@ -5,6 +5,7 @@ import android.app.Activity
 import android.app.Application
 import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.ListenableWorker.Result
 import androidx.work.WorkInfo
@@ -94,6 +95,34 @@ class NotesTest {
         // The default channel's handler schedules for real.
         call(NoteChannel(activity), "key", mapOf("key" to "K"))
         assertEquals(1, WorkManager.getInstance(context).getWorkInfosForUniqueWork(NoteSchedule.WORK).get().size)
+    }
+
+    @Test
+    fun anUpdateChecksAtOnceWithTheAppShut() {
+        fun now() = WorkManager.getInstance(context).getWorkInfosForUniqueWork(NoteSchedule.NOW).get()
+        val updated = Intent(Intent.ACTION_MY_PACKAGE_REPLACED).setPackage(context.packageName)
+        // Android finds the receiver by the manifest.
+        val found = context.packageManager.queryBroadcastReceivers(updated, 0).map { it.activityInfo.name }
+        assertEquals(listOf(UpdatedReceiver::class.java.name), found)
+        // No key yet, or another broadcast: nothing.
+        UpdatedReceiver().onReceive(context, updated)
+        NoteStore.setKey(context, "K")
+        UpdatedReceiver().onReceive(context, Intent("other"))
+        assertTrue(now().isEmpty())
+        // Once there is a network it asks for the note and for the calendar's list, as nobody has the app open.
+        val seen = mutableListOf<String?>()
+        val server = fakeServer(2, seen)
+        try {
+            NoteStore.setBase(context, "http://127.0.0.1:${server.localPort}")
+            UpdatedReceiver().onReceive(context, updated)
+            assertEquals(WorkInfo.State.ENQUEUED, now().single().state)
+            assertTrue(seen.isEmpty())
+            WorkManagerTestInitHelper.getTestDriver(context)!!.setAllConstraintsMet(now().single().id)
+            assertEquals(WorkInfo.State.SUCCEEDED, now().single().state)
+            assertEquals(2, seen.size)
+        } finally {
+            server.close()
+        }
     }
 
     @Test

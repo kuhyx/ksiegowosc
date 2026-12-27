@@ -68,15 +68,27 @@ object NoteSchedule {
         val req = PeriodicWorkRequestBuilder<NoteCheck>(3, TimeUnit.HOURS)
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .build()
-        val wm = WorkManager.getInstance(c)
-        wm.enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.KEEP, req)
+        WorkManager.getInstance(c).enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.KEEP, req)
         // One check now too, at each start of the app: WorkManager skips a run of the periodic check before its
         // 3 hours are up, so a note kept since the last check shows when you open the app.
-        val now = OneTimeWorkRequestBuilder<NoteCheck>()
-            .setInputData(workDataOf(APP_OPEN to true))
+        now(c, appOpen = true)
+    }
+
+    /** One check as soon as there is a network. With the app shut it brings the calendar up to date too. */
+    fun now(c: Context, appOpen: Boolean) {
+        val req = OneTimeWorkRequestBuilder<NoteCheck>()
+            .setInputData(workDataOf(APP_OPEN to appOpen))
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .build()
-        wm.enqueueUniqueWork(NOW, ExistingWorkPolicy.REPLACE, now)
+        WorkManager.getInstance(c).enqueueUniqueWork(NOW, ExistingWorkPolicy.REPLACE, req)
+    }
+}
+
+/** The app was updated, and is shut: one whole check now, so what the new version writes to the calendar is there
+ *  without the app being opened. A phone with no key yet has nothing to ask. */
+class UpdatedReceiver : BroadcastReceiver() {
+    override fun onReceive(c: Context, i: Intent) {
+        if (i.action == Intent.ACTION_MY_PACKAGE_REPLACED && NoteStore.key(c) != null) NoteSchedule.now(c, appOpen = false)
     }
 }
 

@@ -38,6 +38,12 @@
         </activity>
         <!-- Notes.kt: a note's button (the phone unlocked first); only this app's own notes can reach it. -->
         <receiver android:name=".NoteActReceiver" android:exported="false"/>
+        <!-- Notes.kt: after an update of this app, one check at once with the app shut. Only Android sends this. -->
+        <receiver android:name=".UpdatedReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
+        </receiver>
         <!-- Opener.kt "mail": the PDF a step attaches, lent read-only to the mail app. -->
         <provider
             android:name="androidx.core.content.FileProvider"

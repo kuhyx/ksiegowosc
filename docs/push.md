@@ -38,6 +38,7 @@
 - No other calendar gets them; the calendar app keeps them in step with your Google account itself.
 - The app hands them over again each time it loads the books.
 - With the app shut, the check of each 3 hours does it too, right after the note (`CalendarCheck.kt`).
+- An update of the app runs this check at once (`UpdatedReceiver` in `Notes.kt`).
 - It asks `GET /api/note/calendar` with the phone's key: what is due, and the timeline.
 - Then it runs the app's own code for the events (`calendarJob` in `lib/phone_calendar.dart`) with no screen.
 - So both ways write the same events, and none comes twice.
