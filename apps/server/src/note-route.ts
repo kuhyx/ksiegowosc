@@ -1,7 +1,8 @@
 // Phone notes (docs/push.md), the app fetching them itself:
 //   POST /api/note/phone (signed in): a new key for this phone (tools/provider-export/src/phone-note.ts keeps its hash);
 //   GET /api/note (the key as "Authorization: Bearer"): the note `remind` kept last, or null;
-//   GET /api/note/calendar (the same key): what /api/due and /api/plan say, for the phone's calendar.
+//   GET /api/note/calendar (the same key): what /api/due and /api/plan say, for the phone's calendar;
+//   GET /api/note/calendar/sent (the same key): the phone says how its calendar app got on with Google; only logged.
 // The GETs run in the background on the phone, where no passkey session lives, so they take the key instead and are
 // mounted before the session guard. The key reads the note and these two lists, and nothing else.
 import type { Context, Hono } from "hono";
@@ -32,6 +33,14 @@ export function noteRoute(app: Hono, f: NoteFiles | undefined, ask: Ask, log: (l
     log(`phone calendar: ${ok ? 200 : 503}`);
     if (!ok) return c.json({ error: "the lists are not ready" }, 503);
     return c.json({ due: await due.json(), plan: await plan.json() });
+  });
+  // The calendar app takes the events first and brings them to Google after that: only this says that they are there.
+  app.get("/api/note/calendar/sent", (c) => {
+    const no = refused(c);
+    if (no) return no;
+    const said = ["ran", "signedIn", "waiting", "left", "notices"].map((k) => `${k} ${/^\d{1,6}$/.exec(c.req.query(k) ?? "")?.[0] ?? "?"}`);
+    log(`phone calendar to Google: ${said.join(", ")}`);
+    return c.json({ ok: true });
   });
 }
 

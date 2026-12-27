@@ -41,6 +41,7 @@
 - An update of the app runs this check at once (`UpdatedReceiver` in `Notes.kt`).
 - It asks `GET /api/note/calendar` with the phone's key: what is due, and the timeline.
 - Then it runs the app's own code for the events (`calendarJob` in `lib/phone_calendar.dart`) with no screen.
+- The calendar app brings them to Google right after that, also with no screen. The check waits a minute at most, then tells the server how it went (`GET /api/note/calendar/sent`). The server only logs it: `phone calendar to Google: ran 1, signedIn 1, waiting 0, left 0, notices 0` means that Google has them all.
 - So both ways write the same events, and none comes twice.
 - A step you did, or a duty you paid, goes out; a new one comes in; a changed day moves.
 - With no calendar app on the phone, or one signed with another key, no event is written.
@@ -64,7 +65,7 @@
 - Like each `/api` call, this one needs the passkey session.
 - The server keeps the hash of each key in `~/.local/share/ksiegowosc/phones.json` (mode 0600).
 - The server keeps the 5 last keys, one for each phone or new install.
-- The key can read the note and the list for the calendar (what is due, and the timeline), and no other data.
+- The key can read the note and the list for the calendar (what is due, and the timeline), and no other data. With it the phone also says how its calendar got on with Google.
 - The web app on the PC needs no key.
 
 ## The phone gets the note

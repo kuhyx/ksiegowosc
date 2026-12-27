@@ -1,6 +1,7 @@
 package com.kuhy.ksiegowosc_app
 
 import android.content.Context
+import android.os.Bundle
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.ListenableWorker.Result
 import org.junit.Assert.assertEquals
@@ -64,6 +65,29 @@ class CalendarCheckTest {
         }
         assertEquals(Result.retry(), CalendarCheck.check(context, { _, _ -> throw IOException("offline") }) { _, l -> handed.add(l) })
         assertTrue(handed.isEmpty())
+    }
+
+    private fun ran(at: Long, left: Int = 0) =
+        Bundle().apply { putLong("at", at); putBoolean("signedIn", true); putInt("left", left) }
+
+    @Test
+    fun tellsTheServerHowTheCalendarAppGotOnWithGoogle() {
+        NoteStore.setBase(context, "https://x")
+        NoteStore.setKey(context, "K")
+        fun sent(state: () -> Bundle?): List<String> {
+            asked.clear()
+            assertEquals(Result.success(), CalendarCheck.check(context, { u, k -> asked.add(u to k); answer }, { state() }, 0) { _, _ -> true })
+            return asked.drop(1).map { it.first }
+        }
+        // Its last run is an old one at first, then it ran.
+        var times = 0
+        assertEquals(
+            listOf("https://x/api/note/calendar/sent?ran=1&signedIn=1&waiting=0&left=2&notices=0"),
+            sent { if (times++ < 3) ran(1) else ran(Long.MAX_VALUE, left = 2) },
+        )
+        assertEquals(4, times)
+        assertEquals(listOf("https://x/api/note/calendar/sent?ran=0&signedIn=1&waiting=0&left=0&notices=0"), sent { ran(1) })
+        assertEquals(emptyList<String>(), sent { null })
     }
 
     /** The engine looks the function up by its file and name, so a rename in Dart must reach here. */
