@@ -17,8 +17,8 @@ const base = { months: [], confirms: {}, today: "2026-12-05" as const, firstYear
 
 test("each step still to do has a guide; done ones have none; the bank opens its own list", () => {
   const s = leaveOf({ ...base, points: pts([true, false, true, true, false]) });
-  expect(s.steps.map((x) => x.state)).toEqual(["done", "todo", "done", "done", "todo", "todo", "todo"]);
-  for (const x of s.steps) if (x.state === "todo" && !x.open?.path.includes("bank")) expect(x.guide?.pages.length).toBeGreaterThan(1);
+  expect(s.steps.map((x) => x.state)).toEqual(["done", "todo", "done", "done", "todo", "todo", "todo", "todo", "todo", "todo"]);
+  for (const x of s.steps) if (x.state === "todo" && !x.open?.path.includes("bank")) expect(x.guide?.pages.length).toBeGreaterThan(0);
   expect(s.steps[0]!.guide).toBeUndefined();
   expect(s.steps[4]!.open).toEqual({ label: "Zmiana konta firmowego", path: "/api/bank-switch", title: "Zmiana konta firmowego" });
   // Step 2 is our PIT-36 to send, with its title and the gate's day.
@@ -35,12 +35,12 @@ test("each step still to do has a guide; done ones have none; the bank opens its
 test("after the notice: the last month booked and the app's access; ZUS-PEL only when the provider sends the DRA", () => {
   const s = leaveOf({ ...base, points: pts([true, true, true, true, true]), confirms: { pit36: "2027-03-01", cancelled: "2027-03-10" }, draByAccountant: true });
   expect(s.steps[5]!.lines[0]).toBe("Złożone 10 marca 2027. Biuro księguje jeszcze marzec 2027; dostęp do biura masz do 30 kwietnia 2027.");
-  expect(s.steps[6]!.action?.path).toBe("/api/leave-provider/cleaned");
+  expect(s.steps[6]!.action?.path).toBe("/api/leave-provider/upl1");
   // Sent: the day, no key, no guide.
   expect(s.steps[1]).toMatchObject({ state: "done", lines: ["Wysłany 1 marca 2027."], action: undefined, guide: undefined, links: undefined });
-  expect(s.steps[6]!.guide!.pages.some((p) => p.shot === "ezus-start")).toBe(true);
+  expect(s.steps[7]!.guide!.pages.some((p) => p.shot === "ezus-start")).toBe(true);
   const noPel = leaveOf({ ...base, points: pts([true, true, true, true, true]) });
-  expect(noPel.steps[6]!.guide!.pages.some((p) => p.shot === "ezus-start")).toBe(false);
+  expect(noPel.steps.some((x) => x.guide?.pages.some((p) => p.shot === "ezus-start"))).toBe(false);
   expect(noPel.steps[5]!.action?.path).toBe("/api/leave-provider/cancelled");
 });
 
@@ -71,11 +71,28 @@ test("points not done yet: each has its guide; with no books of the year, step 2
 });
 
 test("the calendar's days: the notice when the PIT-36 can go, or today once 1–5 are done; the clean-up after the provider's last month", () => {
-  const days = (s: ReturnType<typeof leaveOf>) => s.steps.slice(5).map((x) => x.from);
+  const days = (s: ReturnType<typeof leaveOf>) => {
+    const [notice, ...after] = s.steps.slice(5).map((x) => x.from);
+    expect(new Set(after).size).toBe(1); // all that is left after leaving opens on one day
+    return [notice, after[0]];
+  };
   expect(days(leaveOf({ ...base, points: pts([true, false, true, true, true]), pit36: { ...ready, from: "2027-03-01" } }))).toEqual(["2027-03-01", "2027-05-01"]);
   expect(days(leaveOf({ ...base, points: pts([true, false, true, true, true]) }))).toEqual([undefined, undefined]);
   expect(days(leaveOf({ ...base, points: pts([true, true, true, true, false]) }))).toEqual([undefined, undefined]);
   expect(days(leaveOf({ ...base, points: pts([true, true, true, true, true]) }))).toEqual(["2026-12-05", "2027-02-01"]);
   expect(days(leaveOf({ ...base, points: pts([true, true, true, true, true]), confirms: { cancelled: "2027-03-10" } }))).toEqual([undefined, "2027-05-01"]);
   expect(days(leaveOf({ ...base, points: pts([true, true, true, true, true]), confirms: { cancelled: "2027-03-10", cleaned: "2027-05-02" } }))).toEqual([undefined, undefined]);
+});
+
+test("what is left after leaving is cut into steps of a quarter of an hour, each with its own tick; the office's account last", () => {
+  const all = { ...base, points: pts([true, true, true, true, true]), draByAccountant: true };
+  const after = (confirms: Parameters<typeof leaveOf>[0]["confirms"], more = {}) =>
+    leaveOf({ ...all, ...more, confirms }).steps.slice(6).map((s) => [s.title, s.state, s.action?.path.split("/").at(-1)]);
+  const names = ["Po odejściu: odwołaj UPL-1", "Po odejściu: odwołaj ZUS-PEL", "Po odejściu: unieważnij certyfikat biura w KSeF",
+    "Po odejściu: zamknij konto bankowe biura", "Po odejściu: zamknij konto w biurze"];
+  expect(after({ cancelled: "2027-03-10" })).toEqual(names.map((n, i) => [n, "todo", ["upl1", "pel", "ksef", "officeBank", undefined][i]]));
+  expect(after({ cancelled: "2027-03-10", upl1: "2027-05-01", pel: "2027-05-02", ksef: "2027-05-03", officeBank: "2027-05-04" }).at(-1)).toEqual([names[4], "todo", "cleaned"]);
+  // Ticked as a whole, before it was cut: all of it is done.
+  expect(after({ cancelled: "2027-03-10", cleaned: "2027-05-05" }).every(([, state]) => state === "done")).toBe(true);
+  expect(after({ cancelled: "2027-03-10" }, { draByAccountant: false }).map(([n]) => n)).toEqual(names.filter((n) => !n.includes("PEL")));
 });

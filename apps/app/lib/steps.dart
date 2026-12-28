@@ -50,6 +50,7 @@ class FirmStep {
     this.due,
     this.from,
     this.when,
+    this.minutes,
     this.links = const [],
     this.copies = const [],
     this.action,
@@ -82,6 +83,7 @@ class FirmStep {
       due: j['due'] as String?,
       from: j['from'] as String?,
       when: j['when'] as String?,
+      minutes: j['minutes'] as int?,
       lines: [for (final l in (j['lines'] as List<Object?>?) ?? []) '$l'],
       links: [
         for (final l in pairs('links', 'url')) (label: l.label, url: l.value),
@@ -131,6 +133,9 @@ class FirmStep {
   /// Kontrola's timeline (GET /api/plan): its days ("teraz", "do 5.01",
   /// "15.02–30.04"); none: a step of "Odejście od biura".
   final String? when;
+
+  /// How long it takes, worst case; none: the server does not say.
+  final int? minutes;
   final List<String> lines;
   final List<({String label, String url})> links;
   final List<({String label, String value})> copies;

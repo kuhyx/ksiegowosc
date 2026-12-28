@@ -56,8 +56,10 @@ void main() {
     String? from,
     String? due,
     String? when = 'x',
+    int? minutes,
   }) => {
     'title': title,
+    'minutes': minutes,
     'state': state,
     'from': from,
     'due': due,
@@ -67,7 +69,7 @@ void main() {
   final plan = Steps.fromJson({
     'title': 'Kontrola',
     'steps': [
-      step('Spis z natury', from: '2026-12-31', due: '2027-01-05'),
+      step('Spis z natury', from: '2026-12-31', due: '2027-01-05', minutes: 10),
       step('Konto firmowe', from: '2027-01-01'),
       step('Tylko termin', due: '2027-02-01'),
       step('Odwrotnie', from: '2027-03-05', due: '2027-03-01'),
@@ -100,6 +102,7 @@ void main() {
     expect(event.description, startsWith('Czeka na plik JPK z biura.'));
     expect(event.description, contains('2026-12-28'));
     expect(event.description, isNot(contains('Wyślij')));
+    expect(event.description, isNot(contains('Zajmie')));
   });
 
   test('a tax day says from when it can be done', () {
@@ -114,7 +117,7 @@ void main() {
     ).values.single.description;
     expect(
       text('JPK_V7M', '2027-01-25', '2026-12'),
-      startsWith('x\nOd 1.01.2027. Termin: 2027-01-25. Plik'),
+      startsWith('x\nZajmie 10 min.\nOd 1.01.2027. Termin: 2027-01-25. Plik'),
     );
     expect(
       text('ZUS-forms', '2027-03-08', '2027-03'),
@@ -125,7 +128,10 @@ void main() {
       expect(text(kind, '2027-04-30'), contains('Od 15.02.2027. '));
     }
     expect(text('ZUS-health-year', '2027-05-20'), contains('Od 1.05.2027. '));
-    expect(text('inne', '2027-05-20'), startsWith('x\nTermin: '));
+    expect(
+      text('inne', '2027-05-20'),
+      startsWith('x\nZajmie 15 min.\nTermin: '),
+    );
   });
 
   test('an event for each unpaid day and each step with days', () {
@@ -143,14 +149,17 @@ void main() {
     expect(zus.title, 'Zapłać: ZUS 12/2026 1\u00a0234,56 zł');
     expect(
       zus.description,
-      'Składki\nTermin: 2027-01-20. Plik, strona i przelew: '
+      'Składki\nZajmie 5 min.\nTermin: 2027-01-20. Plik, strona i przelew: '
       'Aplikacja > Terminy, dotknij tej pozycji.',
     );
     final jpk = events['due JPK_V7M 2026-12']!;
     expect(jpk.title, 'Wyślij: JPK_V7M 2026-12');
     expect(
       jpk.description,
-      startsWith('Wyślij JPK_V7M za 2026-12 (bez podatku do zapłaty)\n'),
+      startsWith(
+        'Wyślij JPK_V7M za 2026-12 (bez podatku do zapłaty)\n'
+        'Zajmie 10 min.\n',
+      ),
     );
     expect(
       events['due tax-form 2027-02-20']!.title,
@@ -158,6 +167,11 @@ void main() {
     );
     expect(
       events['step Spis z natury']!.description,
+      'x\nZajmie 10 min.\nLinia\nAplikacja > Kontrola.',
+    );
+    // An older server gives no time: none is made up.
+    expect(
+      events['step Konto firmowe']!.description,
       'x\nLinia\nAplikacja > Kontrola.',
     );
     // One whole day each. A step: the first you can act on, not 31.12-5.01;
@@ -200,6 +214,18 @@ void main() {
         step('PIT-36 za 2026', from: '2027-02-15', due: '2027-04-30'),
       ]),
       ['step $form', 'step PIT-11 za 2026', 'step PIT-36 za 2026'],
+    );
+    // PIT-36 in parts: the first one done, the others still stand for the day.
+    const one = 'PIT-36 za 2026, część 1 z 3';
+    const two = 'PIT-36 za 2026, część 2 z 3';
+    expect(
+      keys([
+        step(form, state: 'done', when: null),
+        step('PIT-11 za 2026', state: 'done', when: null),
+        step(one, state: 'done', when: null),
+        step(two, from: '2027-02-15', due: '2027-04-30'),
+      ]),
+      ['step $two'],
     );
     // Done, a step has no days: its duty does not come back.
     expect(

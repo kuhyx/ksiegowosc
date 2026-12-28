@@ -148,7 +148,10 @@
 - `Krok po kroku` walks `Twój e-PIT`, which opens on 15 February.
 - Each page gives the sums to copy: the firm, each month's advance, the ZUS, the result.
 - The last page says how to pay, with the tax micro account, or that a refund comes.
-- `Wysłałem PIT-36` keeps the day (`POST /api/pit36/filed/YYYY`, `pit36-filed.json`).
+- The whole `PIT-36` takes about 45 minutes, so the list has it in 3 parts of 15 minutes (`pit36Parts`): the start and the revenue, the advances and the deductions, the check and the sending.
+- Each part has its own pages of `Krok po kroku`. Parts 1 and 2 end with `Zapisz zmiany`: `Twój e-PIT` keeps a draft, and the next part opens it.
+- `Zrobione` on part 1 or 2 keeps its day (`POST /api/pit36/part/YYYY/N`, `pit36-parts.json`).
+- `Wysłałem PIT-36` is on part 3. It keeps the day (`POST /api/pit36/filed/YYYY`, `pit36-filed.json`), and the three parts are one done step again.
 - From 15 February to 30 April the note of each day says it is ready to send.
 - The code is in `pit36-file.ts` and `pit36-guide.ts`.
 

@@ -25,6 +25,10 @@ test("calendar: only steps to do, by start then due, each under its month; those
     ["Luty 2027", "15.02–1.03", "pit11"], ["Luty 2027", "15.02–30.04", "later"]]);
 });
 
+test("calendar: each step says how long it takes, a quarter of an hour when it has no shorter time of its own", () => {
+  expect(calendar([st("spis", { minutes: 10 }), st("mail")], today).map((s) => s.minutes)).toEqual([10, 15]);
+});
+
 test("planOf: the leave list first, then the year's steps, the bank's next step, the notice and clean-up", () => {
   const leave = list("Odejście", [st("1"), st("2", { from: "2027-02-15" }), st("3"), st("4"), st("5"), st("notice", { from: "2027-02-15" }), st("after")]);
   const p = planOf({ today, leave, yearEnd: list("Koniec roku", [st("mail", { due: "2027-01-05" })]),

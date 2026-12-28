@@ -72,7 +72,7 @@ export function remanentStep(year: number, today: IsoDate, f: { remanent: boolea
     ? { label: "Podpisz w mObywatelu", path: "/api/year-end/remanent/signed", esign: { ...draft, open: MOBYWATEL_SIGN, web: PODPIS_ZAUFANY } }
     : f.remanent ? undefined : { label: "Zrób spis z natury (PDF)", path: "/api/year-end/remanent" };
   return {
-    title: `Spis z natury na 31 grudnia ${year}`, state: done ? "done" : "todo", from: `${year}-12-31`, due: deadline(`${year + 1}-01-05`),
+    title: `Spis z natury na 31 grudnia ${year}`, state: done ? "done" : "todo", from: `${year}-12-31`, minutes: 10, due: deadline(`${year + 1}-01-05`),
     lines: [
       "Firma na KPiR musi zrobić spis z natury (remanent) na koniec każdego roku, także bez towarów: § 20 ust. 1 rozporządzenia o KPiR z 6 września 2025 r. (Dz.U. 2025 poz. 1299) i art. 24 ust. 2 ustawy o PIT.",
       "Nie masz towarów ani materiałów, więc wystarczy spis zerowy: wartość 0,00 zł. Aplikacja przygotowuje go sama od 1 grudnia; podpisujesz go od 31 grudnia, bo to stan na ten dzień.",

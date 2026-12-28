@@ -17,6 +17,7 @@ import { adeOf, adeStep } from "./ade-step";
 import { type CeidgForm, type CeidgNow, ceidgForm, ceidgNow, looksLikeJwt, readCeidgToken, saveCeidgToken } from "./ceidg";
 import type { PublicAde } from "./ceidg-public";
 import { pit11Route, pit11Step } from "./pit11-step";
+import { pit36Parts, readParts } from "./pit36-file";
 import { zl } from "./pit36-route";
 import { CEIDG_CHANGE, mbankBooksPages, ryczaltGuide } from "./ryczalt-guide";
 import type { Mail } from "./smtp";
@@ -69,7 +70,7 @@ export interface YearEndFacts {
   unsent?: string | null;
   /** accountant.json: the accountant's e-mail and when the year-end one went (accountant.ts). */
   accountant?: Accountant;
-  pit36?: Step | null;
+  pit36?: Step[];
 }
 
 const two = (xs: string[]) => [...new Set(xs)].sort().join(", ");
@@ -161,7 +162,7 @@ export function yearEndOf(d: YearEndData, today: IsoDate, f: YearEndFacts): Step
   const steps = [kpir ? remanentStep(year, today, { ...f, sent: f.accountant?.spis[String(year)] }) : null, documentsStep(d, year, today, f), pkdStep(f), adeStep({ ...f, today }), formStep(d, year),
     accountantStep(d, year, today, { pkd: f.now?.pkd || f.form?.pkd, pkdYear: f.now?.pkdYear, ade: adeOf(f),
       ...(!f.now && !f.publicAde?.ade && f.mailAde?.active ? { adeActive: f.mailAde.active } : {}),
-      ...(f.form?.adeAsked ? { adeAsked: f.form.date } : {}) }, f.accountant ?? { email: null, mailed: {}, spis: {} }), pit11Step(d.settings, year), f.pit36 ?? null]
+      ...(f.form?.adeAsked ? { adeAsked: f.form.date } : {}) }, f.accountant ?? { email: null, mailed: {}, spis: {} }), pit11Step(d.settings, year), ...(f.pit36 ?? [])]
     .filter((s): s is Step => s !== null);
   return {
     title: `Koniec roku ${year}`,
@@ -202,7 +203,8 @@ export function yearEndRoute(app: Hono, x: YearEndDeps): void {
     }
     f.box = x.adeBox?.();
     f.check = x.adeCheck?.state();
-    f.pit36 = x.pit36?.(d, year, today);
+    const pit36 = x.pit36?.(d, year, today);
+    if (pit36) f.pit36 = pit36Parts(pit36, year, readParts(x.config)[year] ?? {});
     ade = adeOf(f);
     return c.json(yearEndOf(d, today, f));
   });

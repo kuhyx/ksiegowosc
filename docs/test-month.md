@@ -96,11 +96,12 @@ bun tools/test-month/src/gate-cli.ts confirm bank      # the firm keeps a bank a
 - Steps 1 to 5 are the points of the gate.
 - The bank step opens the list `Zmiana konta firmowego`.
 - Step 6 is the notice to the provider.
-- Step 7 is what you do once the provider is gone.
+- The steps from 7 on are what you do once the provider is gone, each 15 minutes or less: take back `UPL-1`, take back `ZUS-PEL` (only when the provider files your `DRA`), cancel its `KSeF` certificate, close its bank account, close your account with it.
+- The last of them gets its key once the others are done. An older `gate.json` with only `cleaned` counts as all done.
 - The app notes the day of a key tap in `~/.config/ksiegowosc/gate.json`, as `gate-cli.ts confirm` does.
-- Step 2 is the step `PIT-36 za YYYY` of `Koniec roku` (`apps/server/src/pit36-file.ts`).
+- Step 2 is the step `PIT-36 za YYYY` of `Koniec roku` (`apps/server/src/pit36-file.ts`), here as one step, not in its 3 parts.
 - Its key `Wysłałem PIT-36` notes the day in `gate.json` too, for the first year.
-- The other keys are `Złożyłem wypowiedzenie` and `Wszystko zrobione`.
+- The other keys are `Złożyłem wypowiedzenie`, and `Zrobione` on each step after it.
 
 ## We file the PIT-36 ourselves
 

@@ -42,6 +42,9 @@ export interface Step {
   state: "done" | "todo" | "info";
   /** From when you can do it (none: now); the calendar (plan-route.ts) sorts by it. */
   from?: IsoDate;
+  /** How long it takes, worst case (none: 15, plan-route.ts). Never more: that is what an office day has for a task, so
+   * a longer one is cut into steps with a tick each. */
+  minutes?: number;
   due?: IsoDate;
   lines: string[];
   links?: StepLink[];

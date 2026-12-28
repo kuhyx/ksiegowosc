@@ -27,6 +27,18 @@ String _dueTitle(DueRow r) {
       : 'Termin: $name';
 }
 
+/// The line that the owner's Tasks app and universal-todo-lock plan a day by.
+String _takes(int minutes) => 'Zajmie $minutes min.';
+
+/// How long [r] takes, worst case: a transfer, a file to send, or a form to
+/// fill in. The year's PIT is the long one; Kontrola has it in parts.
+int _minutes(DueRow r) => switch (r.kind) {
+  'ZUS' || 'VAT' || 'PIT-5' || 'PIT-5L' => 5,
+  'JPK_V7M' => 10,
+  'PIT-28' || 'PIT-36' || 'PIT-36L' => 45,
+  _ => 15,
+};
+
 /// What the event says. universal-todo-lock skips a task with a line that
 /// starts with "Czeka na".
 String _dueText(DueRow r) => switch (r.waits) {
@@ -35,7 +47,8 @@ String _dueText(DueRow r) => switch (r.waits) {
         'Gdy przyjdzie, zrób to do ${r.date}: '
         'Aplikacja > Terminy, dotknij tej pozycji.',
   null =>
-    '${pl(r.what)}\n${_firstText(r)}Termin: ${r.date}. '
+    '${pl(r.what)}\n${_takes(_minutes(r))}\n'
+        '${_firstText(r)}Termin: ${r.date}. '
         'Plik, strona i przelew: '
         'Aplikacja > Terminy, dotknij tej pozycji.',
 };
@@ -113,7 +126,12 @@ Map<String, CalendarEvent> calendarEvents(DueList due, Steps? plan) => {
       stepKey(s): CalendarEvent.allDay(
         title: s.title,
         day: day,
-        description: [s.when!, ...s.lines, 'Aplikacja > Kontrola.'].join('\n'),
+        description: [
+          s.when!,
+          if (s.minutes case final minutes?) _takes(minutes),
+          ...s.lines,
+          'Aplikacja > Kontrola.',
+        ].join('\n'),
       ),
 };
 

@@ -35,7 +35,7 @@ export function calendar(steps: Step[], today: IsoDate): PlanStep[] {
     .sort((a, b) => start(a).localeCompare(start(b)) || (a.due ?? "9").localeCompare(b.due ?? "9"))
     .map((s) => {
       const d = start(s);
-      return { ...s, group: d === today ? "Teraz" : `${MONTHS[Number(d.slice(5, 7))]} ${d.slice(0, 4)}`, when: whenOf(s, today) };
+      return { ...s, minutes: s.minutes ?? 15, group: d === today ? "Teraz" : `${MONTHS[Number(d.slice(5, 7))]} ${d.slice(0, 4)}`, when: whenOf(s, today) };
     });
 }
 

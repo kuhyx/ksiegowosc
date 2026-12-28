@@ -2,7 +2,7 @@
 // the cutover gate (tools/test-month gate.ts), then the notice to the provider and the clean-up after it. Each step still to
 // do has a "Krok po kroku" guide: photos of public pages (guide-pictures.ts: the provider's help, e-Urząd Skarbowy, eZUS,
 // KSeF) and schematic screens for what is behind a login. The bank point opens "Zmiana konta firmowego" itself.
-// POST /api/leave-provider/<pit36|cancelled|cleaned>: notes today in gate.json, as `gate-cli.ts confirm` does.
+// POST /api/leave-provider/<pit36|cancelled|upl1|pel|ksef|officeBank|cleaned>: notes today in gate.json, as `gate-cli.ts confirm` does.
 // Step 2 is your own PIT-36 (pit36-file.ts, "Wysłałem PIT-36" goes to /api/pit36/filed). The calendar assumes a notice of
 // one month to the month's end and access until the end of the next one: check your provider's terms.
 // Session only, never cached.
@@ -10,7 +10,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import type { Hono } from "hono";
 import { type IsoDate, addMonths, periodOf } from "@ksiegowosc/domain";
 import { type Confirms, cleanStreak } from "@ksiegowosc/test-month/gate";
-import { PROVIDER_APP, type LeaveFacts, cancelGuide, cleanupGuide, lastDay, monthName, monthsGuide, term } from "./leave-guides";
+import { PROVIDER_APP, type LeaveFacts, cancelGuide, cleanupGuides, lastDay, monthName, monthsGuide, term } from "./leave-guides";
 import { type Step, type Steps, plDate } from "./steps";
 
 export type { LeaveFacts };
@@ -20,6 +20,22 @@ export interface LeaveDeps {
   /** gate.json, the days you noted by hand (tools/test-month gate-cli.ts CONFIRMS). */
   confirms: string;
   today: () => IsoDate;
+}
+
+/** What is left once the office is gone: each part a step of its own, so that none is longer than a quarter of an hour.
+ *  The office's account goes last; it can only be ticked after the others, so with `cleaned` all of them are done. */
+function afterLeaving(f: LeaveFacts, c: Confirms, last: string | undefined, from: IsoDate | undefined): Step[] {
+  const parts = [["upl1", "odwołaj UPL-1"], ...(f.draByAccountant ? [["pel", "odwołaj ZUS-PEL"]] : []), ["ksef", "unieważnij certyfikat biura w KSeF"],
+    ["officeBank", "zamknij konto bankowe biura"], ["cleaned", "zamknij konto w biurze"]] as ["upl1" | "pel" | "ksef" | "officeBank" | "cleaned", string][];
+  const guides = cleanupGuides(), rest = parts.some(([k]) => k !== "cleaned" && !c[k]);
+  return parts.map(([key, what]) => {
+    const title = `Po odejściu: ${what}`, done = c[key] ?? c.cleaned;
+    if (done) return { title, state: "done", lines: [`Zrobione ${plDate(done)}.`] };
+    return { title, state: "todo", ...(from ? { from } : {}), guide: guides[key],
+      lines: [last ? `Po ${plDate(lastDay(addMonths(last, 1)))}, gdy biuro złoży deklaracje za ${monthName(last)}.` : "Po końcu umowy z biurem.",
+        ...(key === "cleaned" && rest ? ["Na końcu, po pozostałych krokach."] : [])],
+      ...(c.cancelled && !(key === "cleaned" && rest) ? { action: { label: "Zrobione", path: `/api/leave-provider/${key}` } } : {}) };
+  });
 }
 
 export function leaveOf(f: LeaveFacts): Steps {
@@ -65,11 +81,7 @@ export function leaveOf(f: LeaveFacts): Steps {
           "Wypowiedzenie trwa miesiąc; miesiąc, w którym je złożysz, biuro księguje jako ostatni."],
       ...(c.cancelled ? {} : { guide: cancelGuide(f), links: [{ label: "Otwórz biuro", url: PROVIDER_APP }],
         ...(gateOk ? { action: { label: "Złożyłem wypowiedzenie", path: "/api/leave-provider/cancelled" } } : {}) }) },
-    { title: "Po odejściu: pełnomocnictwa, KSeF, konto biura", state: st(!!c.cleaned), ...(c.cleaned || !cleanFrom ? {} : { from: cleanFrom }),
-      lines: c.cleaned ? [`Zrobione ${plDate(c.cleaned)}.`] : [
-        last ? `Po ${plDate(lastDay(addMonths(last, 1)))}, gdy biuro złoży deklaracje za ${monthName(last)}:` : "Po końcu umowy z biurem:",
-        `odwołaj UPL-1 (urząd skarbowy)${f.draByAccountant ? ", ZUS-PEL (ZUS)" : ""}, unieważnij certyfikat biura w KSeF, zamknij konto bankowe biura i konto w biurze.`],
-      ...(c.cleaned ? {} : { guide: cleanupGuide(f), ...(c.cancelled ? { action: { label: "Wszystko zrobione", path: "/api/leave-provider/cleaned" } } : {}) }) },
+    ...afterLeaving(f, c, last, cleanFrom),
   ];
   const n = steps.filter((s) => s.state === "done").length;
   return {
@@ -91,7 +103,8 @@ export function leaveRoute(app: Hono, d: LeaveDeps | undefined): void {
       return c.json({ error: (e as Error).message }, 400);
     }
   });
-  const SAID = { pit36: "Zapisane: PIT-36 wysłany.", cancelled: "Zapisane: wypowiedzenie złożone.", cleaned: "Zapisane: wszystko po odejściu od biura zrobione." };
+  const SAID = { pit36: "Zapisane: PIT-36 wysłany.", cancelled: "Zapisane: wypowiedzenie złożone.", upl1: "Zapisane: UPL-1 odwołane.", pel: "Zapisane: ZUS-PEL odwołane.",
+    ksef: "Zapisane: certyfikat biura unieważniony.", officeBank: "Zapisane: konto bankowe biura zamknięte.", cleaned: "Zapisane: wszystko po odejściu od biura zrobione." };
   app.post("/api/leave-provider/:what", (c) => {
     const what = c.req.param("what") as keyof typeof SAID;
     if (!Object.hasOwn(SAID, what)) return c.json({ error: "Nie ma takiego kroku." }, 404);

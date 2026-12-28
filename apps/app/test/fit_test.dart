@@ -120,7 +120,7 @@ class FullServer extends FakeServer {
             st('done', 'Test odtworzenia kopii w ostatnich 40 dniach'),
             st('todo', 'Konto firmy zostaje po odejściu z biura'),
             st('todo', 'Wypowiedzenie umowy z biurem'),
-            st('todo', 'Po odejściu: pełnomocnictwa, KSeF, konto biura'),
+            st('todo', 'Po odejściu: unieważnij certyfikat biura w KSeF'),
             st(
               '31.12–5.01',
               'Spis z natury na 31 grudnia 2026',
@@ -142,14 +142,14 @@ class FullServer extends FakeServer {
             ),
             st(
               '15.02–30.04',
-              'PIT-36 za 2026',
+              'PIT-36 za 2026, część 2 z 3: zaliczki i odliczenia',
               from: '2027-02-15',
               due: '2027-04-30',
             ),
             st('od 1.03', 'Wypowiedzenie umowy z biurem', from: '2027-03-01'),
             st(
               'od 1.04',
-              'Po odejściu: pełnomocnictwa, KSeF, konto biura',
+              'Po odejściu: unieważnij certyfikat biura w KSeF',
               from: '2027-04-01',
             ),
           ],

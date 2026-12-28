@@ -78,8 +78,10 @@ export function cancelGuide(f: LeaveFacts): Guide {
   ] };
 }
 
-export function cleanupGuide(f: LeaveFacts): Guide {
-  return { label: "Krok po kroku", pages: [
+/** What is left once the office is gone, a guide for each part. */
+export function cleanupGuides(): Record<"upl1" | "pel" | "ksef" | "officeBank" | "cleaned", Guide> {
+  const guide = (...pages: Guide["pages"]): Guide => ({ label: "Krok po kroku", pages });
+  return { upl1: guide(
     { title: "Pełnomocnictwo w urzędzie skarbowym", shot: "eus-start", links: [{ label: "e-Urząd Skarbowy", url: EUS }], lines: [
       "Biuro wysyła deklaracje na podstawie pełnomocnictwa UPL-1. Po końcu umowy je odwołaj.",
       "Zaloguj się do e-Urzędu Skarbowego (mObywatel, profil zaufany albo bank)."] },
@@ -90,25 +92,28 @@ export function cleanupGuide(f: LeaveFacts): Guide {
       mock: mock("e-Urząd Skarbowy > Dokumenty > Złóż dokument", { kind: "field", label: "Szukaj formularza", value: "OPL-1" },
         { kind: "choice", label: "Odwołuję pełnomocnictwo", on: true, mark: true }, { kind: "button", label: "Podpisz i wyślij" }) },
     { title: "Instrukcja biura", shot: "provider-opl1", lines: ["To samo krok po kroku w pomocy biura."] },
-    ...(f.draByAccountant ? [
+    ), pel: guide(
       { title: "Pełnomocnictwo w ZUS", shot: "ezus-start", links: [{ label: "eZUS", url: EZUS }], lines: [
         "Biuro wysyła Twoje DRA na podstawie pełnomocnictwa ZUS-PEL. Odwołaj je po ostatniej DRA od biura.",
         "Zaloguj się do eZUS. Pełnomocnictwo widać na stronie spraw płatnika."] },
       { title: "Odwołaj ZUS-PEL", lines: [SCHEMAT("eZUS"),
         "Potem usuń z ~/.config/ksiegowosc/tax.json wiersz \"draFiledBy\": wtedy aplikacja sama przygotuje i wyśle DRA."],
         mock: mock("eZUS > Sprawy płatnika > Pełnomocnictwa", { kind: "text", label: "ZUS-PEL: biuro rachunkowe" },
-          { kind: "button", label: "Odwołaj pełnomocnictwo", mark: true }) }] : []),
+          { kind: "button", label: "Odwołaj pełnomocnictwo", mark: true }) },
+    ), ksef: guide(
     { title: "Certyfikat biura w KSeF", shot: "ksef-start", links: [{ label: "Aplikacja Podatnika KSeF", url: KSEF }], lines: [
       "Biuro łączy się z KSeF własnym certyfikatem, zrobionym przez profil zaufany. Po odejściu go unieważnij.",
       "Najpierw sprawdź, że aplikacja wysyła już faktury do prawdziwego KSeF (ksiegowosc go-live status)."] },
     { title: "Unieważnij certyfikat", lines: [SCHEMAT("KSeF")],
       mock: mock("KSeF > Certyfikaty", { kind: "text", label: "Certyfikat: biuro" }, { kind: "button", label: "Unieważnij", mark: true }) },
+    ), officeBank: guide(
     { title: "Konto bankowe biura", shot: "provider-bank-close", lines: [
       "Sprawdź w pomocy biura, jak zamknąć to konto i na jakich warunkach.",
       "Przygotuj numer nowego konta na resztę pieniędzy i zamknij wszystko, co jest powiązane ze starym."] },
+    ), cleaned: guide(
     { title: "Konto w biurze", shot: "provider-close", lines: [
       "Na końcu, gdy masz już wszystkie pliki: w ustawieniach biura zamknij konto.",
       "To usuwa dane w biurze. Aplikacja trzyma swoje archiwum i kopie zapasowe.",
-      "Gdy wszystko zrobione, wróć tutaj i dotknij „Wszystko zrobione”."] },
-  ] };
+      "Gdy wszystko zrobione, wróć tutaj i dotknij „Zrobione”."] },
+  ) };
 }

@@ -16,7 +16,7 @@ export interface TestRun { period: Period; when: string; ok: boolean }
 export interface RestoreRun { when: string; files: number; missing: number }
 /** Days you noted by hand: the PIT-36 compared, the bank account kept; then the notice to the provider and the clean-up after it
  * (the app's "Odejście od biura", apps/server/src/leave-route.ts). */
-export interface Confirms { pit36?: IsoDate; bank?: IsoDate; cancelled?: IsoDate; cleaned?: IsoDate }
+export interface Confirms { pit36?: IsoDate; bank?: IsoDate; cancelled?: IsoDate; upl1?: IsoDate; pel?: IsoDate; ksef?: IsoDate; officeBank?: IsoDate; cleaned?: IsoDate }
 export interface GatePoint { n: number; what: string; ok: boolean; optional?: boolean; detail: string }
 
 export const NOT_IN_PROVIDER = "not in the provider";
