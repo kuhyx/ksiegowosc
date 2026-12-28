@@ -179,6 +179,54 @@ void main() {
     expect(calendarEvents(due, null), hasLength(3));
   });
 
+  test('a duty with a step of its own is there once, as the step', () {
+    final rows = DueList.fromJson({
+      'today': '2027-01-31',
+      'rows': [
+        {'date': '2027-02-22', 'kind': 'tax-form', 'what': 'w'},
+        {'date': '2027-03-01', 'kind': 'PIT-11', 'what': 'w'},
+        {'date': '2027-04-30', 'kind': 'PIT-36', 'what': 'w'},
+      ],
+    });
+    Iterable<String> keys(List<Map<String, Object?>> steps) => calendarEvents(
+      rows,
+      Steps.fromJson({'title': 'Kontrola', 'steps': steps}),
+    ).keys;
+    const form = 'Forma opodatkowania w 2027: ryczałt';
+    expect(
+      keys([
+        step(form, from: '2027-01-01', due: '2027-02-22'),
+        step('PIT-11 za 2026', from: '2027-02-15', due: '2027-03-01'),
+        step('PIT-36 za 2026', from: '2027-02-15', due: '2027-04-30'),
+      ]),
+      ['step $form', 'step PIT-11 za 2026', 'step PIT-36 za 2026'],
+    );
+    // Done, a step has no days: its duty does not come back.
+    expect(
+      keys([
+        step('Forma opodatkowania w 2027', state: 'done', when: null),
+        step('PIT-11 za 2026', state: 'done', when: null),
+        step('PIT-36 za 2026', state: 'done', when: null),
+      ]),
+      isEmpty,
+    );
+    // Another year, another form, or a step that is not in the calendar: the
+    // day stays.
+    expect(
+      keys([
+        step('Forma opodatkowania w 2026', state: 'done', when: null),
+        step('PIT-11 za 2026', when: null),
+        step('PIT-36L za 2026', state: 'done', when: null),
+        step('PIT-36 za 2025', state: 'done', when: null),
+      ]),
+      [
+        'due tax-form 2027-02-22',
+        'due PIT-11 2027-03-01',
+        'due PIT-36 2027-04-30',
+      ],
+    );
+  });
+
   /// Answers both channels: the calendar app takes the events when [taken].
   List<String> android({required bool taken}) {
     final calls = <String>[];

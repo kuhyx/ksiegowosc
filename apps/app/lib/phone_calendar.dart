@@ -72,14 +72,36 @@ String dueKey(DueRow r) => 'due ${r.kind} ${r.period ?? r.date}';
 /// The key of a step of Kontrola, as [dueKey].
 String stepKey(FirmStep s) => 'step ${s.title}';
 
+final _yearly = RegExp(r'^(.+?) (za|w) (\d{4})\b');
+
+/// Whether [s] is the step of Kontrola for the duty [r]: "PIT-11 za 2026" and
+/// "Forma opodatkowania w 2027: ryczałt" are, for their days in 2027.
+bool _isFor(FirmStep s, DueRow r) {
+  final m = _yearly.firstMatch(s.title);
+  if (m == null || m[1] != dutyTitle(r.kind, r.period)) return false;
+  final year = int.parse(m[3]!) + (m[2] == 'za' ? 1 : 0);
+  return DateTime.tryParse(r.date)?.year == year;
+}
+
+/// The day of [s] in the calendar; null when it is not in there.
+DateTime? _stepDay(FirmStep s) => s.when != null && s.state == StepMark.todo
+    ? DateTime.tryParse(s.from ?? s.due ?? '')
+    : null;
+
+bool _hasStep(DueRow r, Steps? plan) => (plan?.steps ?? const <FirmStep>[]).any(
+  (s) => _isFor(s, r) && (s.state == StepMark.done || _stepDay(s) != null),
+);
+
 /// The events of the calendar: one per tax or ZUS day not paid, one per step
-/// to do that has days. The keys stay the same from load to load, so a change
-/// updates the event. Each is one day: the first on which you can act (a
-/// step's first day, or its due day when it has none; a tax day itself); the
-/// step's span stays in the text, its first line: no long events across days.
+/// to do that has days. A duty with a step of its own is in there once, as the
+/// step, which says how; with the step done, not at all.
+/// The keys stay the same from load to load, so a change updates the event.
+/// Each is one day: the first on which you can act (a step's first day, or its
+/// due day when it has none; a tax day itself); the step's span stays in the
+/// text, its first line: no long events across days.
 Map<String, CalendarEvent> calendarEvents(DueList due, Steps? plan) => {
   for (final r in due.rows)
-    if (!r.done)
+    if (!r.done && !_hasStep(r, plan))
       if (DateTime.tryParse(r.date) case final day?)
         dueKey(r): CalendarEvent.allDay(
           title: _dueTitle(r),
@@ -87,17 +109,12 @@ Map<String, CalendarEvent> calendarEvents(DueList due, Steps? plan) => {
           description: _dueText(r),
         ),
   for (final s in plan?.steps ?? const <FirmStep>[])
-    if (s.when != null && s.state == StepMark.todo)
-      if (DateTime.tryParse(s.from ?? s.due ?? '') case final day?)
-        stepKey(s): CalendarEvent.allDay(
-          title: s.title,
-          day: day,
-          description: [
-            s.when!,
-            ...s.lines,
-            'Aplikacja > Kontrola.',
-          ].join('\n'),
-        ),
+    if (_stepDay(s) case final day?)
+      stepKey(s): CalendarEvent.allDay(
+        title: s.title,
+        day: day,
+        description: [s.when!, ...s.lines, 'Aplikacja > Kontrola.'].join('\n'),
+      ),
 };
 
 /// Where [calendarJob] gets its lists and says that it is done.

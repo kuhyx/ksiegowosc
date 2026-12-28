@@ -32,6 +32,7 @@
 - The phone app hands each step of `Kontrola`'s timeline that has days to the owner's own calendar app ([`google-calendar-client`](https://github.com/kuhyx/google-calendar-client)), as a one-day event on the first day you can act on it (the spis of `31.12–5.01` on 31.12); the whole span is the first line of its text.
 - A tax or ZUS day stays on its last day. Its text says from when you can do it: `Od 1.01.2027.` (`firstDay`). The owner's task list sorts by that day.
 - It hands over each ZUS, PIT and VAT day not paid too, on its day.
+- A duty that has a step of its own (`PIT-11`, `PIT-36`, the form of taxation) is there once, as the step. Once the step is done, it is not there at all.
 - Such an event says `Zapłać` only with a sum to pay; a `JPK` with 0 zł says `Wyślij`.
 - While the accountant's `JPK` file has not come, there is nothing to do: the event says `Czeka na plik JPK z biura`.
 - A `JPK` file of your own in Dokumenty firmy counts as well: then the event says `Wyślij`.
