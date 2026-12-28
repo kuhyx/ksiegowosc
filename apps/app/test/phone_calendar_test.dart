@@ -102,6 +102,32 @@ void main() {
     expect(event.description, isNot(contains('Wyślij')));
   });
 
+  test('a tax day says from when it can be done', () {
+    String text(String kind, String date, [String? period]) => calendarEvents(
+      DueList(
+        today: '2026-12-28',
+        rows: [
+          DueRow(date: date, kind: kind, what: 'x', check: '', period: period),
+        ],
+      ),
+      null,
+    ).values.single.description;
+    expect(
+      text('JPK_V7M', '2027-01-25', '2026-12'),
+      startsWith('x\nOd 1.01.2027. Termin: 2027-01-25. Plik'),
+    );
+    expect(
+      text('ZUS-forms', '2027-03-08', '2027-03'),
+      contains('Od 1.03.2027'),
+    );
+    expect(text('tax-form', '2027-02-22'), contains('Od 1.01.2027. '));
+    for (final kind in ['PIT-11', 'PIT-28', 'PIT-36', 'PIT-36L']) {
+      expect(text(kind, '2027-04-30'), contains('Od 15.02.2027. '));
+    }
+    expect(text('ZUS-health-year', '2027-05-20'), contains('Od 1.05.2027. '));
+    expect(text('inne', '2027-05-20'), startsWith('x\nTermin: '));
+  });
+
   test('an event for each unpaid day and each step with days', () {
     final events = calendarEvents(due, plan);
     expect(events.keys, [

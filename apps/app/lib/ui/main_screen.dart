@@ -9,12 +9,12 @@ import 'package:ksiegowosc_app/site_app.dart';
 import 'package:ksiegowosc_app/taxes.dart';
 import 'package:ksiegowosc_app/ui/files_screen.dart';
 import 'package:ksiegowosc_app/ui/firm_screen.dart';
+import 'package:ksiegowosc_app/ui/firm_steps.dart';
 import 'package:ksiegowosc_app/ui/invoice_draft_screen.dart';
 import 'package:ksiegowosc_app/ui/loader.dart';
 import 'package:ksiegowosc_app/ui/official_screen.dart';
 import 'package:ksiegowosc_app/ui/parts.dart';
 import 'package:ksiegowosc_app/ui/start_screen.dart';
-import 'package:ksiegowosc_app/ui/steps_screen.dart';
 import 'package:ksiegowosc_app/ui/taxes_card.dart';
 import 'package:material_ui/material_ui.dart';
 

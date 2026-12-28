@@ -35,8 +35,34 @@ String _dueText(DueRow r) => switch (r.waits) {
         'Gdy przyjdzie, zrób to do ${r.date}: '
         'Aplikacja > Terminy, dotknij tej pozycji.',
   null =>
-    '${pl(r.what)}\nTermin: ${r.date}. Plik, strona i przelew: '
+    '${pl(r.what)}\n${_firstText(r)}Termin: ${r.date}. '
+        'Plik, strona i przelew: '
         'Aplikacja > Terminy, dotknij tej pozycji.',
+};
+
+/// The first day on which you can do [r]: a month's duty once that month is
+/// over, a year's form once the office takes it. Null when nothing says so.
+DateTime? firstDay(DueRow r) {
+  if (r.period case final period?) {
+    final month = DateTime.tryParse('$period-01');
+    if (month == null || r.kind == 'ZUS-forms') return month;
+    return DateTime(month.year, month.month + 1);
+  }
+  final year = DateTime.tryParse(r.date)?.year;
+  if (year == null) return null;
+  return switch (r.kind) {
+    'tax-form' => DateTime(year),
+    'PIT-11' || 'PIT-28' || 'PIT-36' || 'PIT-36L' => DateTime(year, 2, 15),
+    'ZUS-health-year' => DateTime(year, 5),
+    _ => null,
+  };
+}
+
+/// "Od 1.01.2027. ": the owner's Tasks app and universal-todo-lock read the
+/// first day from it, as the event itself is on the last one.
+String _firstText(DueRow r) => switch (firstDay(r)) {
+  final day? => 'Od ${day.day}.${'${day.month}'.padLeft(2, '0')}.${day.year}. ',
+  null => '',
 };
 
 /// The key of a tax or ZUS day in the calendar. The owner's Tasks app sends it

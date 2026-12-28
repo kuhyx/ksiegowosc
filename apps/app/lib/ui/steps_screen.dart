@@ -12,7 +12,6 @@ import 'package:ksiegowosc_app/mail.dart';
 import 'package:ksiegowosc_app/official.dart';
 import 'package:ksiegowosc_app/phone_calendar.dart';
 import 'package:ksiegowosc_app/pl.dart';
-import 'package:ksiegowosc_app/site_app.dart';
 import 'package:ksiegowosc_app/steps.dart';
 import 'package:ksiegowosc_app/ui/browse_step.dart';
 import 'package:ksiegowosc_app/ui/esign_dialog.dart';
@@ -109,34 +108,6 @@ Future<void> openSteps(
   ),
 );
 
-/// Moja firma's app bar: the year-end list and the move to your own firm
-/// account.
-List<Widget> firmSteps(Api api, VoidCallback onSignedOut) => [
-  Builder(
-    builder: (context) => IconButton(
-      tooltip: 'Koniec roku',
-      icon: const Icon(Icons.event_available),
-      onPressed: () =>
-          openSteps(context, api, '/api/year-end', 'Koniec roku', onSignedOut),
-    ),
-  ),
-  // The move to another bank is not part of the browser build.
-  if (!siteApp)
-    Builder(
-      builder: (context) => IconButton(
-        tooltip: 'Zmiana konta firmowego',
-        icon: const Icon(Icons.account_balance),
-        onPressed: () => openSteps(
-          context,
-          api,
-          '/api/bank-switch',
-          'Zmiana konta firmowego',
-          onSignedOut,
-        ),
-      ),
-    ),
-];
-
 class _StepsScreenState extends State<StepsScreen> with WidgetsBindingObserver {
   late Future<Steps> _steps = _fetch();
 
@@ -144,6 +115,8 @@ class _StepsScreenState extends State<StepsScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // With no list the screen says why, and the key waits for the next one.
+    if (widget.compact) _steps.then(_openAsked).ignore();
   }
 
   @override
@@ -183,13 +156,6 @@ class _StepsScreenState extends State<StepsScreen> with WidgetsBindingObserver {
 
   /// Kontrola: the step asked for ([StepsScreen.todo]).
   FirmStep? _asked;
-
-  @override
-  void initState() {
-    super.initState();
-    // With no list the screen says why, and the key waits for the next one.
-    if (widget.compact) _steps.then(_openAsked).ignore();
-  }
 
   void _openAsked(Steps s) {
     final key = widget.todo?.value;
