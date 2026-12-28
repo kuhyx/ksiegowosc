@@ -9,7 +9,7 @@ import { type DueRow, dueRows, openRows, toPay } from "@ksiegowosc/provider-expo
 import { type PayIds, payIds } from "@ksiegowosc/provider-export/pay";
 import { SCHEME, readAccountant, zusChange } from "./accountant";
 import type { Data } from "./app";
-import { type JpkMail, type JpkMailDeps, type JpkUpo, askAgain, jpkMailKnown, jpkMailNow, jpkSubject, jpkUpo } from "./jpk-mail";
+import { type JpkMail, type JpkMailDeps, type JpkUpo, askAgain, jpkMailFresh, jpkMailKnown, jpkSubject, jpkUpo } from "./jpk-mail";
 import { pit11Step } from "./pit11-step";
 import { withQr } from "./qr";
 import { formStep } from "./year-end-route";
@@ -48,12 +48,12 @@ const MONTHLY = ["JPK_V7M", "PIT-5", "PIT-5L", "ryczałt", "ZUS"];
 const jpkSent = (r: DueRow, m?: JpkMail | null) => r.provider?.status === "sent" || !!m?.answered;
 
 /** What a row asks of you, in a few words for its line on the list. `jpk`: the accountant's e-mail with the month's
- *  file, null when it has not come yet; none: nobody looks for it. */
-export function dueNote(r: DueRow, jpk?: JpkMail | null): string {
+ *  file, null when it has not come yet; none: nobody looks for it. `upo`: its UPO is here, so the office has the file. */
+export function dueNote(r: DueRow, jpk?: JpkMail | null, upo = false): string {
   const pay = toPay(r);
   if (r.provider?.done || !MONTHLY.includes(r.kind)) return "";
   if (pay === undefined) return "miesiąc jeszcze trwa";
-  const send = r.kind === "JPK_V7M" && !jpkSent(r, jpk) ? [jpk === null ? "czeka na plik z biura" : "wyślij plik"] : [];
+  const send = r.kind === "JPK_V7M" && !jpkSent(r, jpk) ? [upo ? "odeślij UPO" : jpk === null ? "czeka na plik z biura" : "wyślij plik"] : [];
   return [...send, ...(pay > 0 ? ["zapłać"] : [])].join(", ");
 }
 
@@ -84,19 +84,21 @@ export function payStep(r: DueRow, f: DueFacts, tax: string): Step | null {
 
 function jpkSteps(r: DueRow, f: DueFacts): Step[] {
   const p = r.period!, m = f.jpk, sent = jpkSent(r, m), name = monthName(p);
+  // A UPO comes only once the office took the file: then just the way back to the accountant is left.
+  const taken = sent || !!f.upo;
   if (r.amount === undefined) {
     return [{ title: `Plik JPK za ${name}`, state: "info",
       lines: ["Miesiąc jeszcze trwa. Po jego zamknięciu biuro przyśle Ci plik e-mailem, a aplikacja pokaże go tutaj."] }];
   }
   const file: Step = m
-    ? { title: `Pobierz plik JPK za ${name}`, state: sent ? "done" : "todo", due: r.date, file: { label: "Pobierz plik JPK", ...m.file },
+    ? { title: `Pobierz plik JPK za ${name}`, state: taken ? "done" : "todo", due: r.date, file: { label: "Pobierz plik JPK", ...m.file },
       lines: [m.own ? `Jest w Dokumentach firmy od ${plDate(m.day)}: ${m.file.file}. Nie przyszedł z biura: zrobiony z Twoich ksiąg.`
         : `Biuro przysłało go ${plDate(m.day)}: ${m.file.file}. Jest też w Dokumentach firmy i w Pobranych na komputerze.`] }
-    : { title: `Plik JPK za ${name}`, state: sent ? "done" : "todo", due: r.date,
-      lines: sent ? ["Ten JPK jest już wysłany."] : [`Robi go biuro i przysyła e-mailem „${jpkSubject(p)}”. Jeszcze go nie ma.`,
+    : { title: `Plik JPK za ${name}`, state: taken ? "done" : "todo", due: r.date,
+      lines: taken ? ["Ten JPK jest już wysłany."] : [`Robi go biuro i przysyła e-mailem „${jpkSubject(p)}”. Jeszcze go nie ma.`,
         "Nie musisz nic robić: aplikacja sprawdza pocztę co 15 minut, sama pobierze plik i da Ci znać."] };
   const send: Step = {
-    title: "Wyślij plik do urzędu", state: sent ? "done" : "todo", due: r.date, links: [{ label: "Otwórz stronę MF do wysyłki JPK", url: JPK_SEND }],
+    title: "Wyślij plik do urzędu", state: taken ? "done" : "todo", due: r.date, links: [{ label: "Otwórz stronę MF do wysyłki JPK", url: JPK_SEND }],
     lines: ["1. Na stronie Ministerstwa Finansów wybierz pobrany plik.", "2. Podpisz Profilem Zaufanym i wyślij.",
       "3. Poczekaj na status 200, potem pobierz UPO (PDF i XML) i zapisz numer referencyjny."],
   };
@@ -172,8 +174,11 @@ export function dueStepsRoute(app: Hono, x: DueStepsDeps): void {
     const open = c.req.query("all") ? rows : openRows(rows, today).filter((r) => !theirs(r));
     // Only reads what is known: jpk-watch.ts asks Gmail.
     const mail = (r: DueRow) => (x.jpk && acc?.email && r.kind === "JPK_V7M" ? jpkMailKnown(x.jpk, r.period!) : undefined);
-    return c.json({ today, snapshot: d.snapshot, rows: open.map((r) => ({ ...r, pay: toPay(r), waits: jpkWaits(r, mail(r)),
-      note: theirs(r) ? "wysyła biuro" : dueNote(r, mail(r)) })) });
+    const upo = (r: DueRow, m?: JpkMail | null) => !!x.yearEnd && !!m && r.amount !== undefined && !jpkSent(r, m) && !!jpkUpo(x.yearEnd, r.period!, x.text);
+    return c.json({ today, snapshot: d.snapshot, rows: open.map((r) => {
+      const m = mail(r);
+      return { ...r, pay: toPay(r), waits: jpkWaits(r, m), note: theirs(r) ? "wysyła biuro" : dueNote(r, m, upo(r, m)) };
+    }) });
   });
   // A row is its kind and its day, as /api/due lists it.
   app.get("/api/due/steps", async (c) => {
@@ -185,7 +190,7 @@ export function dueStepsRoute(app: Hono, x: DueStepsDeps): void {
     const facts: DueFacts = { today, qr: withQr, draByAccountant: d.settings.draFiledBy === "accountant", email: acc?.email ?? null, ids: "" };
     try { facts.ids = payIds(d.account, d.settings); } catch (e) { facts.ids = (e as Error).message; }
     if (kind === "JPK_V7M" && r.amount !== undefined) {
-      facts.jpk = x.jpk ? jpkMailNow(x.jpk, facts.email, r.period!).mail : null;
+      facts.jpk = x.jpk ? await jpkMailFresh(x.jpk, facts.email, r.period!) : null;
       facts.upo = x.yearEnd ? jpkUpo(x.yearEnd, r.period!, x.text) : null;
     } else if (kind === "ZUS") {
       const file = `${r.period}.xml`;

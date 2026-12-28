@@ -116,3 +116,10 @@ export async function loadBooks(
   }
   return { sales, buys: costs.map((c) => purchaseFromProvider(c, rates)) };
 }
+
+/** The provider's JPK rows with the months you sent yourself: it does not hear of your UPO, only the accountant does.
+ *  `file`: jpk-mail.json, where the server keeps the day you answered the accountant (apps/server/src/jpk-mail.ts). */
+export function withSentJpk<T extends { period: string }>(saf: T[], file: string): T[] {
+  const known = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) as Record<string, { answered?: string }> : {};
+  return saf.map((r) => (known[r.period.slice(0, 7)]?.answered ? { ...r, sentState: "sent" } : r));
+}

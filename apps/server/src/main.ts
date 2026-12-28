@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 // bun apps/server/src/main.ts  ->  http://127.0.0.1:8787 (local only): the API, and the Flutter web build from apps/app/build/web.
 // A reverse proxy publishes it as https://books.example.com for the Android app (scripts/phone-setup.sh).
-import { latestSnapshot, loadBooks, loadSettings, readJson } from "@ksiegowosc/provider-export/snapshot";
+import { latestSnapshot, loadBooks, loadSettings, readJson, withSentJpk } from "@ksiegowosc/provider-export/snapshot";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { openDb } from "@ksiegowosc/legal-rag/db";
@@ -70,7 +70,7 @@ export function serverParts(deps: MainDeps = {}): { src: Source; auth: AuthConfi
       const settings = loadSettings(join(home, ".config/ksiegowosc/tax.json"), dir);
       return {
         snapshot: dir, settings, books: await loadBooks(dir, settings.firmStart), account: readJson(dir, "account.json"),
-        inf: { saf: readJson(dir, "jpk_files.json"), pit: readJson(dir, "pit_rows.json"), zus: readJson(dir, "zus_rows.json") },
+        inf: { saf: withSentJpk(readJson(dir, "jpk_files.json"), join(home, ".local/share/ksiegowosc/jpk-mail.json")), pit: readJson(dir, "pit_rows.json"), zus: readJson(dir, "zus_rows.json") },
       };
     },
   };

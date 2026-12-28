@@ -132,8 +132,30 @@ List<Widget> firmSteps(Api api, VoidCallback onSignedOut) => [
     ),
 ];
 
-class _StepsScreenState extends State<StepsScreen> {
+class _StepsScreenState extends State<StepsScreen> with WidgetsBindingObserver {
   late Future<Steps> _steps = _fetch();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Back from another app (you sent the e-mail, saved the UPO): what you did
+  /// there may have ticked a step off. Kontrola asks for a new load itself.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || !widget.bar) return;
+    setState(() {
+      _steps = _fetch();
+    });
+  }
 
   @override
   void didUpdateWidget(StepsScreen old) {

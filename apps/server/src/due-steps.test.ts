@@ -34,11 +34,13 @@ test("JPK with 0 zł: the file, the page, the UPO back to the accountant; no pay
   const file = { folder: "firma", file: "jpk_v7m_2026-11-01.xml" }, upo = { folder: "telefon", file: "upo.pdf", ref: REF };
   const s = dueSteps(row("JPK_V7M"), facts({ jpk: { id: "7", day: "2026-12-03", file }, upo }));
   expect([s.title, s.intro]).toEqual(["JPK_V7M: listopad 2026", "Termin: 28 grudnia 2026. Podatku do zapłaty nie ma."]);
-  expect(s.steps.map((x) => [x.title, x.state])).toEqual([["Pobierz plik JPK za listopad 2026", "todo"], ["Wyślij plik do urzędu", "todo"], ["Odeślij UPO do biura", "todo"]]);
+  expect(s.steps.map((x) => [x.title, x.state])).toEqual([["Pobierz plik JPK za listopad 2026", "done"], ["Wyślij plik do urzędu", "done"], ["Odeślij UPO do biura", "todo"]]);
   expect(s.steps[0]!.file).toEqual({ label: "Pobierz plik JPK", ...file });
   expect(s.steps[1]!.links![0]!.url).toBe(JPK_SEND);
   expect(s.steps[2]!.action!.mail).toMatchObject({ to: "biuro@example.com", subject: "Re: JPK 1126", attach: { folder: "telefon", file: "upo.pdf" }, text: expect.stringContaining(REF) });
   expect(JSON.stringify(s)).not.toContain("Zapłać");
+  // No UPO: the office does not have the file yet.
+  expect(all(row("JPK_V7M"), facts({ jpk: { id: "7", day: "2026-12-03", file } })).map((x) => x.state)).toEqual(["todo", "todo", "todo"]);
 });
 
 test("JPK: no file yet asks nothing of you (it comes by itself); with VAT the transfer comes last; once sent all is done", () => {

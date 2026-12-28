@@ -80,7 +80,9 @@ bun apps/server/src/main.ts   # it starts just the server, on http://127.0.0.1:8
 - A tap opens its steps: the file to save, the page to send it on, the transfer with its copy keys and `QR` code.
 - With 0 zł to pay there is no payment step, and a tax advance of 0 zł leaves the list.
 - The month's `JPK` file comes from your accountant's e-mail (`apps/server/src/jpk-mail.ts`).
-- The server looks for it in Gmail by itself, each 15 minutes till it is here (`apps/server/src/jpk-watch.ts`), then once an hour for a reply to you or a corrected file.
+- The server looks for it in Gmail by itself, each 15 minutes (`apps/server/src/jpk-watch.ts`), then for a corrected file and for your own reply with the `UPO`.
+- When you open the row, it looks for your reply at once. Once it is found, the month counts as sent, also in the daily note.
+- A `UPO` among the files is enough to tick off the file and its sending.
 - A new file goes to `Dokumenty firmy` and to `~/Downloads` on the PC, and gives a note (`docs/push.md`).
 - The server keeps what it found in `~/.local/share/ksiegowosc/jpk-mail.json`.
 - It takes the e-mail by the month in the file's name, as the subject of the e-mail may differ.

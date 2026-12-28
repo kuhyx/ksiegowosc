@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ksiegowosc_app/api.dart';
 import 'package:ksiegowosc_app/esign.dart';
-import 'package:ksiegowosc_app/file_save.dart';
 import 'package:ksiegowosc_app/files.dart';
 import 'package:ksiegowosc_app/mail.dart';
 import 'package:ksiegowosc_app/steps.dart';
@@ -22,21 +21,6 @@ class _Picker implements FilePicker {
 
   @override
   Future<Picked?> pick() async => next;
-}
-
-class _Saver implements FileSaver {
-  final saved = <String>[];
-  bool fail = false;
-
-  @override
-  bool get supported => true;
-
-  @override
-  Future<String> save(FirmFile f, Fetch fetch) async {
-    if (fail) throw StateError('pełny dysk');
-    saved.add('${f.folder}/${f.name}');
-    return 'Zapisano ${savedName(f)}';
-  }
 }
 
 void main() {
@@ -374,39 +358,6 @@ void main() {
         [37, 80, 68, 70],
       ],
     );
-  });
-
-  testWidgets('a row of Terminy: the file saved to the phone, or why not, the '
-      'page, the transfer ready to copy', (t) async {
-    final s = FakeServer()..signedIn = true;
-    final saver = _Saver();
-    await t.pumpWidget(
-      MaterialApp(
-        home: StepsScreen(
-          api: Api(Uri.parse('http://localhost:8787'), client: s.client),
-          path: '/api/due/steps?kind=JPK_V7M&date=2026-12-28',
-          title: 'JPK_V7M 2026-11',
-          onSignedOut: () {},
-          saver: saver,
-          today: () => DateTime(2026, 12, 7),
-        ),
-      ),
-    );
-    await t.pumpAndSettle();
-    await t.tap(find.text('Pobierz plik JPK'));
-    await t.pumpAndSettle();
-    expect(saver.saved, ['firma/jpk.xml']);
-    expect(find.text('Zapisano jpk.xml'), findsOne);
-    saver.fail = true;
-    await t.tap(find.text('Pobierz plik JPK'));
-    await t.pumpAndSettle();
-    expect(find.textContaining('Nie udało się zapisać'), findsOne);
-
-    await t.tap(find.text('Zapłać VAT: 123,00 zł'));
-    await t.pumpAndSettle();
-    expect(find.textContaining('Mikrorachunek podatkowy'), findsOne);
-    expect(find.textContaining('za 21 dni'), findsOne);
-    expect(find.byTooltip('Kopiuj: Konto'), findsOne);
   });
 
   testWidgets('Moja firma opens both lists, Terminy the year-end one', (

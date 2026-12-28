@@ -1,10 +1,10 @@
 // The list "Do zrobienia" (GET /api/due): what each row asks of you, and what it waits for. Made-up books only.
 import { expect, test } from "bun:test";
-import { writeFileSync } from "node:fs";
+import { utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gr } from "@ksiegowosc/domain";
 import { type DueStepsDeps, dueNote, jpkWaits, monthName } from "./due-steps";
-import { biuro, data, home, row, serve } from "./fake-due";
+import { REF, biuro, data, home, row, serve } from "./fake-due";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -55,4 +55,9 @@ test("GET /api/due: a JPK whose file has not come from the accountant waits, unl
   writeFileSync(jpk.file, JSON.stringify({ "2027-11": { id: "7", day: "2027-12-03", file: { folder: "firma", file: "jpk.xml" } } }));
   const here = await november({ yearEnd, jpk });
   expect([here.note, here.waits]).toEqual(["wyślij plik", undefined]);
+  // The UPO is here: just the way back to the accountant is left.
+  writeFileSync(join(yearEnd.documents, "upo.pdf"), "x");
+  const text = () => `Identyfikator dokumentu ${REF}\nCzęść deklaracyjna: 11/2027`;
+  utimesSync(join(yearEnd.documents, "upo.pdf"), new Date("2027-12-04"), new Date("2027-12-04"));
+  expect((await november({ yearEnd, jpk, text })).note).toBe("odeślij UPO");
 });

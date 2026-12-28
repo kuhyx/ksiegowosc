@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, utimesSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Gmail } from "./ade-mail";
-import { askAgain, findJpkMail, jpkMailKnown, jpkMailNow, jpkSubject, jpkUpo } from "./jpk-mail";
+import { askAgain, findJpkMail, jpkMailFresh, jpkMailKnown, jpkMailNow, jpkSubject, jpkUpo } from "./jpk-mail";
 
 const dir = () => mkdtempSync(join(tmpdir(), "jpk-mail-"));
 const ACCOUNTANT = "biuro@example.com", XML = "jpk_v7m_2026-11-01_1111111111.xml";
@@ -45,26 +45,57 @@ test("findJpkMail: the month's file goes to Dokumenty firmy, another month's nev
   expect(await findJpkMail(deps(async () => "no messages\n"), ACCOUNTANT, "2026-11")).toBeNull();
 });
 
-test("jpkMailNow: answers from its file, looks behind each 10 minutes, once an hour with the file, at once after askAgain, never once answered", async () => {
+test("jpkMailNow: answers from its file, looks behind each 10 minutes, at once after askAgain, never once answered", async () => {
   const asked: string[][] = [], x = deps(fake([XML], undefined, asked)), T = 1_800_000_000_000;
   expect(jpkMailNow(x, null, "2026-11", T)).toEqual({ mail: null }); // no address: nobody to look for
   const first = jpkMailNow(x, ACCOUNTANT, "2026-11", T);
   expect(first.mail).toBeNull();
   await first.asked;
   const kept = { id: "7", day: "2026-12-03", file: { folder: "firma", file: XML } };
-  expect(jpkMailNow(x, ACCOUNTANT, "2026-11", T + 60_000)).toEqual({ mail: kept }); // under an hour: no new look
+  expect(jpkMailNow(x, ACCOUNTANT, "2026-11", T + 60_000)).toEqual({ mail: kept }); // under 10 minutes: no new look
   askAgain();
   await jpkMailNow({ ...x, gmail: fake([XML], SENT) }, ACCOUNTANT, "2026-11", T + 60_000).asked;
   askAgain();
   expect(jpkMailNow(x, ACCOUNTANT, "2026-11", T + 120_000)).toEqual({ mail: { ...kept, answered: "2026-12-04" } }); // answered: done for good
   expect(asked).toHaveLength(3);
-  // Nothing yet, or no network: nothing is written, and it is asked again in an hour.
+  // Nothing yet, or no network: nothing is written, and it is asked again.
   const none = deps(async () => "no messages\n"), down = deps(async () => { throw new Error("no app password"); });
   for (const y of [none, down]) {
     await jpkMailNow(y, ACCOUNTANT, "2026-11", T).asked;
     expect(existsSync(y.file)).toBe(false);
-    expect(jpkMailNow(y, ACCOUNTANT, "2026-11", T + 3_600_000).asked).toBeDefined();
+    expect(jpkMailNow(y, ACCOUNTANT, "2026-11", T + 600_000).asked).toBeDefined();
   }
+});
+
+test("jpkMailFresh: the row you open sees the reply you just sent; a slow Gmail does not hold it, and its answer is kept", async () => {
+  let reply = "no messages\n", slow = 0;
+  const asked: string[] = [], gmail = fake([XML]), x = deps(async (args) => {
+    asked.push(args[1]!);
+    if (args[1]!.startsWith("in:sent")) { const now = reply; await Bun.sleep(slow); return now; }
+    return gmail(args);
+  });
+  const kept = { id: "7", day: "2026-12-03", file: { folder: "firma", file: XML } }, sent = { ...kept, answered: "2026-12-04" };
+  expect(await jpkMailFresh(x, null, "2026-11")).toBeNull(); // no address: nobody to look for
+  expect(asked).toEqual([]);
+  expect(await jpkMailFresh(x, ACCOUNTANT, "2026-11")).toEqual(kept); // not known yet: it waits for the file
+  expect(await jpkMailFresh(x, ACCOUNTANT, "2026-11")).toEqual(kept); // no reply yet
+  reply = SENT; slow = 30;
+  const before = asked.length, two = [jpkMailFresh(x, ACCOUNTANT, "2026-11", 1), jpkMailFresh(x, ACCOUNTANT, "2026-11")];
+  expect(await two[0]!).toEqual(kept);
+  expect(await two[1]!).toEqual(sent);
+  expect(asked.slice(before)).toEqual([`in:sent to:${ACCOUNTANT} subject:JPK has:attachment after:2026/12/03`]); // one search for both
+  expect(await jpkMailFresh(x, ACCOUNTANT, "2026-11")).toEqual(sent);
+  expect(asked).toHaveLength(before + 1); // answered: done for good
+  // A whole look that began before your reply does not take it back.
+  writeFileSync(x.file, JSON.stringify({ "2026-11": kept }));
+  askAgain();
+  const old = jpkMailNow({ ...x, gmail: fake([XML]) }, ACCOUNTANT, "2026-11").asked;
+  writeFileSync(x.file, JSON.stringify({ "2026-11": sent }));
+  await old;
+  expect(jpkMailKnown(x, "2026-11")).toEqual(sent);
+  // No network: what is known.
+  writeFileSync(x.file, JSON.stringify({ "2026-11": kept }));
+  expect(await jpkMailFresh({ ...x, gmail: async () => { throw new Error("offline"); } }, ACCOUNTANT, "2026-11")).toEqual(kept);
 });
 
 const REF = "0123456789abcdef0123456789abcdef";

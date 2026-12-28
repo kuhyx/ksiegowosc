@@ -9,7 +9,7 @@ import { ProviderClient } from "./client";
 import type { ProviderDues } from "./due";
 import { exportAll } from "./export";
 import { type Note, saveNote } from "./phone-note";
-import { type Settings, latestSnapshot, loadBooks, loadSettings, readJson } from "./snapshot";
+import { type Settings, latestSnapshot, loadBooks, loadSettings, readJson, withSentJpk } from "./snapshot";
 import type { wlCheck } from "./wl";
 
 export interface CliDeps {
@@ -62,6 +62,6 @@ export class Cli {
   }
   settings(): Settings { return loadSettings(join(this.d.home, ".config/ksiegowosc/tax.json"), this.latest()); }
   dues(dir: string): ProviderDues {
-    return { saf: readJson(dir, "jpk_files.json"), pit: readJson(dir, "pit_rows.json"), zus: readJson(dir, "zus_rows.json") };
+    return { saf: withSentJpk(readJson(dir, "jpk_files.json"), join(this.d.home, ".local/share/ksiegowosc/jpk-mail.json")), pit: readJson(dir, "pit_rows.json"), zus: readJson(dir, "zus_rows.json") };
   }
 }
