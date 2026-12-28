@@ -10,6 +10,7 @@ import 'package:ksiegowosc_app/files.dart';
 import 'package:ksiegowosc_app/guide.dart';
 import 'package:ksiegowosc_app/mail.dart';
 import 'package:ksiegowosc_app/official.dart';
+import 'package:ksiegowosc_app/phone_calendar.dart';
 import 'package:ksiegowosc_app/pl.dart';
 import 'package:ksiegowosc_app/site_app.dart';
 import 'package:ksiegowosc_app/steps.dart';
@@ -43,6 +44,7 @@ class StepsScreen extends StatefulWidget {
     this.compact = false,
     this.today = DateTime.now,
     this.reload = 0,
+    this.todo,
     super.key,
   });
 
@@ -81,6 +83,9 @@ class StepsScreen extends StatefulWidget {
   /// A new number loads the list again, the old one showing till the new
   /// one comes (the Kontrola tab opened again, the app back on screen).
   final int reload;
+
+  /// Kontrola: the step whose card opens by itself (HomeScreen.todo).
+  final ValueNotifier<String?>? todo;
 
   @override
   State<StepsScreen> createState() => _StepsScreenState();
@@ -175,6 +180,27 @@ class _StepsScreenState extends State<StepsScreen> with WidgetsBindingObserver {
 
   /// Kontrola: the done steps of "Odejście od biura" show too.
   bool _showDone = false;
+
+  /// Kontrola: the step asked for ([StepsScreen.todo]).
+  FirmStep? _asked;
+
+  @override
+  void initState() {
+    super.initState();
+    // With no list the screen says why, and the key waits for the next one.
+    if (widget.compact) _steps.then(_openAsked).ignore();
+  }
+
+  void _openAsked(Steps s) {
+    final key = widget.todo?.value;
+    if (!mounted || key == null || !key.startsWith('step ')) return;
+    widget.todo!.value = null;
+    setState(() {
+      _asked = s.steps
+          .where((st) => st.when != null && stepKey(st) == key)
+          .firstOrNull;
+    });
+  }
 
   /// The newest word replaces the one shown (a copy, then a step done).
   void _say(String s) => showToast(context, s);
@@ -389,6 +415,7 @@ class _StepsScreenState extends State<StepsScreen> with WidgetsBindingObserver {
         PlanTimeline(
           steps: timed,
           today: widget.today(),
+          asked: _asked,
           card: (i) => _card(s, i, open: true),
         ),
     ];
@@ -408,22 +435,27 @@ class _StepsScreenState extends State<StepsScreen> with WidgetsBindingObserver {
               });
               return f.then((_) {}, onError: (_) {});
             },
-            child: ListView(
+            // Not a lazy list: the timeline scrolls to the step asked for.
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-              children: [
-                for (final w in s.warnings)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.xs,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final w in s.warnings)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.xs,
+                      ),
+                      child: AppBanner(
+                        pl(w),
+                        tone: AppPillTone.warning,
+                        icon: Icons.warning_amber,
+                      ),
                     ),
-                    child: AppBanner(
-                      pl(w),
-                      tone: AppPillTone.warning,
-                      icon: Icons.warning_amber,
-                    ),
-                  ),
-                ..._plan(s),
-              ],
+                  ..._plan(s),
+                ],
+              ),
             ),
           ),
         )

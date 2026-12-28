@@ -35,6 +35,7 @@
 - While the accountant's `JPK` file has not come, there is nothing to do: the event says `Czeka na plik JPK z biura`.
 - A `JPK` file of your own in Dokumenty firmy counts as well: then the event says `Wyślij`.
 - It goes through the package `calendar_handoff` (`lib/phone_calendar.dart`), without a tap or a question.
+- An app that embeds this one can open the very thing behind an event: it gives the event's key to `AuthGate(todo:)`. A tax day opens its steps, a step of `Kontrola` opens its card, and a key that is gone opens the list.
 - No other calendar gets them; the calendar app keeps them in step with your Google account itself.
 - The app hands them over again each time it loads the books.
 - With the app shut, the check of each 3 hours does it too, right after the note (`CalendarCheck.kt`).

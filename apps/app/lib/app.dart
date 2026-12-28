@@ -53,11 +53,15 @@ class AuthGate extends StatefulWidget {
     required this.api,
     required this.passkeys,
     this.push,
+    this.todo,
     this.demo = false,
     super.key,
   });
 
   final bool demo;
+
+  /// What to open first ([HomeScreen.todo]).
+  final ValueNotifier<String?>? todo;
 
   final Api api;
   final Passkeys passkeys;
@@ -122,6 +126,7 @@ class _AuthGateState extends State<AuthGate> {
         api: widget.api,
         onSignedOut: _refresh,
         push: widget.push,
+        todo: widget.todo,
       );
     },
   );

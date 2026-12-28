@@ -39,6 +39,13 @@ String _dueText(DueRow r) => switch (r.waits) {
         'Aplikacja > Terminy, dotknij tej pozycji.',
 };
 
+/// The key of a tax or ZUS day in the calendar. The owner's Tasks app sends it
+/// back to open that very day (HomeScreen.todo).
+String dueKey(DueRow r) => 'due ${r.kind} ${r.period ?? r.date}';
+
+/// The key of a step of Kontrola, as [dueKey].
+String stepKey(FirmStep s) => 'step ${s.title}';
+
 /// The events of the calendar: one per tax or ZUS day not paid, one per step
 /// to do that has days. The keys stay the same from load to load, so a change
 /// updates the event. Each is one day: the first on which you can act (a
@@ -48,7 +55,7 @@ Map<String, CalendarEvent> calendarEvents(DueList due, Steps? plan) => {
   for (final r in due.rows)
     if (!r.done)
       if (DateTime.tryParse(r.date) case final day?)
-        'due ${r.kind} ${r.period ?? r.date}': CalendarEvent.allDay(
+        dueKey(r): CalendarEvent.allDay(
           title: _dueTitle(r),
           day: day,
           description: _dueText(r),
@@ -56,7 +63,7 @@ Map<String, CalendarEvent> calendarEvents(DueList due, Steps? plan) => {
   for (final s in plan?.steps ?? const <FirmStep>[])
     if (s.when != null && s.state == StepMark.todo)
       if (DateTime.tryParse(s.from ?? s.due ?? '') case final day?)
-        'step ${s.title}': CalendarEvent.allDay(
+        stepKey(s): CalendarEvent.allDay(
           title: s.title,
           day: day,
           description: [

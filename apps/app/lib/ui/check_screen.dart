@@ -14,6 +14,7 @@ class CheckScreen extends StatelessWidget {
     required this.onSignedOut,
     this.today = DateTime.now,
     this.reload = 0,
+    this.todo,
     super.key,
   });
 
@@ -26,6 +27,9 @@ class CheckScreen extends StatelessWidget {
   /// A new number loads the list again (HomeScreen: the tab opened again,
   /// the app back on screen), so it never shows what the server has changed.
   final int reload;
+
+  /// The step whose card opens by itself (HomeScreen.todo).
+  final ValueNotifier<String?>? todo;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -42,6 +46,7 @@ class CheckScreen extends StatelessWidget {
         compact: true,
         today: today,
         reload: reload,
+        todo: todo,
       ),
     ),
   );

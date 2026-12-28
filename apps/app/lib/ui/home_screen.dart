@@ -37,6 +37,7 @@ class HomeScreen extends StatefulWidget {
     this.packs,
     this.push,
     this.legal,
+    this.todo,
     super.key,
   });
 
@@ -50,13 +51,22 @@ class HomeScreen extends StatefulWidget {
   /// The phone's copy of the law; the platform's when not given.
   final LegalBase? legal;
 
+  /// The key of what to open first (phone_calendar.dart: a tax day, a step of
+  /// Kontrola), from an app that embeds this one. The tab that has it empties
+  /// it once its list is here; a key that is gone leaves you on that list.
+  final ValueNotifier<String?>? todo;
+
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
-  int _tab = 0;
-  final _opened = <int>{0};
+  late int _tab = switch (widget.todo?.value) {
+    final key? when key.startsWith('due ') => 1,
+    final key? when key.startsWith('step ') => 3,
+    _ => 0,
+  };
+  late final _opened = <int>{_tab};
 
   /// Kontrola's reload count (CheckScreen.reload).
   int _checks = 0;
@@ -155,12 +165,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   Widget _page(int i) => switch (i) {
     0 => MainScreen(api: widget.api, onSignedOut: widget.onSignedOut),
-    1 => DueScreen(api: widget.api, onSignedOut: widget.onSignedOut),
+    1 => DueScreen(
+      api: widget.api,
+      onSignedOut: widget.onSignedOut,
+      todo: widget.todo,
+    ),
     2 => PayScreen(api: widget.api, onSignedOut: widget.onSignedOut),
     3 => CheckScreen(
       api: widget.api,
       onSignedOut: widget.onSignedOut,
       reload: _checks,
+      todo: widget.todo,
     ),
     _ => AskScreen(
       api: widget.api,

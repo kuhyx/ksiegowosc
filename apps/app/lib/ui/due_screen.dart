@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:design_system/design_system.dart';
 import 'package:ksiegowosc_app/api.dart';
 import 'package:ksiegowosc_app/due.dart';
+import 'package:ksiegowosc_app/phone_calendar.dart';
 import 'package:ksiegowosc_app/pl.dart';
 import 'package:ksiegowosc_app/site_app.dart';
 import 'package:ksiegowosc_app/ui/firm_screen.dart';
@@ -10,10 +13,18 @@ import 'package:material_ui/material_ui.dart';
 
 /// What to file and pay: our sums next to the provider's.
 class DueScreen extends StatefulWidget {
-  const new({required this.api, required this.onSignedOut, super.key});
+  const new({
+    required this.api,
+    required this.onSignedOut,
+    this.todo,
+    super.key,
+  });
 
   final Api api;
   final VoidCallback onSignedOut;
+
+  /// The day whose steps open by themselves (HomeScreen.todo).
+  final ValueNotifier<String?>? todo;
 
   @override
   State<DueScreen> createState() => _DueScreenState();
@@ -22,6 +33,22 @@ class DueScreen extends StatefulWidget {
 class _DueScreenState extends State<DueScreen> {
   bool _all = false;
   late Future<DueList> _list = widget.api.due();
+
+  @override
+  void initState() {
+    super.initState();
+    // With no list the screen says why, and the key waits for the next one.
+    _list.then(_openAsked).ignore();
+  }
+
+  void _openAsked(DueList list) {
+    final key = widget.todo?.value;
+    if (!mounted || key == null || !key.startsWith('due ')) return;
+    widget.todo!.value = null;
+    for (final r in list.rows) {
+      if (dueKey(r) == key) return unawaited(_open(r));
+    }
+  }
 
   void _reload() => setState(() {
     _list = widget.api.due(all: _all);

@@ -15,6 +15,7 @@ class PlanTimeline extends StatefulWidget {
     required this.steps,
     required this.today,
     required this.card,
+    this.asked,
     super.key,
   });
 
@@ -24,6 +25,9 @@ class PlanTimeline extends StatefulWidget {
 
   /// The card of the step at that place in the whole list.
   final Widget Function(int i) card;
+
+  /// The step whose card shows by itself, on the screen.
+  final FirmStep? asked;
 
   @override
   State<PlanTimeline> createState() => _PlanTimelineState();
@@ -55,6 +59,30 @@ class _PlanTimelineState extends State<PlanTimeline> {
   /// The step whose card shows ([_id]), or none; by name, not by row, so a
   /// list loaded again (a step gone or moved) keeps it or drops it.
   String? _picked;
+
+  final GlobalKey _card = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    _show(widget.asked);
+  }
+
+  @override
+  void didUpdateWidget(PlanTimeline old) {
+    super.didUpdateWidget(old);
+    if (widget.asked != old.asked) _show(widget.asked);
+  }
+
+  /// Opens the card of [s] and scrolls to it.
+  void _show(FirmStep? s) {
+    if (s == null) return;
+    _picked = _id(s);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final card = _card.currentContext;
+      if (card != null) Scrollable.ensureVisible(card);
+    });
+  }
 
   static String _id(FirmStep s) => '${s.title}\n${s.when}';
 
@@ -157,7 +185,10 @@ class _PlanTimelineState extends State<PlanTimeline> {
         if (picked >= 0)
           KeyedSubtree(
             key: ValueKey(_picked),
-            child: widget.card(widget.steps[picked].$1),
+            child: KeyedSubtree(
+              key: _card,
+              child: widget.card(widget.steps[picked].$1),
+            ),
           )
         else
           Text(
