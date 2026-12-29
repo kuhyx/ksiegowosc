@@ -44,7 +44,7 @@ export interface Step {
   from?: IsoDate;
   /** How long it takes, worst case (none: 15, plan-route.ts). Never more: that is what an office day has for a task, so
    * a longer one is cut into steps with a tick each. */
-  minutes?: number;
+  minutes?: 5 | 10 | 15;
   due?: IsoDate;
   lines: string[];
   links?: StepLink[];

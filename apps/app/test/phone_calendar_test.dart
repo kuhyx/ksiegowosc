@@ -134,6 +134,47 @@ void main() {
     );
   });
 
+  test('no step of an event takes more than 15 minutes', () {
+    CalendarEvent event(String kind) => calendarEvents(
+      DueList.fromJson({
+        'today': '2026-12-20',
+        'rows': [
+          {'date': '2027-04-30', 'kind': kind, 'what': 'x'},
+        ],
+      }),
+      null,
+    ).values.single;
+    final long = RegExp(r'^Zajmie (\d+) min\.$', multiLine: true);
+    for (final kind in [
+      ...['ZUS', 'VAT', 'PIT-5', 'PIT-5L', 'JPK_V7M', 'PIT-11', 'tax-form'],
+      ...[
+        'PIT-28',
+        'PIT-36',
+        'PIT-36L',
+        'ZUS-health-year',
+        'ZUS-forms',
+        'inne',
+      ],
+    ]) {
+      final e = event(kind);
+      final all = int.parse(long.firstMatch(e.description)![1]!);
+      if (e.steps.isEmpty) {
+        expect(all, lessThanOrEqualTo(15), reason: kind);
+      } else {
+        expect(
+          e.steps.map((s) => s.minutes),
+          everyElement(inInclusiveRange(1, 15)),
+        );
+        expect(e.steps.fold(0, (n, s) => n + s.minutes), all, reason: kind);
+      }
+    }
+    expect(event('PIT-36').steps.map((s) => s.title), [
+      'Początek i przychody, zapisz zmiany',
+      'Zaliczki i odliczenia, zapisz zmiany',
+      'Sprawdź i wyślij',
+    ]);
+  });
+
   test('an event for each unpaid day and each step with days', () {
     final events = calendarEvents(due, plan);
     expect(events.keys, [

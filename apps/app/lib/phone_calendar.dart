@@ -31,12 +31,24 @@ String _dueTitle(DueRow r) {
 String _takes(int minutes) => 'Zajmie $minutes min.';
 
 /// How long [r] takes, worst case: a transfer, a file to send, or a form to
-/// fill in. The year's PIT is the long one; Kontrola has it in parts.
+/// fill in. What has [_steps] takes as long as they do together.
 int _minutes(DueRow r) => switch (r.kind) {
   'ZUS' || 'VAT' || 'PIT-5' || 'PIT-5L' => 5,
   'JPK_V7M' => 10,
-  'PIT-28' || 'PIT-36' || 'PIT-36L' => 45,
+  _ when _steps(r).isNotEmpty => _steps(r).fold(0, (n, s) => n + s.minutes),
   _ => 15,
+};
+
+/// The year's PIT is the long one: three steps, as Kontrola has them
+/// (`pit36Parts` on the server). Nothing the owner does takes over 15 minutes
+/// at once, so a duty that does needs its steps here.
+List<HandedStep> _steps(DueRow r) => switch (r.kind) {
+  'PIT-28' || 'PIT-36' || 'PIT-36L' when r.waits == null => const [
+    HandedStep('Początek i przychody, zapisz zmiany', 15),
+    HandedStep('Zaliczki i odliczenia, zapisz zmiany', 15),
+    HandedStep('Sprawdź i wyślij', 15),
+  ],
+  _ => const [],
 };
 
 /// What the event says. universal-todo-lock skips a task with a line that
@@ -120,6 +132,7 @@ Map<String, CalendarEvent> calendarEvents(DueList due, Steps? plan) => {
           title: _dueTitle(r),
           day: day,
           description: _dueText(r),
+          steps: _steps(r),
         ),
   for (final s in plan?.steps ?? const <FirmStep>[])
     if (_stepDay(s) case final day?)
