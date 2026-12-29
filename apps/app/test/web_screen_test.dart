@@ -156,6 +156,30 @@ void main() {
     web.nav.progress(50); // a late callback after X: nothing breaks
   });
 
+  testWidgets('a link to another site does not open', (t) async {
+    await open(t, eUrzad);
+    Future<NavigationDecision> go(String url, {bool main = true}) async =>
+        await web.nav.request!(NavigationRequest(url: url, isMainFrame: main));
+
+    expect(await go('https://login.gov.pl/x'), NavigationDecision.navigate);
+    expect(await go('https://online.mbank.pl/'), NavigationDecision.navigate);
+    expect(
+      await go('https://www.example.com/embed/1', main: false),
+      NavigationDecision.navigate,
+    );
+    expect(await go('https://www.example.com/'), NavigationDecision.prevent);
+    await t.pump();
+    expect(find.text('To inna strona: www.example.com'), findsOne);
+    await t.pumpAndSettle();
+
+    // A form that posts there is not asked about first: back it goes.
+    web.page.back = true;
+    web.nav.started('https://www.example.org/');
+    await t.pumpAndSettle();
+    expect(web.page.backs, 1);
+    expect(find.byType(WebScreen), findsOneWidget);
+  });
+
   fillTests(() => web);
 }
 

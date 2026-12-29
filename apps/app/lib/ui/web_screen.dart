@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:design_system/design_system.dart';
+import 'package:ksiegowosc_app/site_lock.dart';
 import 'package:ksiegowosc_app/web_download.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -28,7 +29,8 @@ String browserUa(String? real, {required bool desktop}) {
 
 /// An official site inside the app, so a phone with no browser can open it.
 /// The bar shows the address it is really on, with a lock for https, so you
-/// see whose site it is. Back goes back a page; X brings you back here.
+/// see whose site it is. A link to some other site does not open
+/// (site_lock.dart). Back goes back a page; X brings you back here.
 class WebScreen extends StatefulWidget {
   const new({
     required this.url,
@@ -79,19 +81,25 @@ class _WebScreenState extends State<WebScreen> {
     await _web.setUserAgent(ua);
     await _web.setNavigationDelegate(
       NavigationDelegate(
-        onPageStarted: (_) => _set(() => _error = null),
+        onPageStarted: (url) async {
+          _set(() => _error = null);
+          // A form that posts to another site gets here unasked.
+          if (!_stays(url)) await _back();
+        },
         onProgress: (p) => _set(() => _progress = p),
         onPageFinished: (url) async {
           if (widget.onDownload != null) await _js(downloadHook);
           await _fill(url);
         },
-        onNavigationRequest: widget.onDownload == null
-            ? null
-            : (r) async {
-                if (!isDownload(r.url)) return NavigationDecision.navigate;
-                await _js(grabScript(r.url));
-                return NavigationDecision.prevent;
-              },
+        onNavigationRequest: (r) async {
+          if (widget.onDownload != null && isDownload(r.url)) {
+            await _js(grabScript(r.url));
+            return NavigationDecision.prevent;
+          }
+          return !r.isMainFrame || _stays(r.url)
+              ? NavigationDecision.navigate
+              : NavigationDecision.prevent;
+        },
         onUrlChange: (c) => _set(() => _at = Uri.parse(c.url ?? '$_at')),
         onWebResourceError: (e) {
           if (e.isForMainFrame ?? true) {
@@ -116,6 +124,14 @@ class _WebScreenState extends State<WebScreen> {
       );
     }
     await _web.loadRequest(_at);
+  }
+
+  /// Whether [url] may open here; says so when it may not.
+  bool _stays(String url) {
+    final to = Uri.tryParse(url);
+    if (to != null && mayGo(Uri.parse(widget.url), to)) return true;
+    if (mounted) showError(context, 'To inna strona: ${to?.host ?? url}');
+    return false;
   }
 
   /// Runs [js] in the page; a page gone leaves things as they are.

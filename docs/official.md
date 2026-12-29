@@ -12,6 +12,14 @@
 - You type it on no site with some other end.
 - You find the links in `apps/app/lib/official.dart`.
 
+## The phone app stays on one site
+
+- On the phone, a link to some other site does not open.
+- The app then shows the name of that site.
+- The sites of the state can send you to each other.
+- They can send you to your bank too, so that you can log in.
+- The code is in `apps/app/lib/site_lock.dart`, with the list of banks.
+
 ## The phone app types your data
 
 - On the phone, the app types your own data into four of these sites.
