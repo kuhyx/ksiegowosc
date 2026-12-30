@@ -75,10 +75,15 @@ class _SignInScreenState extends State<SignInScreen> {
             label: const Text('Demo'),
           ),
           const SizedBox(height: AppSpacing.md),
-          const AppBanner(
-            'Zmyślone',
-            tone: AppPillTone.warning,
-            icon: Icons.warning_amber,
+          AppCard(
+            padding: EdgeInsets.zero,
+            child: ListTile(
+              leading: Icon(
+                Icons.warning_amber,
+                color: AppPillTone.warning.color,
+              ),
+              title: const Text('Zmyślone'),
+            ),
           ),
         ],
       );

@@ -84,10 +84,12 @@ class _Note extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-    child: AppBanner(
-      text,
-      tone: AppPillTone.warning,
-      icon: Icons.warning_amber,
+    child: AppCard(
+      padding: EdgeInsets.zero,
+      child: ListTile(
+        leading: Icon(Icons.warning_amber, color: AppPillTone.warning.color),
+        title: Text(text),
+      ),
     ),
   );
 }

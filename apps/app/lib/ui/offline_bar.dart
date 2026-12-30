@@ -23,29 +23,36 @@ class OfflineBar extends StatelessWidget {
       valueListenable: api.outbox?.count ?? _none,
       builder: (context, waiting, _) {
         if (off == null && waiting == 0) return const SizedBox.shrink();
-        return AppBanner(
-          off?.line ?? 'Połączono',
-          tone: off == null ? AppPillTone.info : AppPillTone.danger,
-          icon: off == null ? Icons.outbox : Icons.cloud_off,
-          action: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (waiting > 0)
-                TextButton(
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => OutboxScreen(api: api),
+        return AppCard(
+          padding: EdgeInsets.zero,
+          child: ListTile(
+            leading: Icon(
+              off == null ? Icons.outbox : Icons.cloud_off,
+              color: off == null
+                  ? AppPillTone.info.color
+                  : AppPillTone.danger.color,
+            ),
+            title: Text(off?.line ?? 'Połączono'),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (waiting > 0)
+                  TextButton(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => OutboxScreen(api: api),
+                      ),
                     ),
+                    child: Text('$waiting czeka'),
                   ),
-                  child: Text('$waiting czeka'),
-                ),
-              if (off != null)
-                IconButton(
-                  tooltip: 'Ponów',
-                  onPressed: onRetry,
-                  icon: const Icon(Icons.refresh),
-                ),
-            ],
+                if (off != null)
+                  IconButton(
+                    tooltip: 'Ponów',
+                    onPressed: onRetry,
+                    icon: const Icon(Icons.refresh),
+                  ),
+              ],
+            ),
           ),
         );
       },

@@ -411,10 +411,15 @@ class _StepsScreenState extends State<StepsScreen> with WidgetsBindingObserver {
                       padding: const EdgeInsets.symmetric(
                         vertical: AppSpacing.xs,
                       ),
-                      child: AppBanner(
-                        pl(w),
-                        tone: AppPillTone.warning,
-                        icon: Icons.warning_amber,
+                      child: AppCard(
+                        padding: EdgeInsets.zero,
+                        child: ListTile(
+                          leading: Icon(
+                            Icons.warning_amber,
+                            color: AppPillTone.warning.color,
+                          ),
+                          title: Text(pl(w)),
+                        ),
                       ),
                     ),
                   ..._plan(s),
