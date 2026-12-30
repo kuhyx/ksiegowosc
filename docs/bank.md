@@ -91,6 +91,8 @@ ksiegowosc bank revolut
 - At 09:00 each day, the timer reads Revolut too.
 - A fault at Revolut does not stop the mBank part.
 - The file `revolut-status.json` holds your next step, for any tool that reads it.
+- After the lines, the tool asks for the sum on each linked account.
+- It keeps the sums in `main-balance.json` and `revolut-balance.json`, each with its time.
 - The tool writes the day's note in `~/.local/share/ksiegowosc/revolut/note.txt`.
 - The tool warns you 14 days before the end.
 

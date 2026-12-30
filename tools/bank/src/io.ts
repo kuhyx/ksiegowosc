@@ -58,10 +58,10 @@ export function paths(home: string) {
   const side = (k: SideKey) => ({
     conf: join(conf, `enablebanking-${k}.json`), session: join(conf, `enablebanking-${k}-session.json`),
     token: join(conf, `${k}-link-token`), store: join(bank, `${k}.json`), pending: join(bank, `eb-${k}-pending.json`),
-    callback: join(bank, `eb-${k}-callback.json`), note: join(home, `.local/share/ksiegowosc/${k}/note.txt`), status: join(bank, `${k}-status.json`),
+    callback: join(bank, `eb-${k}-callback.json`), balance: join(bank, `${k}-balance.json`), note: join(home, `.local/share/ksiegowosc/${k}/note.txt`), status: join(bank, `${k}-status.json`),
   });
   return {
-    conf, bank, store: join(bank, "ops.json"), downloads: join(home, "Downloads"), company: join(conf, "company.json"),
+    conf, bank, store: join(bank, "ops.json"), balance: join(bank, "main-balance.json"), downloads: join(home, "Downloads"), company: join(conf, "company.json"),
     settings: join(conf, "tax.json"), snapshots: join(home, ".local/share/ksiegowosc/provider"),
     /** `bank cap`: the monthly limits (words -> zł), and the note they leave for remind (a folder of its own: fetch clears the bank's). */
     caps: join(conf, "caps.json"), capNote: join(home, ".local/share/ksiegowosc/caps/note.txt"),

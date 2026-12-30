@@ -52,6 +52,8 @@ export interface BankFake {
   aspsps?: object[]; aspsp?: string; notActive?: number; accounts?: object[]; validUntil?: string; ip?: string;
   /** Per call of /transactions: a status to fail with (and its error code), or the lines. */
   tx?: ({ status: number; error?: string } | object[])[];
+  /** By account uid: what /balances says, or the status it fails with; none = 100.00 PLN. */
+  balances?: Record<string, { status: number; error?: string } | object[]>;
 }
 /** Enable Banking and ipify as the tests need them; `calls` records each request. */
 export function bankFetch(b: BankFake = {}) {
@@ -68,6 +70,11 @@ export function bankFetch(b: BankFake = {}) {
     if (url.endsWith("/sessions")) return Response.json({ session_id: "sess-1", access: { valid_until: b.validUntil ?? "2027-06-01T00:00:00Z" },
       aspsp: { name: b.aspsp ?? "mBank" }, psu_type: "personal", accounts: b.accounts ?? [{ uid: "u1", account_id: { iban: `PL${ACC1}` }, name: "Firma", currency: "PLN" }] });
     if (init.method === "DELETE") return new Response("");
+    const uid = /\/accounts\/([^/]+)\/balances$/.exec(url)?.[1];
+    if (uid) {
+      const said = b.balances?.[uid] ?? [{ balance_type: "CLBD", balance_amount: { currency: "PLN", amount: "100.00" } }];
+      return Array.isArray(said) ? Response.json({ balances: said }) : Response.json({ error: said.error }, { status: said.status });
+    }
     const next = b.tx?.shift() ?? [];
     if (Array.isArray(next)) return Response.json({ transactions: next });
     return Response.json({ error: next.error }, { status: next.status });

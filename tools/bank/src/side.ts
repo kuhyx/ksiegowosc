@@ -9,6 +9,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { dirname } from "node:path";
 import type { BankOp } from "./mbank";
 import { type EbAccount, type EbConfig, type EbError, type EbSession, EnableBanking, daysLeft, linkGone, toBankOp } from "./enable";
+import { readBalances } from "./balance";
 import { psuHeaders } from "./eb-fetch";
 import { type Io, type SideKey, paths, readJ, save } from "./io";
 
@@ -150,6 +151,7 @@ export async function sideFetch(io: Io, b: SideBank, quiet = false, psu?: Record
   const all = kept.sort((a, b) => a.date.localeCompare(b.date));
   save(R.store, { accounts: s.accounts.map((a) => ({ uid: store.accounts.find((o) => o.pocket === pocketOf(b, a))?.uid ?? a.uid, iban: a.iban, currency: a.currency ?? "", pocket: pocketOf(b, a) })), ops: all } satisfies SideStore);
   io.log(`${b.name} ${s.accounts.map((a) => pocketOf(b, a).slice(b.name.length + 1)).join(", ")}: ${seen} booked lines, ${fresh} new; ${all.length} in ${R.store}`);
+  await readBalances(io, eb, b.name, s.accounts, R.balance);
   if (failed.length) rnote(io, b, `${b.name.toLowerCase()}: could not read ${failed.join("; ")}. If ${b.unit === "pocket" ? "a pocket" : "an account"} is new, link it in ${CP} (Linked accounts), then run: ${command(b)}`);
   else if (left <= 14) rnote(io, b, `${b.name.toLowerCase()}: the link ends in ${left} days; run: ${command(b)}`);
   else rnote(io, b);

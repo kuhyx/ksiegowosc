@@ -95,12 +95,13 @@ test("fetch: every pocket, its currency kept, the pocket named; a second read ad
   x.done();
 });
 
-test("fetch reads only: every call is a GET of an account's transactions, and the first read goes back two years", async () => {
+test("fetch reads only: every call is a GET of an account's transactions or balance, and the first read goes back two years", async () => {
   const x = setup({ tx: [[], []] });
   linked(x);
   await sideFetch(x.io, RV, true);
-  expect(x.calls).toHaveLength(2);
-  for (const c of x.calls) {
+  expect(x.calls.slice(2)).toEqual(["u1", "u2"].map((u) => `GET https://api.enablebanking.com/accounts/${u}/balances`));
+  expect(x.calls).toHaveLength(4);
+  for (const c of x.calls.slice(0, 2)) {
     const [m, u] = c.split(" ");
     expect(readOnly(m!, u!.replace("https://api.enablebanking.com", ""))).toBe(true);
     expect(c).toMatch(/GET .*\/accounts\/u\d\/transactions\?date_from=2024-12-09/);
@@ -129,7 +130,7 @@ test("a bank that refuses the long history: the last 89 days; a later refusal fa
   linked(y);
   y.put(STORE, { accounts: [], ops: [{ id: "rv-old", date: "2026-12-01", pocket: "Revolut PLN ••5387", amount: 1 }] });
   expect(await sideFetch(y.io, RV, true)).toBe(false);
-  expect(y.calls).toHaveLength(2);
+  expect(y.calls.filter((c) => c.includes("/transactions"))).toHaveLength(2);
   expect(y.get(STORE).ops.map((o: any) => o.id)).toContain("rv-old");
   expect(y.get(STORE).ops).toHaveLength(2); // the EUR pocket was read
   const note = await Bun.file(join(y.home, NOTE)).text();

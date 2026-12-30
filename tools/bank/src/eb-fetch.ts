@@ -1,6 +1,7 @@
 // `bank fetch` and `bank unlink`: new lines over PSD2 through Enable Banking, and the end of the access (docs/bank.md).
 import { existsSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { join } from "node:path";
+import { dropBalances, readBalances } from "./balance";
 import { mask } from "./match";
 import type { BankOp } from "./mbank";
 import { type EbConfig, EbError, type EbSession, EnableBanking, daysLeft, freshFromApi, linkGone, toBankOp } from "./enable";
@@ -29,7 +30,7 @@ export async function unlinkCmd(io: Io, next?: string): Promise<void> {
     const aside = join(P.bank, `ops-${store.account.slice(-4)}-${new Date(io.now()).toISOString().slice(0, 10)}.json`);
     renameSync(P.store, aside), io.log(`the lines of ${mask(store.account)} moved to ${aside}`);
   }
-  rmSync(EB.note, { force: true });
+  rmSync(EB.note, { force: true }), dropBalances(P.balance);
   save(EB.conf, { appId: cfg.appId, redirectUrl: cfg.redirectUrl, cpLinked: cfg.cpLinked, ...(next ? { aspsp: next } : {}) });
   io.log(`${cfg.aspsp ?? "mBank"} unlinked; the key and the app stay${next ? `; next: ksiegowosc bank link (${next})` : ""}`);
 }
@@ -73,6 +74,7 @@ export async function fetchCmd(io: Io, quiet = false, psu?: Record<string, strin
   const all = [...store.ops, ...fresh].sort((a, b) => a.date.localeCompare(b.date));
   save(STORE, { account: acc.iban, ops: all });
   io.log(`${bank} ${mask(acc.iban)}: ${ops.length} booked lines from ${from}, ${fresh.length} new; ${all.length} in ${STORE}`);
+  await readBalances(io, eb, bank, s.accounts, P.balance);
   if (left <= 14) note(io, `bank: the link to ${bank} ends in ${left} days; run: ksiegowosc bank link`);
   return true;
 }

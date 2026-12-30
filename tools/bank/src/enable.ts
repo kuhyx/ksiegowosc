@@ -152,6 +152,13 @@ export class EnableBanking {
     return (await this.call("GET", `/sessions/${sessionId}`)).status;
   }
 
+  /** What is on the account: the booked balance of now, else of the last close, else the nearest the bank gives. */
+  async balance(uid: string): Promise<{ amount: number; currency?: string } | undefined> {
+    const all: any[] = (await this.call("GET", `/accounts/${uid}/balances`)).balances ?? [];
+    const b = ["ITBD", "CLBD", "XPCD", "ITAV", "CLAV"].map((t) => all.find((x) => x.balance_type === t)).find(Boolean) ?? all[0];
+    return b?.balance_amount?.amount == null ? undefined : { amount: parsePln(String(b.balance_amount.amount)), currency: b.balance_amount.currency ?? undefined };
+  }
+
   /** Every transaction from `from` on, page by page. */
   async transactions(uid: string, from: string): Promise<any[]> {
     const all: any[] = [];
