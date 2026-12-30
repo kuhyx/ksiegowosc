@@ -9,7 +9,8 @@ import type { Database } from "bun:sqlite";
 import { gateData } from "@ksiegowosc/test-month/gate-cli";
 import { readContract } from "@ksiegowosc/provider-export/contract";
 import { defaultIo } from "@ksiegowosc/bank/io";
-import { linkToken, revolutFinish, revolutStart } from "@ksiegowosc/bank/revolut";
+import { SIDES, linkToken } from "@ksiegowosc/bank/side";
+import { sideFinish, sideStart } from "@ksiegowosc/bank/side-link";
 import { relinkFinish, relinkStart, relinkState } from "@ksiegowosc/bank/relink";
 import { type AppOpts, createApp, type Source } from "./app";
 import { ask, readKey } from "./ask";
@@ -89,7 +90,7 @@ export function serverParts(deps: MainDeps = {}): { src: Source; auth: AuthConfi
     checklist: join(home, ".config/ksiegowosc/checklist.json"),
     backups: join(home, "data/ksiegowosc-backups"),
     bank: join(home, ".local/share/ksiegowosc/bank"),
-    revolut: { token: () => linkToken(bankIo()), start: () => revolutStart(bankIo(), "revolut"), finish: (code) => revolutFinish(bankIo(), code) },
+    sides: SIDES.map((b) => ({ key: b.key, name: b.name, token: () => linkToken(bankIo(), b), start: () => sideStart(bankIo(), b, "server"), finish: (code) => sideFinish(bankIo(), b, code) })),
     relink: { state: () => relinkState(bankIo()), start: () => relinkStart(bankIo()), finish: (code) => relinkFinish(bankIo(), code) },
     notes: { note: join(home, ".local/share/ksiegowosc/note.json"), phones: join(home, ".local/share/ksiegowosc/phones.json") },
     files: firmFolders(join(home, ".local/share/ksiegowosc")),

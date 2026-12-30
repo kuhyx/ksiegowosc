@@ -94,6 +94,24 @@ ksiegowosc bank revolut
 - The tool writes the day's note in `~/.local/share/ksiegowosc/revolut/note.txt`.
 - The tool warns you 14 days before the end.
 
+## The tool links PKO Bank Polski too
+
+- PKO works in the same way as Revolut, with its own link.
+- It does not touch the mBank link or the Revolut link.
+- Do not type `bank link PKO`: that puts PKO in the place of mBank.
+- The tool can read the lines, and it can not pay.
+- You set it up once, with the IKO app on your phone:
+
+```sh
+ksiegowosc bank pko
+```
+
+- In step 1 you pick Poland and `PKO Bank Polski`, and you tick each account.
+- In step 2 you sign in to PKO for the tool, and say yes in the IKO app.
+- The tool keeps the lines in `~/.local/share/ksiegowosc/bank/pko.json`.
+- The file `pko-status.json` holds your next step.
+- With no PKO link, the tool does not speak of PKO at all.
+
 ## The bank can stop the link
 
 - A bank may stop a link soon after a long read.

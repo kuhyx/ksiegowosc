@@ -11,40 +11,42 @@ import { acceptCallback } from "@ksiegowosc/bank/enable";
 const esc = (s: string) => s.replace(/[<>&]/g, "");
 const page = (msg: string) => `<!doctype html><meta charset="utf-8"><title>ksiegowosc</title><p style="font:1.2em sans-serif">${msg}</p>`;
 
-/** The second link, Revolut (tools/bank/src/revolut.ts): its own waiting mark, its own login start behind a secret in the address. */
-export interface RevolutDeps {
+/** A side link, Revolut or PKO (tools/bank/src/side.ts): its own waiting mark, its own login start behind a secret in the address. */
+export interface SideDeps {
+  key: string;
+  name: string;
   token(): string;
   start(): Promise<string>;
   finish(code: string): Promise<{ ok: boolean; msg: string }>;
 }
 
-export function bankCallback(app: Hono, dir: string, now = () => Date.now(), finish?: (code: string) => Promise<{ ok: boolean; msg: string }>, revolut?: RevolutDeps): void {
-  // GET /bank/revolut/start?k=TOKEN: the one link you open (phone or PC); it starts the login at Revolut and sends you there.
-  if (revolut) app.get("/bank/revolut/start", async (c) => {
-    const k = c.req.query("k") ?? "", t = revolut.token();
+export function bankCallback(app: Hono, dir: string, now = () => Date.now(), finish?: (code: string) => Promise<{ ok: boolean; msg: string }>, sides: SideDeps[] = []): void {
+  // GET /bank/KEY/start?k=TOKEN: the one link you open (phone or PC); it starts the login at that bank and sends you there.
+  for (const side of sides) app.get(`/bank/${side.key}/start`, async (c) => {
+    const k = c.req.query("k") ?? "", t = side.token();
     if (!k || k.length !== t.length || !timingSafeEqual(Buffer.from(k), Buffer.from(t))) return c.html(page("Zły link."), 403);
     try {
-      return c.redirect(await revolut.start(), 302);
+      return c.redirect(await side.start(), 302);
     } catch (e) {
       return c.html(page(`Nie udało się zacząć: ${esc((e as Error).message.slice(0, 200))}`), 502);
     }
   });
   app.get("/bank/callback", async (c) => {
-    const rvPending = join(dir, "eb-revolut-pending.json");
     const pending = join(dir, "eb-pending.json"), q = c.req.query();
     const read = (f: string) => (existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : undefined);
-    const rv = read(rvPending), rvR = rv && acceptCallback(rv, q, now());
-    if (rvR) { // Revolut's own waiting mark matched: the server finishes it ("revolut") or the waiting command does ("cli")
-      rmSync(rvPending, { force: true });
-      if (rv.by === "revolut" && revolut) {
-        if (!rvR.code) return c.html(page(`Revolut odmówił: ${esc(String(rvR.error))}. Spróbuj jeszcze raz.`));
-        const f = await revolut.finish(rvR.code);
-        return c.html(page(f.ok ? "Revolut połączony. Wróć do aplikacji." : `Nie udało się: ${esc(f.msg)}`), f.ok ? 200 : 502);
+    for (const side of sides) { // a side link's own waiting mark matched: the server finishes it ("server") or the waiting command does ("cli")
+      const mark = join(dir, `eb-${side.key}-pending.json`), m = read(mark), r = m && acceptCallback(m, q, now());
+      if (!r) continue;
+      rmSync(mark, { force: true });
+      if (m.by === "server") {
+        if (!r.code) return c.html(page(`${side.name}: bank odmówił: ${esc(String(r.error))}. Spróbuj jeszcze raz.`));
+        const f = await side.finish(r.code);
+        return c.html(page(f.ok ? `${side.name}: połączono. Wróć do aplikacji.` : `Nie udało się: ${esc(f.msg)}`), f.ok ? 200 : 502);
       }
-      const out = join(dir, "eb-revolut-callback.json");
-      writeFileSync(out, JSON.stringify({ state: q.state, ...rvR }), { mode: 0o600 });
+      const out = join(dir, `eb-${side.key}-callback.json`);
+      writeFileSync(out, JSON.stringify({ state: q.state, ...r }), { mode: 0o600 });
       chmodSync(out, 0o600);
-      return c.html(page(rvR.code ? "Revolut linked: go back to the terminal." : `Revolut said no: ${esc(String(rvR.error))}`));
+      return c.html(page(r.code ? `${side.name} linked: go back to the terminal.` : `${side.name} said no: ${esc(String(r.error))}`));
     }
     const p = read(pending);
     const r = acceptCallback(p, q, now());

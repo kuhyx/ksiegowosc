@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { Hono } from "hono";
 import type { Auth } from "./auth";
 import { serveWeb } from "./static";
-import { type RevolutDeps, bankCallback } from "./bank-callback";
+import { type SideDeps, bankCallback } from "./bank-callback";
 import { type Relink, bankLinkRoute } from "./bank-link-route";
 import { formsRoute } from "./forms-route";
 import { booksRoute } from "./books-route";
@@ -65,8 +65,8 @@ export interface AppOpts {
   bank?: string;
   /** The bank link renewed from the phone (tools/bank/src/relink.ts); none: GET /api/bank says not ready. */
   relink?: Relink;
-  /** The second link, Revolut (GET /bank/revolut/start, revolut.ts); none: no route. */
-  revolut?: RevolutDeps;
+  /** The side links, Revolut and PKO (GET /bank/KEY/start, side.ts); none: no route. */
+  sides?: SideDeps[];
   /** The contract with the client (~/.config/ksiegowosc/contract.json): /api/forms takes its rates as the revenue, and the
    * PIT-36 preview and PDF take them for a month with no invoice yet. */
   contract?: () => Contract | undefined;
@@ -100,7 +100,7 @@ export function createApp(src: Source, auth: Auth, opts: AppOpts = {}): Hono {
   const app = new Hono();
   const load = () => src.load();
   auth.assetLinks(app); // before the page's catch-all
-  if (opts.bank) bankCallback(app, opts.bank, undefined, opts.relink?.finish, opts.revolut);
+  if (opts.bank) bankCallback(app, opts.bank, undefined, opts.relink?.finish, opts.sides);
   if (opts.web) serveWeb(app, opts.web); // the built page + security headers, before the API
   // The phone's own key, not a session: before the guard. Its calendar list asks two routes behind the guard; what lets
   // that through is a random word that never leaves this process.

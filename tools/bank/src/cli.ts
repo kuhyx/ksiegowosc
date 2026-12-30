@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 // Bank statements (docs/bank.md): mBank CSV files, or any bank Enable Banking reaches (PSD2, read-only).
 //   bun tools/bank/src/cli.ts link [BANK] [business|personal]  once: PSD2 access (BANK as Enable Banking names it; none: mBank)
-//   bun tools/bank/src/cli.ts revolut [personal|business]  once: the second link, Revolut (all pockets; revolut.ts); `fetch` reads it too
+//   bun tools/bank/src/cli.ts revolut|pko [personal|business]  once: a side link, Revolut or PKO Bank Polski (side.ts); `fetch` reads it too
 //   bun tools/bank/src/cli.ts switch [NUMBER | told]     move the firm's money off the provider's account, step by step
 //   bun tools/bank/src/cli.ts unlink [NEXT]          ends the access, moves the lines aside (NEXT: the bank for the next link)
 //   bun tools/bank/src/cli.ts fetch [quiet]          new lines over PSD2 (the daily timer runs it)
@@ -27,7 +27,8 @@ import { allegroNote, importAllegro } from "./allegro-orders";
 import { spendData } from "./spend-data";
 import { capNotes, capRows, findLines, formatCaps } from "./caps";
 import { formatSpend, spend } from "./spend";
-import { revolutFetch, revolutLinkCmd } from "./revolut";
+import { SIDES, sideFetch } from "./side";
+import { sideLinkCmd } from "./side-link";
 import { type WaitList, emptyWait, formatWait, waitEdit, waitNotes } from "./wait";
 
 /** mBank names its export aaaabbbb_yymmdd_hhmmss.csv; take the newest such file in Downloads. */
@@ -70,11 +71,12 @@ export async function run(argv: string[], io: Io = defaultIo()): Promise<number>
   const BANK = paths(io.home).bank, STORE = paths(io.home).store;
   const today = todayOf(io.now());
   const load = (): { account?: string; ops: BankOp[] } => (existsSync(STORE) ? JSON.parse(readFileSync(STORE, "utf8")) : { ops: [] });
+  const side = SIDES.find((b) => b.key === cmd);
   if (cmd === "link") {
     await linkCmd(io, args).finally(io.closeInput);
     return 0;
-  } else if (cmd === "revolut") {
-    await revolutLinkCmd(io, args).finally(io.closeInput);
+  } else if (side) {
+    await sideLinkCmd(io, side, args).finally(io.closeInput);
     return 0;
   } else if (cmd === "switch") {
     // the move away from the provider's account, step by step (switch-cli.ts)
@@ -84,7 +86,7 @@ export async function run(argv: string[], io: Io = defaultIo()): Promise<number>
   } else if (cmd === "fetch") {
     waits(io, [], true); // first: a bank hiccup must not hide it
     await fetchCmd(io, args[0] === "quiet");
-    await revolutFetch(io, args[0] === "quiet").catch((e) => io.log(`revolut: ${(e as Error).message}`)); // a second, separate link (revolut.ts)
+    for (const b of SIDES) await sideFetch(io, b, args[0] === "quiet").catch((e) => io.log(`${b.key}: ${(e as Error).message}`)); // each a separate link (side.ts)
     caps(io, today, true);
     allegroNote(io.home, io.now());
   } else if (cmd === "import" &&!args.length && (await fetchCmd(io, true))) {
@@ -166,7 +168,7 @@ export async function run(argv: string[], io: Io = defaultIo()): Promise<number>
   } else if (cmd === "sums") {
     for (const m of monthSums(load().ops)) io.log(`${m.month}  ${m.currency}  in ${formatPln(m.in).padStart(11)}  out ${formatPln(m.out).padStart(11)}  (${m.n} lines)`);
   } else {
-    io.error("usage: cli.ts link [BANK] [business|personal] | revolut [personal|business] | switch [NUMBER|told] | unlink [NEXT] | fetch [quiet] | import [FILE.csv ...] | report [YYYY-MM] | sums | spend [MONTHS] | spend find WORDS | cap [WORDS ZL|WORDS off] | wait [WORDS [ZL]|WORDS bought|WORDS drop] | allegro FILE|setup");
+    io.error("usage: cli.ts link [BANK] [business|personal] | revolut|pko [personal|business] | switch [NUMBER|told] | unlink [NEXT] | fetch [quiet] | import [FILE.csv ...] | report [YYYY-MM] | sums | spend [MONTHS] | spend find WORDS | cap [WORDS ZL|WORDS off] | wait [WORDS [ZL]|WORDS bought|WORDS drop] | allegro FILE|setup");
     return 2;
   }
   return 0;

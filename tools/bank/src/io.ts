@@ -50,9 +50,16 @@ export function defaultIo(): Io {
   };
 }
 
+export type SideKey = "revolut" | "pko";
+
 /** Where things live under a home folder (the real one: ~). */
 export function paths(home: string) {
   const conf = join(home, ".config/ksiegowosc"), bank = join(home, ".local/share/ksiegowosc/bank");
+  const side = (k: SideKey) => ({
+    conf: join(conf, `enablebanking-${k}.json`), session: join(conf, `enablebanking-${k}-session.json`),
+    token: join(conf, `${k}-link-token`), store: join(bank, `${k}.json`), pending: join(bank, `eb-${k}-pending.json`),
+    callback: join(bank, `eb-${k}-callback.json`), note: join(home, `.local/share/ksiegowosc/${k}/note.txt`), status: join(bank, `${k}-status.json`),
+  });
   return {
     conf, bank, store: join(bank, "ops.json"), downloads: join(home, "Downloads"), company: join(conf, "company.json"),
     settings: join(conf, "tax.json"), snapshots: join(home, ".local/share/ksiegowosc/provider"),
@@ -70,12 +77,8 @@ export function paths(home: string) {
       /** One line for the daily note (remind) while the link needs you; gone when it works again. */
       note: join(bank, "note.txt"),
     },
-    /** The second, separate link: Revolut (revolut.ts). Same app and key as eb; its own session, store and waiting mark; the note in a folder of its own (the mBank fetch clears the bank's note.txt). */
-    revolut: {
-      conf: join(conf, "enablebanking-revolut.json"), session: join(conf, "enablebanking-revolut-session.json"),
-      token: join(conf, "revolut-link-token"), store: join(bank, "revolut.json"), pending: join(bank, "eb-revolut-pending.json"),
-      callback: join(bank, "eb-revolut-callback.json"), note: join(home, ".local/share/ksiegowosc/revolut/note.txt"), status: join(bank, "revolut-status.json"),
-    },
+    /** The side links (side.ts), each apart from the main one: same app and key as eb; its own session, store and waiting mark; the note in a folder of its own (the main fetch clears the bank's note.txt). */
+    side: { revolut: side("revolut"), pko: side("pko") } satisfies Record<SideKey, unknown>,
   };
 }
 

@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Hono } from "hono";
-import { type RevolutDeps, bankCallback } from "./bank-callback";
+import { type SideDeps, bankCallback } from "./bank-callback";
 
 test("GET /bank/callback hands the code to `bank link` only when it waits for that state", async () => {
   const dir = mkdtempSync(join(tmpdir(), "bankcb-")), app = new Hono();
@@ -61,12 +61,12 @@ test("a phone link with no finisher on this server goes the CLI way", async () =
   rmSync(dir, { recursive: true, force: true });
 });
 
-const deps = (over: Partial<RevolutDeps> = {}): RevolutDeps => ({ token: () => "tok123", start: async () => "https://tilisy.example/login", finish: async () => ({ ok: true, msg: "Revolut linked" }), ...over });
+const deps = (over: Partial<SideDeps> = {}): SideDeps => ({ key: "revolut", name: "Revolut", token: () => "tok123", start: async () => "https://tilisy.example/login", finish: async () => ({ ok: true, msg: "Revolut linked" }), ...over });
 
 test("GET /bank/revolut/start: a wrong or missing key is 403; the right one sends the browser to Revolut; a failed start says why", async () => {
   const app = new Hono(), dir = mkdtempSync(join(tmpdir(), "bankcb-"));
   let fail = false;
-  bankCallback(app, dir, () => 1000, undefined, deps({ start: async () => (fail ? Promise.reject(new Error("<b>no</b> app")) : "https://tilisy.example/login") }));
+  bankCallback(app, dir, () => 1000, undefined, [deps({ start: async () => (fail ? Promise.reject(new Error("<b>no</b> app")) : "https://tilisy.example/login") })]);
   for (const q of ["", "?k=", "?k=tok12", "?k=tok1234", "?k=xxxxxx"]) expect((await app.request(`/bank/revolut/start${q}`)).status).toBe(403);
   const r = await app.request("/bank/revolut/start?k=tok123");
   expect(r.status).toBe(302);
@@ -84,20 +84,20 @@ test("GET /bank/revolut/start: a wrong or missing key is 403; the right one send
 test("a Revolut login comes back to /bank/callback on its own waiting mark: the server finishes it, or leaves a file for the command", async () => {
   const dir = mkdtempSync(join(tmpdir(), "bankcb-")), app = new Hono(), codes: string[] = [];
   let ok = true;
-  bankCallback(app, dir, () => 1000, undefined, deps({ finish: async (c) => (codes.push(c), ok ? { ok, msg: "x" } : { ok, msg: "<i>bad</i>" }) }));
+  bankCallback(app, dir, () => 1000, undefined, [deps({ finish: async (c) => (codes.push(c), ok ? { ok, msg: "x" } : { ok, msg: "<i>bad</i>" }) })]);
   const pend = (by: string) => writeFileSync(join(dir, "eb-revolut-pending.json"), JSON.stringify({ state: "s", until: 2000, by }));
-  pend("revolut");
+  pend("server");
   const r = await app.request("/bank/callback?state=s&code=c1");
-  expect([r.status, await r.text()]).toEqual([200, expect.stringContaining("Revolut połączony")]);
+  expect([r.status, await r.text()]).toEqual([200, expect.stringContaining("Revolut: połączono")]);
   expect(existsSync(join(dir, "eb-revolut-pending.json"))).toBe(false);
-  pend("revolut"), (ok = false);
+  pend("server"), (ok = false);
   const bad = await app.request("/bank/callback?state=s&code=c2");
   expect(bad.status).toBe(502);
   expect(await bad.text()).toContain("Nie udało się: ibad/i");
-  pend("revolut");
+  pend("server");
   const no = await app.request("/bank/callback?state=s&error=access_denied");
   expect(no.status).toBe(200);
-  expect(await no.text()).toContain("Revolut odmówił: access_denied");
+  expect(await no.text()).toContain("Revolut: bank odmówił: access_denied");
   expect(codes).toEqual(["c1", "c2"]);
   expect(existsSync(join(dir, "eb-revolut-callback.json"))).toBe(false);
   // by "cli": the waiting command takes it from the file; a refusal is passed on

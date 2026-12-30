@@ -55,7 +55,7 @@ test("the phone's bank link reads the bank tool's files under the same HOME (non
 });
 
 test("the Revolut link reads the bank tool's files under the same HOME (none here: a token is made, the start and the finish say no app)", async () => {
-  const r = serverParts({ env: {}, home }).opts.revolut!;
+  const r = serverParts({ env: {}, home }).opts.sides![0]!;
   expect(r.token()).toMatch(/^[0-9a-f]{48}$/);
   expect(r.token()).toBe(r.token());
   await expect(r.start()).rejects.toThrow("no Enable Banking app and key yet");
