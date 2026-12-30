@@ -98,7 +98,7 @@ class _GuideScreenState extends State<GuideScreen> {
       ),
       _ => const Padding(
         padding: EdgeInsets.all(AppSpacing.lg),
-        child: Center(child: CircularProgressIndicator()),
+        child: Center(child: AppProgress()),
       ),
     },
   );

@@ -137,7 +137,7 @@ class _InvoiceDraftScreenState extends State<InvoiceDraftScreen> {
                             padding: const EdgeInsets.all(AppSpacing.md),
                             child: Text('${s.error}'),
                           )
-                        : const CircularProgressIndicator(),
+                        : const AppProgress(),
                   ),
           ),
         ),
@@ -299,20 +299,17 @@ class _InvoiceDraftScreenState extends State<InvoiceDraftScreen> {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              IntrinsicWidth(
-                child: AppMenuField<String>(
-                  initialValue: _rate,
-                  items: [
-                    for (final r in vatRates.keys)
-                      DropdownMenuItem(
-                        value: r,
-                        child: Text(
-                          vatRates[r]! > 0 || r == '0' ? '$r%' : '$r.',
-                        ),
-                      ),
-                  ],
-                  onChanged: (r) => setState(() => _rate = r!),
-                ),
+              AppMenuField<String>(
+                tooltip: 'VAT',
+                initialValue: _rate,
+                items: [
+                  for (final r in vatRates.keys)
+                    DropdownMenuItem(
+                      value: r,
+                      child: Text(vatRates[r]! > 0 || r == '0' ? '$r%' : '$r.'),
+                    ),
+                ],
+                onChanged: (r) => setState(() => _rate = r!),
               ),
             ],
           ),

@@ -166,7 +166,7 @@ class _DueScreenState extends State<DueScreen> {
         }
         final list = snap.data;
         if (list == null) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: AppProgress());
         }
         return Center(
           child: ConstrainedBox(

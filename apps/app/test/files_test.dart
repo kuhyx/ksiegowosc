@@ -231,7 +231,7 @@ void main() {
     await t.tap(find.text('stary.png'));
     await t.pump();
     await t.pump(const Duration(milliseconds: 100));
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(AppProgress), findsOneWidget);
     await t.pumpAndSettle();
     expect(
       find.textContaining('Błąd'),

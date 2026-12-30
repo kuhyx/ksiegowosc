@@ -201,7 +201,7 @@ class _FileViewState extends State<FileView> {
           if (snap.hasError) return Center(child: Text('Błąd: ${snap.error}'));
           final b = snap.data;
           if (b == null) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: AppProgress());
           }
           return show(b);
         },

@@ -41,7 +41,7 @@ class Loader<T> extends StatelessWidget {
         );
       }
       final data = snap.data;
-      if (data == null) return const Center(child: CircularProgressIndicator());
+      if (data == null) return const Center(child: AppProgress());
       if (whole case final w?) return w(context, data);
       final children = builder!(context, data);
       if (fit) return FitBody(children: children);

@@ -89,10 +89,7 @@ class _Pit36PdfButtonState extends State<Pit36PdfButton> {
   Widget build(BuildContext context) => _busy
       ? const Padding(
           padding: EdgeInsets.all(AppSpacing.sm),
-          child: SizedBox.square(
-            dimension: 24,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
+          child: AppProgress.small(),
         )
       : IconButton(
           tooltip: 'Formularz PDF',

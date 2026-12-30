@@ -91,33 +91,26 @@ class _FormsScreenState extends State<FormsScreen> {
                 selected: {_per},
                 onSelectionChanged: (s) => setState(() => _per = s.first),
               ),
-              IntrinsicWidth(
-                child: AppMenuField<int>(
-                  initialValue: year,
-                  items: [
-                    for (final y in {
-                      now,
-                      now + 1,
-                      a.year,
-                      year,
-                    }.toList()..sort())
-                      DropdownMenuItem(value: y, child: Text('Rok $y')),
-                  ],
-                  onChanged: (y) => setState(() => _year = y),
-                ),
+              AppMenuField<int>(
+                tooltip: 'Rok',
+                initialValue: year,
+                items: [
+                  for (final y in {now, now + 1, a.year, year}.toList()..sort())
+                    DropdownMenuItem(value: y, child: Text('Rok $y')),
+                ],
+                onChanged: (y) => setState(() => _year = y),
               ),
-              IntrinsicWidth(
-                child: AppMenuField<double>(
-                  initialValue: rate,
-                  items: [
-                    for (final r in {...a.rates, rate})
-                      DropdownMenuItem(
-                        value: r,
-                        child: Text('Ryczałt ${rateLabel(r)}%'),
-                      ),
-                  ],
-                  onChanged: (r) => setState(() => _rate = r),
-                ),
+              AppMenuField<double>(
+                tooltip: 'Stawka',
+                initialValue: rate,
+                items: [
+                  for (final r in {...a.rates, rate})
+                    DropdownMenuItem(
+                      value: r,
+                      child: Text('Ryczałt ${rateLabel(r)}%'),
+                    ),
+                ],
+                onChanged: (r) => setState(() => _rate = r),
               ),
             ],
           ),

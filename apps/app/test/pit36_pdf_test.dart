@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -70,7 +71,7 @@ void main() {
     await _show(t, api, () {});
     await t.tap(find.byTooltip('Formularz PDF'));
     await t.pump();
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(AppProgress), findsOneWidget);
     wait.complete();
     await t.pumpAndSettle();
     expect(find.text('PIT-36 na druku MF'), findsOneWidget);

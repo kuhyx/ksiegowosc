@@ -114,7 +114,7 @@ class _OutboxScreenState extends State<OutboxScreen> {
       builder: (context, snap) {
         final items = snap.data;
         if (items == null) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: AppProgress());
         }
         return ListView(
           children: [

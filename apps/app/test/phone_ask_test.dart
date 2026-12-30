@@ -517,7 +517,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'kiedy?');
     await tester.tap(find.byTooltip('Wyślij'));
     await tester.pumpAndSettle();
-    expect(find.text('Odpowiedział Claude na telefonie'), findsOneWidget);
+    expect(find.text('Claude'), findsOneWidget);
     expect(find.text('Księgi sprawdza tylko komputer.'), findsOneWidget);
   });
 }

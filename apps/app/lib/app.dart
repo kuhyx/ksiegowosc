@@ -111,7 +111,7 @@ class _AuthGateState extends State<AuthGate> {
       }
       final st = snap.data;
       if (st == null) {
-        return const Scaffold(body: Center(child: CircularProgressIndicator()));
+        return const Scaffold(body: Center(child: AppProgress()));
       }
       if (!st.signedIn) {
         return SignInScreen(
