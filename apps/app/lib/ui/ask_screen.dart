@@ -234,7 +234,7 @@ class _AskScreenState extends State<AskScreen> {
                           ),
                         ),
                       ),
-                    if (_busy) const LinearProgressIndicator(),
+                    if (_busy) const AppProgress(),
                     if (_state != null) Text(_state!, style: t.bodySmall),
                     if (_error != null)
                       Text(
