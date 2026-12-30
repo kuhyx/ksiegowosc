@@ -36,7 +36,7 @@ test("the PIT-36 with its PIT/B as one PDF in Dokumenty firmy, the file as /api/
   expect(r.status).toBe(200);
   expect(r.headers.get("cache-control")).toBe("no-store");
   const j: any = await r.json();
-  expect(j.file).toMatchObject({ folder: "firma", label: "Dokumenty firmy", name: "PIT-36-2026-podglad.pdf", pages: 12 });
+  expect(j.file).toMatchObject({ folder: "firma", label: "Firma", name: "PIT-36-2026-podglad.pdf", pages: 12 });
   expect(j.file.size).toBeGreaterThan(0);
   expect(j.file.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   expect(j.notes[0]).toStartWith("Na formularzu PIT-36(32) i PIT/B(22) (za 2025)");

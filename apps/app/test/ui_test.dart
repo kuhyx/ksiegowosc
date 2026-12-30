@@ -74,7 +74,7 @@ void main() {
         passkeys: CancelledPasskeys(),
       ),
     );
-    expect(find.text('Brak połączenia z serwerem'), findsOneWidget);
+    expect(find.text('Offline'), findsOneWidget);
   });
 
   testWidgets('a passkey prompt closed: an error, still signed out', (t) async {
@@ -90,7 +90,7 @@ void main() {
       },
     );
     await show(t, AuthGate(api: api, passkeys: CancelledPasskeys()));
-    await t.tap(find.text('Utwórz passkey na tym komputerze'));
+    await t.tap(find.text('Utwórz'));
     await t.pumpAndSettle();
     expect(find.textContaining('cancelled'), findsOneWidget);
   });
@@ -106,7 +106,7 @@ void main() {
     final store = OnePackStore();
     await show(t, HomeScreen(api: api, onSignedOut: () {}, packs: store));
     expect(store.saved, [pack]);
-    expect(find.textContaining('Kopia zapasowa na telefonie'), findsOneWidget);
+    expect(find.textContaining('Kopia: '), findsOneWidget);
 
     await t.pumpWidget(const SizedBox());
     await show(
@@ -117,7 +117,7 @@ void main() {
         packs: OnePackStore(broken: true),
       ),
     );
-    expect(find.textContaining('Kopia zapasowa się nie udała'), findsOneWidget);
+    expect(find.textContaining('Nieskopiowano: '), findsOneWidget);
   });
 
   testWidgets('transfers: a lost session, an error, notes, refresh, copy', (
@@ -143,9 +143,9 @@ void main() {
     });
     await t.pumpWidget(const SizedBox());
     await show(t, PayScreen(api: api, onSignedOut: () => out++));
-    expect(find.textContaining('różni się od tej w biurze'), findsOneWidget);
+    expect(find.text('≠ biuro'), findsOneWidget);
     expect(find.text('Brak salda ZUS'), findsOneWidget);
-    expect(find.text('Nic do zapłaty'), findsOneWidget);
+    expect(find.text('0 przelewów'), findsOneWidget);
 
     answer = ok({
       'today': '2026-12-07',
@@ -163,11 +163,17 @@ void main() {
     await t.tap(find.byTooltip('Odśwież'));
     await t.pumpAndSettle();
     expect(find.textContaining('ZUS  ·  1'), findsOneWidget);
-    expect(find.text('Symbol formularza'), findsNothing);
-    expect(find.text('Sprawdź numer konta'), findsOneWidget);
-    await t.tap(find.byTooltip('Sprawdź u źródła'));
+    expect(find.text('Symbol'), findsNothing);
+    expect(
+      find.ancestor(
+        of: find.text('Konto'),
+        matching: find.bySubtype<TextButton>(),
+      ),
+      findsOneWidget,
+    );
+    await t.tap(find.byTooltip('Źródła'));
     await t.pumpAndSettle();
-    expect(find.text('Sprawdź u źródła'), findsOneWidget);
+    expect(find.text('Źródła'), findsOneWidget);
     await t.pageBack();
     await t.pumpAndSettle();
 
@@ -191,7 +197,7 @@ void main() {
       {'text': '11111111111111111111111111'},
     ]);
     expect(find.text('Skopiowano: Konto'), findsOneWidget);
-    await t.tap(find.text('Kopiuj wszystko'));
+    await t.tap(find.text('Kopiuj'));
     await t.pumpAndSettle();
     expect((copied.last! as Map)['text'], startsWith('Konto: 1111'));
     expect((copied.last! as Map)['text'], contains('\nKwota: '));
@@ -200,7 +206,7 @@ void main() {
     await t.tap(find.textContaining('ZUS  ·  1')); // fold it to one line
     await t.pumpAndSettle();
     expect(find.byTooltip('Kopiuj: Konto'), findsNothing);
-    expect(find.text('Kopiuj wszystko'), findsNothing);
+    expect(find.text('Kopiuj'), findsNothing);
     await t.tap(find.textContaining('ZUS  ·  1'));
     await t.pumpAndSettle();
     expect(find.byTooltip('Kopiuj: Konto'), findsOneWidget);
@@ -227,7 +233,7 @@ void main() {
     answer = ok({'today': '2026-12-07', 'rows': <Object?>[]});
     await t.pumpWidget(const SizedBox());
     await show(t, DueScreen(api: api, onSignedOut: () => out++));
-    expect(find.text('Nic do zrobienia'), findsOneWidget);
+    expect(find.text('Gotowe'), findsOneWidget);
 
     Map<String, Object?> row(
       String date,
@@ -260,7 +266,7 @@ void main() {
     await t.tap(find.byType(Switch));
     await t.pumpAndSettle();
     expect(asked.last, '/api/due?days=90&all=1');
-    expect(find.textContaining('RÓŻNICA wobec biura'), findsOneWidget);
+    expect(find.textContaining('RÓŻNICA'), findsOneWidget);
     expect(find.byIcon(Icons.check), findsOneWidget);
     // What it asks, the sum to pay; a sum of 0 is not shown.
     expect(find.textContaining('· zapłać'), findsOneWidget);
@@ -280,11 +286,11 @@ void main() {
     expect(asked.last, '/api/due?days=90&all=1');
 
     answer = fail(500);
-    await t.tap(find.byTooltip('Dodaj urządzenie'));
+    await t.tap(find.byTooltip('Urządzenie'));
     await t.pumpAndSettle();
     expect(find.text('Błąd: x500'), findsOneWidget);
     answer = fail(401);
-    await t.tap(find.byTooltip('Dodaj urządzenie'));
+    await t.tap(find.byTooltip('Urządzenie'));
     await t.pumpAndSettle();
     expect(out, 2);
   });

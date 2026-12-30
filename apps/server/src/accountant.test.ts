@@ -67,13 +67,13 @@ test("the reply to the letter, point by point: documents, spis to come, PKD 2025
 
 test("the step: the address once; the reply alone, never with the spis (it goes by „Podpisz i wyślij”); done when both went", () => {
   const ask = accountantStep(data(), 2026, DEC, {}, NONE);
-  expect([ask.state, ask.due, ask.action?.path, ask.action?.input?.label]).toEqual(["todo", "2027-01-05", "/api/year-end/accountant", "E-mail biura rachunkowego"]);
-  const spisLine = "Podpisany spis z natury idzie do biura osobno: „Podpisz i wyślij” w kroku Spis z natury (od 31 grudnia) podpisuje go i wysyła sam.";
+  expect([ask.state, ask.due, ask.action?.path, ask.action?.input?.label]).toEqual(["todo", "2027-01-05", "/api/year-end/accountant", "E-mail"]);
+  const spisLine = "Podpisany spis z natury idzie do biura osobno: „Wyślij” w kroku Spis (od 31 grudnia) podpisuje go i wysyła sam.";
   const now = accountantStep(data(), 2026, DEC, { pkd: CODE }, OFFICE);
-  expect([now.state, now.action?.label, now.action?.path, now.action?.mail?.attach]).toEqual(["todo", "Otwórz gotowy e-mail", "/api/year-end/accountant/mailed", undefined]);
+  expect([now.state, now.action?.label, now.action?.path, now.action?.mail?.attach]).toEqual(["todo", "E-mail", "/api/year-end/accountant/mailed", undefined]);
   expect(now.action?.mail).toMatchObject({ to: "office@example.com", subject: "Re: Koniec roku 2026 (Jan Nowak IT, NIP 5250000000)" });
   expect(now.copies?.[0]?.value).toBe(now.action?.mail?.text);
-  expect(now.lines.slice(1)).toEqual(["E-mail na office@example.com jest poniżej, słowo w słowo. „Otwórz gotowy e-mail” otworzy go w poczcie: tam naciśnij Wyślij.",
+  expect(now.lines.slice(1)).toEqual(["E-mail na office@example.com jest poniżej, słowo w słowo. Przycisk „E-mail” otworzy go w poczcie: tam naciśnij Wyślij.",
     spisLine, "Punkt 1 mówi, że w 2026 nie miałeś dotacji, benefitów ani najmu prywatnego: jeśli miałeś, popraw go przed Wyślij."]);
   // The spis went first: the reply says the day, still with nothing attached.
   const after = accountantStep(data(), 2026, JAN, { pkd: CODE }, { ...OFFICE, spis: { 2026: "2026-12-31" } });
@@ -83,19 +83,19 @@ test("the step: the address once; the reply alone, never with the spis (it goes 
   // The reply went in December: done, the spis is its own step (the line still says how it goes).
   const replied = { ...OFFICE, mailed: { 2026: "2026-12-05" } };
   const wait = accountantStep(data(), 2026, JAN, {}, replied);
-  expect([wait.state, wait.action?.label, wait.lines.slice(1)]).toEqual(["done", "Otwórz e-mail jeszcze raz", ["Odpowiedź na office@example.com otwarta 2026-12-05.", spisLine]]);
+  expect([wait.state, wait.action?.label, wait.lines.slice(1)]).toEqual(["done", "Ponownie", ["Odpowiedź na office@example.com otwarta 2026-12-05.", spisLine]]);
   // Gmail's Sent shows it (sent outside the app too): done, with that day.
   const sent = accountantStep(data(), 2026, DEC, {}, { ...OFFICE, sent: { 2026: "2026-12-05" } });
   expect([sent.state, sent.lines[1]]).toEqual(["done", "Odpowiedź na office@example.com wysłana 5 grudnia 2026 (Gmail, Wysłane)."]);
   // Done: on two days, or on one.
   const done = accountantStep(data(), 2026, JAN, {}, { ...replied, spis: { 2026: "2027-01-02" } });
-  expect([done.state, done.action?.label, done.action?.path, done.action?.mail?.attach, done.lines.at(-1)]).toEqual(["done", "Otwórz e-mail jeszcze raz",
+  expect([done.state, done.action?.label, done.action?.path, done.action?.mail?.attach, done.lines.at(-1)]).toEqual(["done", "Ponownie",
     "/api/year-end/accountant/mailed", undefined, "Odpowiedź na office@example.com otwarta 2026-12-05, spis z natury 2027-01-02."]);
   expect(accountantStep(data(), 2026, JAN, {}, { ...OFFICE, mailed: { 2026: "2027-01-02" }, spis: { 2026: "2027-01-02" } }).lines.at(-1))
     .toBe("Odpowiedź na office@example.com otwarta 2027-01-02.");
   // Ryczałt all year: no spis to wait for, nothing attached, no 5 January; done once the reply went.
   const ry = accountantStep(data({ 2026: "ryczalt12" }), 2026, DEC, {}, OFFICE);
-  expect([ry.due, ry.action?.mail?.attach, ry.lines.slice(1, -1)]).toEqual([undefined, undefined, ["E-mail na office@example.com jest poniżej, słowo w słowo. „Otwórz gotowy e-mail” otworzy go w poczcie: tam naciśnij Wyślij."]]);
+  expect([ry.due, ry.action?.mail?.attach, ry.lines.slice(1, -1)]).toEqual([undefined, undefined, ["E-mail na office@example.com jest poniżej, słowo w słowo. Przycisk „E-mail” otworzy go w poczcie: tam naciśnij Wyślij."]]);
   const ryDone = accountantStep(data({ 2026: "ryczalt12" }), 2026, DEC, {}, { ...OFFICE, mailed: { 2026: "2026-12-05" } });
   expect([ryDone.state, ryDone.action?.mail?.attach, ryDone.lines.at(-1)]).toEqual(["done", undefined, "Odpowiedź na office@example.com otwarta 2026-12-05."]);
 });

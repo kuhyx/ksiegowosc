@@ -1,4 +1,4 @@
-// "Krok po kroku" for steps 3 to 5 of the move to a firm account (bank-switch-route.ts): the note to the client,
+// "Instrukcja" for steps 3 to 5 of the move to a firm account (bank-switch-route.ts): the note to the client,
 // the read-only bank link (tools/bank `ksiegowosc bank link`, Enable Banking, docs/bank.md) and the new account on
 // the provider's invoices, on the web and in the provider's phone app (photos in guide-pictures.ts SHOTS). The names
 // of its menus come from BANK_MENU below. Screens behind a login are schematic.
@@ -9,7 +9,7 @@ import { PROVIDER } from "@ksiegowosc/provider-export/provider";
 const SCHEMAT = (where: string) => `Schemat (to nie zrzut ekranu): wygląd w ${where} może być inny.`;
 const mock = (screen: string, ...parts: MockPart[]) => ({ screen, parts });
 const provider = (screen: string, ...parts: MockPart[]) => ({ ...mock(screen, ...parts), look: "provider" as const });
-const app = (part: MockPart) => mock("Aplikacja > Zmiana konta firmowego", part);
+const app = (part: MockPart) => mock("Aplikacja > Przenosiny", part);
 const term = (end: string) => mock("Terminal na komputerze", { kind: "text", label: `$ ${LINK_CMD}` }, { kind: "text", label: end, mark: true });
 export const LINK_CMD = "ksiegowosc bank unlink mBank && ksiegowosc bank link";
 const PROVIDER_APP = PROVIDER.app;
@@ -36,9 +36,9 @@ export const BANK_MENU: BankMenu = {
 
 /** The note to whoever pays the invoices (its text is the step's copy key). */
 export function clientGuide(acc: string): Guide {
-  return { label: "Krok po kroku", pages: [
-    { title: "Skopiuj wiadomość", mock: app({ kind: "button", label: "Wiadomość do klienta (po angielsku)", mark: true }), lines: [
-      "Dotknij „Wiadomość do klienta (po angielsku)” w tym kroku: tekst trafi do schowka.",
+  return { label: "Instrukcja", pages: [
+    { title: "Skopiuj wiadomość", mock: app({ kind: "button", label: "Wiadomość", mark: true }), lines: [
+      "Dotknij „Wiadomość” w tym kroku: tekst trafi do schowka.",
       "Ma nowy IBAN, nazwę banku i SWIFT, po angielsku, bo klient płaci z zagranicy."] },
     { title: "Wyślij ją klientowi", lines: [
       "Otwórz pocztę, nowy e-mail do osoby, która płaci Twoje faktury, i wklej tekst.",
@@ -54,7 +54,7 @@ export function clientGuide(acc: string): Guide {
 
 /** The read-only link of the new account, made once on the PC. */
 export function linkGuide(): Guide {
-  return { label: "Krok po kroku", pages: [
+  return { label: "Instrukcja", pages: [
     { title: "Na komputerze", lines: [
       "Skopiuj polecenie i uruchom je w terminalu. Odłącza stare połączenie i zaczyna nowe.",
       "Połączenie jest tylko do odczytu: aplikacja widzi saldo i wpłaty, nie może zrobić przelewu."],
@@ -110,8 +110,8 @@ export function invoiceAccountGuide(acc = "", now: { account?: string; bank?: st
   o: Pick<BankGuideFacts, "name" | "address" | "plan"> = {}): Guide {
   const old = now.account ? `PL${now.account.slice(0, 2)} ${now.account.slice(2).replace(/(.{4})/g, "$1 ").trim()}` : "obecne konto z faktur";
   const m = BANK_MENU;
-  return { label: "Krok po kroku", pages: [
-    { title: "Dodaj konto w biurze", shot: "provider-bank-add", links: [{ label: "Otwórz biuro", url: PROVIDER_APP }], lines: [
+  return { label: "Instrukcja", pages: [
+    { title: "Dodaj konto w biurze", shot: "provider-bank-add", links: [{ label: "Biuro", url: PROVIDER_APP }], lines: [
       `Na stronie biura: ${m.web} > „${m.add}”.`,
       "Wpisz: nazwa banku mBank, numer konta (kopiuj w tym kroku), waluta PLN, SWIFT BREXPLPW."] },
     { title: "Ustaw je jako domyślne", shot: "provider-bank-default", lines: [
@@ -123,12 +123,12 @@ export function invoiceAccountGuide(acc = "", now: { account?: string; bank?: st
       `Dotknij „${m.add}” (w czerwonej ramce).`, SCHEMAT("aplikacji biura")],
       mock: provider(m.screen, { kind: "add", label: m.add, mark: true }, { kind: "section", label: m.current },
         { kind: "card", label: now.bank ?? "Provider Bank", value: old }) },
-    { title: "Dane konta", ...(acc ? { copies: [{ label: "Numer konta", value: acc }] } : {}), lines: [
+    { title: "Dane konta", ...(acc ? { copies: [{ label: "Konto", value: acc }] } : {}), lines: [
       "Pola są puste: Nazwa banku: mBank. Numer konta: kopiuj poniżej.",
       `Włącz „${m.setDefault}” i dotknij „${m.save}” na dole.`, SCHEMAT("aplikacji biura")],
       mock: provider("Dane konta", { kind: "field", label: "Nazwa banku", value: "mBank" }, { kind: "field", label: "Numer konta", value: acc },
         { kind: "toggle", label: m.setDefault, on: true, mark: true }, { kind: "button", label: m.save }) },
-    { title: "Potem", mock: app({ kind: "check", label: "Faktury z nowym kontem (Biuro)", on: true, mark: true }), lines: ["Nic więcej: kopia z biura przychodzi codziennie rano.",
+    { title: "Potem", mock: app({ kind: "check", label: "Faktury", on: true, mark: true }), lines: ["Nic więcej: kopia z biura przychodzi codziennie rano.",
       "Krok odhaczy się sam, gdy najnowsza faktura pokaże nowe konto."] },
   ] };
 }

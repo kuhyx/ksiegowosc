@@ -4,6 +4,7 @@ import 'package:ksiegowosc_app/offline.dart';
 import 'package:ksiegowosc_app/offline_sync.dart';
 import 'package:ksiegowosc_app/outbox.dart';
 import 'package:ksiegowosc_app/taxes.dart';
+import 'package:ksiegowosc_app/ui/ksef_confirm.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// "Czeka na komputer" (docs/offline.md): what waits on the phone for the
@@ -41,7 +42,7 @@ class _OutboxScreenState extends State<OutboxScreen> {
     try {
       line = await job();
     } on Object catch (e) {
-      line = 'Nie wysłano: $e';
+      line = 'Niewysłane: $e';
     }
     if (!mounted) return;
     setState(() => _busy = false);
@@ -52,7 +53,7 @@ class _OutboxScreenState extends State<OutboxScreen> {
   Future<String?> _flush() async {
     final said = await flush(widget.api);
     if (widget.api.offline.value != null) return noServer;
-    return said.isEmpty ? 'Nic nie zostało wysłane.' : said.join('\n');
+    return said.isEmpty ? 'Wysłano: 0' : said.join('\n');
   }
 
   Future<String?> _invoice(OutItem i) async {
@@ -60,50 +61,29 @@ class _OutboxScreenState extends State<OutboxScreen> {
     final k = await api.ksef();
     if (!mounted) return null;
     final draft = i.data['draft']! as Map<String, Object?>;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(
-          k.live ? 'Wysłać do prawdziwego KSeF?' : 'Wysłać na serwer testowy?',
-        ),
-        content: Text(
-          '${i.title}, wystawiona ${plDate('${draft['issued']}')}. '
-          '${k.live ? 'Faktura od razu staje się prawdziwą fakturą. Nie da '
-                    'się jej cofnąć, tylko skorygować.' : 'To tylko próba: '
-                    'nic nie trafia do klienta ani do urzędu.'}',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: const Text('Anuluj'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: Text(k.live ? 'Tak, wyślij naprawdę' : 'Wyślij próbę'),
-          ),
-        ],
-      ),
+    final ok = await confirmKsef(
+      context,
+      live: k.live,
+      what: '${i.title} · ${plDate('${draft['issued']}')}',
     );
     if (ok != true) return null;
     final r = await api.sendInvoice(draft);
     await _box.remove(i);
-    return '${r.live ? 'Wysłano do KSeF' : 'Próba na serwerze testowym'}: '
-        'faktura ${r.number}, numer KSeF ${r.ksef}.';
+    return '${r.live ? 'Wysłano' : 'Próba'}: ${r.number} · KSeF ${r.ksef}';
   }
 
   static String _what(OutItem i) => switch (i.kind) {
-    OutKind.file => 'Plik do Dokumentów firmy (Z telefonu), pójdzie sam',
-    OutKind.ask => 'Pytanie do agenta, pójdzie samo',
-    _ => 'Faktura: wyślij ją sam, gdy komputer odpowiada',
+    OutKind.file || OutKind.ask => 'Automatycznie',
+    _ => 'Ręcznie',
   };
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Czeka na komputer'),
+      title: const Text('Kolejka'),
       actions: [
         IconButton(
-          tooltip: 'Wyślij teraz',
+          tooltip: 'Wyślij',
           onPressed: _busy ? null : () => _run(_flush),
           icon: const Icon(Icons.send),
         ),
@@ -120,11 +100,7 @@ class _OutboxScreenState extends State<OutboxScreen> {
           children: [
             if (_busy) const LinearProgressIndicator(),
             if (items.isEmpty)
-              const EmptyState(
-                icon: Icons.outbox,
-                title: 'Nic nie czeka',
-                message: 'Wszystko poszło na komputer.',
-              ),
+              const EmptyState(icon: Icons.outbox, title: 'Pusto', message: ''),
             for (final i in items)
               ListTile(
                 leading: Icon(switch (i.kind) {

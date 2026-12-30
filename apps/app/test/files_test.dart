@@ -163,8 +163,8 @@ void main() {
   testWidgets('no files yet; a failed list', (t) async {
     final s = FilesServer();
     await show(t, FilesScreen(api: s.api, onSignedOut: () {}));
-    expect(find.text('Brak dokumentów'), findsOneWidget);
-    expect(find.text('Wyślij plik'), findsOneWidget);
+    expect(find.text('Pusto'), findsOneWidget);
+    expect(find.text('Wyślij'), findsOneWidget);
 
     final bad = FilesServer()..listStatus = 500;
     await show(t, FilesScreen(api: bad.api, onSignedOut: () {}));
@@ -198,10 +198,10 @@ void main() {
     await t.tap(find.text('umowa.pdf'));
     await t.pumpAndSettle();
     expect(find.text('Strona 1 z 2'), findsOneWidget);
-    await t.tap(find.byTooltip('Następna strona'));
+    await t.tap(find.byTooltip('Następna'));
     await t.pumpAndSettle();
     expect(find.text('Strona 2 z 2'), findsOneWidget);
-    await t.tap(find.byTooltip('Poprzednia strona'));
+    await t.tap(find.byTooltip('Poprzednia'));
     await t.pumpAndSettle();
     expect(s.pages, [
       '/api/files/firma/umowa.pdf/page/1',
@@ -224,7 +224,7 @@ void main() {
 
     await t.tap(find.text('dane.bin'));
     await t.pumpAndSettle();
-    expect(find.textContaining('nie pokaże'), findsOneWidget);
+    expect(find.byIcon(Icons.visibility_off), findsOneWidget);
     await t.pageBack();
     await t.pumpAndSettle();
 
@@ -251,7 +251,7 @@ void main() {
       '/api/files/firma/zly.pdf/page/1',
       '/api/files/firma/zly.pdf/page/2', // ahead: failed, quietly
     ]);
-    await t.tap(find.byTooltip('Następna strona'));
+    await t.tap(find.byTooltip('Następna'));
     await t.pumpAndSettle();
     expect(s.pages, hasLength(3));
     expect(find.textContaining('Błąd'), findsOneWidget);
@@ -289,38 +289,32 @@ void main() {
     final picker = FakePicker();
     await show(t, FilesScreen(api: s.api, onSignedOut: () {}, picker: picker));
 
-    await t.tap(find.text('Wyślij plik')); // backed out
+    await t.tap(find.text('Wyślij')); // backed out
     await t.pumpAndSettle();
     expect(s.uploads, isEmpty);
     expect(find.byType(SnackBar), findsNothing);
 
     picker.next = (name: 'skan.pdf', bytes: Uint8List(3));
-    await t.tap(find.text('Wyślij plik'));
+    await t.tap(find.text('Wyślij'));
     await t.pumpAndSettle();
     expect(s.uploads, ['skan.pdf:3']);
-    expect(
-      find.text('Zapisano na komputerze jako telefon-1.pdf'),
-      findsOneWidget,
-    );
+    expect(find.text('Zapisano: telefon-1.pdf'), findsOneWidget);
 
     picker.next = (name: 'zly.pdf', bytes: Uint8List(1));
-    await t.tap(find.text('Wyślij plik'));
+    await t.tap(find.text('Wyślij'));
     await t.pumpAndSettle();
-    expect(find.textContaining('Nie wysłano'), findsOneWidget);
+    expect(find.textContaining('Niewysłane'), findsOneWidget);
 
     picker.next = (name: 'duzy.pdf', bytes: Uint8List(maxUpload + 1));
-    await t.tap(find.text('Wyślij plik'));
+    await t.tap(find.text('Wyślij'));
     await t.pumpAndSettle();
     expect(s.uploads, hasLength(2));
-    expect(
-      find.text('Plik ma ponad 20 MB, więc go nie wysłano.'),
-      findsWidgets,
-    );
+    expect(find.text('Odrzucono: >20 MB'), findsWidgets);
 
     picker.error = PlatformException(code: 'x', message: 'nie');
-    await t.tap(find.text('Wyślij plik'));
+    await t.tap(find.text('Wyślij'));
     await t.pumpAndSettle();
-    expect(find.textContaining('Nie wysłano'), findsWidgets);
+    expect(find.textContaining('Niewysłane'), findsWidgets);
   });
 }
 
@@ -346,14 +340,14 @@ void saving() {
     await show(t, FilesScreen(api: s.api, onSignedOut: () {}, saver: saver));
     await t.tap(find.text('notka.txt'));
     await t.pumpAndSettle();
-    await t.tap(find.byTooltip('Zapisz plik'));
+    await t.tap(find.byTooltip('Zapisz'));
     await t.pumpAndSettle();
     expect(saver.saved, ['2026-10_notka.txt:${utf8.encode('Zażółć').length}']);
     expect(find.text('Zapisano 2026-10_notka.txt'), findsOneWidget);
     saver.fail = true;
-    await t.tap(find.byTooltip('Zapisz plik'));
+    await t.tap(find.byTooltip('Zapisz'));
     await t.pumpAndSettle();
-    expect(find.textContaining('Nie zapisano: Bad state: pełny'), findsOne);
+    expect(find.textContaining('Niezapisane: Bad state: pełny'), findsOne);
   });
 
   testWidgets('no key where the app cannot save (the VM is no phone)', (
@@ -363,7 +357,7 @@ void saving() {
     await show(t, FilesScreen(api: s.api, onSignedOut: () {}));
     await t.tap(find.text('notka.txt'));
     await t.pumpAndSettle();
-    expect(find.byTooltip('Zapisz plik'), findsNothing);
+    expect(find.byTooltip('Zapisz'), findsNothing);
   });
 
   test('Android: into Dokumenty in the folder it names', () async {
@@ -388,7 +382,7 @@ void saving() {
       return [1, 2, 3];
     });
     final out = '${tmp.path}/Dokumenty/2026-10_upo.xml';
-    expect(line, 'Zapisano w telefonie: $out');
+    expect(line, 'Zapisano: $out');
     expect(paths, ['/api/files/firma/2026-10%2Fupo.xml']);
     expect(File(out).readAsBytesSync(), [1, 2, 3]);
   });

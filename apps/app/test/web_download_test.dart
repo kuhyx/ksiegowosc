@@ -112,13 +112,13 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(
-      find.text('Pliku nie udało się wysłać (Bad state: offline).'),
+      find.text('Niewysłane: Bad state: offline'),
       findsOne,
     );
 
     ch.onMessageReceived(JavaScriptMessage(message: msg({'error': 'gone'})));
     await t.pumpAndSettle();
-    expect(find.text('Pliku nie udało się pobrać (gone).'), findsOne);
+    expect(find.text('Niepobrane: gone'), findsOne);
 
     web.page.jsFails = true; // a page gone: nothing breaks
     web.nav.finished('https://eus.test/');
@@ -182,7 +182,7 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(
-      find.text('Wysłane do Dokumentów firmy: z-telefonu/PIT-11 x.pdf.'),
+      find.text('Wysłane: z-telefonu/PIT-11 x.pdf.'),
       findsOne,
     );
     expect(s.posts['/api/year-end/pit11'], isNull);
@@ -203,13 +203,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    expect(
-      find.text(
-        'PIT-11 x.pdf czeka na telefonie i pójdzie sam, gdy '
-        'komputer odpowie.',
-      ),
-      findsOne,
-    );
+    expect(find.text('Czeka: PIT-11 x.pdf.'), findsOne);
     expect(copy.files.keys.where((k) => k.startsWith('out/')), hasLength(2));
   });
 

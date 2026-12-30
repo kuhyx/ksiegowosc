@@ -216,7 +216,7 @@ class _StepsScreenState extends State<StepsScreen> with WidgetsBindingObserver {
               .bytes(e.file)
               .then((f) => widget.esigner(e, f), onError: (_) => false);
           if (!ok && mounted) {
-            _say('Nie da się otworzyć mObywatela: zainstaluj go ze sklepu.');
+            _say('✗ mObywatel');
           }
         case EsignChoice.send:
           final p = await picker.pick();
@@ -254,7 +254,7 @@ class _StepsScreenState extends State<StepsScreen> with WidgetsBindingObserver {
             ? null
             : await widget.api.bytes(m.attach!);
         if (!await widget.mailer(m, file)) {
-          if (mounted) _say('Nie ma aplikacji poczty: skopiuj treść e-maila.');
+          if (mounted) _say('✗ poczta');
           return;
         }
       }
@@ -296,7 +296,7 @@ class _StepsScreenState extends State<StepsScreen> with WidgetsBindingObserver {
 
   void _link(({String label, String url}) l) => openLink(
     context,
-    Official(l.label, l.url, ''),
+    Official(l.label, l.url, const []),
     web: widget.web ?? kIsWeb,
   );
 
@@ -372,9 +372,7 @@ class _StepsScreenState extends State<StepsScreen> with WidgetsBindingObserver {
               _showDone ? Icons.visibility_off : Icons.visibility,
               size: 18,
             ),
-            label: Text(
-              _showDone ? 'Ukryj zrobione' : 'Pokaż zrobione ($done)',
-            ),
+            label: Text(_showDone ? 'Ukryj' : 'Zrobione ($done)'),
           ),
         ),
       if (timed.isNotEmpty)

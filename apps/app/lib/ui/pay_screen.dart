@@ -36,7 +36,7 @@ class _PayScreenState extends State<PayScreen> {
       actions: [
         if (!siteApp)
           IconButton(
-            tooltip: 'Sprawdź u źródła',
+            tooltip: 'Źródła',
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const OfficialScreen()),
             ),
@@ -55,17 +55,13 @@ class _PayScreenState extends State<PayScreen> {
       future: _list,
       onSignedOut: widget.onSignedOut,
       builder: (context, l) => [
-        if (l.diff)
-          const _Note(
-            'Kwota różni się od tej w biurze. Sprawdź listę terminów przed '
-            'przelewem.',
-          ),
+        if (l.diff) const _Note('≠ biuro'),
         for (final w in l.warnings) _Note(pl(w)),
         if (l.transfers.isEmpty)
           const EmptyState(
             icon: Icons.check_circle,
-            title: 'Nic do zapłaty',
-            message: 'Brak otwartych przelewów.',
+            title: '0 przelewów',
+            message: '',
           ),
         for (final (i, t) in l.transfers.indexed)
           TransferCard(
@@ -125,7 +121,7 @@ class TransferCard extends StatelessWidget {
     final fields = <(String, String)>[
       ('Konto', t.account),
       ('Kwota', (t.amount / 100).toStringAsFixed(2).replaceAll('.', ',')),
-      if (t.symbol != null) ('Symbol formularza', t.symbol!),
+      if (t.symbol != null) ('Symbol', t.symbol!),
       if (t.period != null) ('Okres', t.period!),
       ('Tytuł', t.title),
     ];
@@ -146,7 +142,7 @@ class TransferCard extends StatelessWidget {
           ListTile(
             onTap: onTap,
             title: Text(
-              '${t.to == 'ZUS' ? 'ZUS' : 'Mikrorachunek podatkowy'}  ·  '
+              '${t.to == 'ZUS' ? 'ZUS' : 'Mikrorachunek'}  ·  '
               '${pln(t.amount)}',
               style: Theme.of(context).textTheme.titleSmall,
             ),
@@ -191,10 +187,10 @@ class TransferCard extends StatelessWidget {
               alignment: Alignment.centerRight,
               child: TextButton.icon(
                 icon: const Icon(Icons.copy_all),
-                label: const Text('Kopiuj wszystko'),
+                label: const Text('Kopiuj'),
                 onPressed: () => copy(
                   [for (final (l, v) in fields) '$l: $v'].join('\n'),
-                  'wszystko',
+                  '${fields.length}',
                 ),
               ),
             ),
@@ -236,10 +232,7 @@ class _Checks extends StatelessWidget {
     );
     return Wrap(
       alignment: WrapAlignment.end,
-      children: [
-        link('Sprawdź numer konta', account),
-        link('Czy wpłata doszła', paid),
-      ],
+      children: [link('Konto', account), link('Wpłata', paid)],
     );
   }
 }
@@ -248,8 +241,10 @@ class _Checks extends StatelessWidget {
 const double wide = 700;
 
 /// On the PC: the ZUS transfer's QR code, for the phone's bank app to scan.
-/// A tax transfer gets a line why it has
-/// none. The phone can't scan its own screen, so it shows neither.
+/// A tax transfer has none, as the bank's code
+/// has no field for the form symbol and the period (the office could book the
+/// money on another tax): pick "Przelew podatkowy" and retype the fields. The
+/// phone can't scan its own screen, so it shows neither.
 class _Qr extends StatelessWidget {
   const new(this.t);
 
@@ -259,22 +254,19 @@ class _Qr extends StatelessWidget {
   Widget build(BuildContext context) {
     if (MediaQuery.sizeOf(context).width < wide) return const SizedBox();
     final rows = t.qr;
-    final small = Theme.of(context).textTheme.bodySmall;
     if (rows == null) {
       if (t.to == 'ZUS') return const SizedBox();
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(
+      return const Padding(
+        padding: EdgeInsets.fromLTRB(
           AppSpacing.lg,
           AppSpacing.sm,
           AppSpacing.lg,
           0,
         ),
-        child: Text(
-          'Bez kodu QR: kod banku nie ma pól na symbol formularza i okres, '
-          'a bez nich urząd może zaliczyć wpłatę na inny podatek. Wybierz '
-          'w banku „Przelew podatkowy” i przepisz pola powyżej.',
-          style: small,
-        ),
+        child: HowChips([
+          (Icons.account_balance, 'Podatkowy'),
+          (Icons.edit, 'Przepisz'),
+        ]),
       );
     }
     return Padding(
@@ -296,12 +288,10 @@ class _Qr extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(
-            'Zeskanuj telefonem w aplikacji banku (skanowanie kodu QR). '
-            'Sprawdź kwotę przed wysłaniem.',
-            style: small,
-            textAlign: TextAlign.center,
-          ),
+          HowChips([
+            (Icons.qr_code_scanner, 'Zeskanuj'),
+            (Icons.fact_check, 'Sprawdź ${pln(t.amount)}'),
+          ]),
         ],
       ),
     );

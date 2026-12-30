@@ -84,9 +84,9 @@ export function pit36Of(data: { snapshot: string; books: { sales: Sale[]; buys: 
   }
   const due = `do 30 kwietnia ${year + 1}`;
   const sections: FirmSection[] = [
-    { title: `Wynik PIT-36 za ${year}`, rows: [
+    { title: `PIT-36: ${year}`, rows: [
       x.balance > 0 ? r(`Do dopłaty ${due}`, x.balance) : x.balance < 0 ? r("Zwrot z urzędu skarbowego", -x.balance) : { label: "Wynik", value: "0,00 zł: nic do dopłaty ani zwrotu" },
-      { label: "Termin złożenia", value: `${due} (e-Urząd Skarbowy lub Twój e-PIT)` },
+      { label: "Termin", value: `${due} (e-Urząd Skarbowy lub Twój e-PIT)` },
     ] },
     { title: "Miesiące", rows: [
       { label: "Zamknięte", value: first === d.closedTo ? name(first) : `${MONTHS[Number(first.slice(5, 7))]} – ${name(d.closedTo)}` },
@@ -95,7 +95,7 @@ export function pit36Of(data: { snapshot: string; books: { sales: Sale[]; buys: 
         + "potem nic nowego nie wpadnie w ten miesiąc, a biuro rozliczy go w następnym." }] : []),
       ...(d.guessed ? [{ label: "Przyjęte", value: groups.join("; ") }] : []),
     ] },
-    { title: "Firma (KPiR)", rows: [
+    { title: "Firma", rows: [
       r("Przychód", f.income), r("Koszty", f.costs), r("Dochód", f.income - f.costs),
       r("Składki społeczne ZUS (odliczone od dochodu)", f.socialZus), r("Zaliczki PIT-5 za rok", f.advances),
     ] },
@@ -107,10 +107,10 @@ export function pit36Of(data: { snapshot: string; books: { sales: Sale[]; buys: 
       r("Podstawa opodatkowania (zaokrąglona)", x.base), r("Podatek: 12% do 120 000 zł, 32% ponad, minus 3 600 zł", x.tax),
       r("Minus zaliczki zapłacone w roku", x.advances),
       x.balance >= 0 ? r("Do dopłaty", x.balance) : r("Do zwrotu", -x.balance),
-      { label: "Składka zdrowotna", value: "na skali nie zmniejsza podatku (od 2022)" },
+      { label: "Zdrowotna", value: "na skali nie zmniejsza podatku (od 2022)" },
     ] },
-    ...(d.fullIkze && today <= `${year}-12-31` ? [{ title: "Jak zapłacić mniej", rows: [{
-      label: `Pełny limit IKZE (${zl(d.fullIkze.ikze)}) wpłacony do 31 grudnia ${year}`,
+    ...(d.fullIkze && today <= `${year}-12-31` ? [{ title: "Oszczędność", rows: [{
+      label: `IKZE: ${zl(d.fullIkze.ikze)} · 31.12.${year}`,
       value: `podatek mniejszy o ${zl(x.tax - d.fullIkze.tax)}`,
     }] }] : []),
   ];

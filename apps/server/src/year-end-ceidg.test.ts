@@ -38,7 +38,7 @@ test("the CEIDG key: refused unless a JWT CEIDG takes; then kept and used", asyn
   expect(await (await a.h.request("/api/year-end/ceidg-key", post({ value: " a.b.c " }))).json()).toEqual({ said: "Klucz zapisany: aplikacja sprawdza teraz CEIDG sama." });
   expect(readFileSync(join(a.config, "ceidg-token"), "utf8")).toBe("a.b.c\n");
   const j: any = await (await a.h.request("/api/year-end")).json();
-  expect(j.steps.find((s: any) => s.title === "Skrzynka e-Doręczeń").state).toBe("done");
+  expect(j.steps.find((s: any) => s.title === "e-Doręczenia").state).toBe("done");
   expect(calls).toEqual(["Bearer a.b.c", "Bearer a.b.c", "Bearer a.b.c"]);
   ok = false;
   expect(((await (await a.h.request("/api/year-end")).json()) as any).warnings).toEqual(["CEIDG: CEIDG 401"]);
@@ -50,7 +50,7 @@ test("with no CEIDG key, the public search's answer feeds the e-Doręczenia step
     sentMail: (year: number) => asked.push(`sent ${year}`) });
   const j: any = await (await a.h.request("/api/year-end")).json();
   expect(asked).toEqual(["sent 2026", "5250000000 2026-12-05"]);
-  expect(j.steps.find((s: any) => s.title === "Skrzynka e-Doręczeń").copies[0].value).toBe("AE:PL-5");
+  expect(j.steps.find((s: any) => s.title === "e-Doręczenia").copies[0].value).toBe("AE:PL-5");
   expect(j.source).toContain("wyszukiwarka firm CEIDG, wniosek CEIDG z biura");
 });
 
@@ -59,7 +59,7 @@ test("CEIDG's search with no address: Gmail is asked, from the CEIDG-1 day on; w
   const mailAde = (today: string, since: string) => (asked.push(`${today} ${since}`), { at: today, ade: "AE:PL-6", created: "2026-02-02", active: "2026-02-20" });
   const down = app({ publicAde: (_: string, today: string) => ({ at: today, error: "przerwa serwisowa w CEIDG" }), mailAde });
   const j: any = await (await down.h.request("/api/year-end")).json();
-  expect(j.steps.find((s: any) => s.title === "Skrzynka e-Doręczeń").copies[0].value).toBe("AE:PL-6");
+  expect(j.steps.find((s: any) => s.title === "e-Doręczenia").copies[0].value).toBe("AE:PL-6");
   expect(asked).toHaveLength(1);
   expect(asked[0]).toStartWith("2026-12-05 ");
   await app({ publicAde: (_: string, today: string) => ({ at: today, ade: "AE:PL-5" }), mailAde }).h.request("/api/year-end");
@@ -76,6 +76,6 @@ test("POST /api/year-end/ade/check starts a check of the box the last GET found;
   expect(await (await a.h.request("/api/year-end/ade/check", { method: "POST" })).json()).toMatchObject({ state: "waiting" });
   expect(started).toEqual(["AE:PL-5"]);
   const j: any = await (await a.h.request("/api/year-end")).json();
-  expect(j.steps.find((s: any) => s.title === "Skrzynka e-Doręczeń").links[0]).toEqual({ label: "Zaloguj w mObywatelu", url: "mobywatel://q" });
+  expect(j.steps.find((s: any) => s.title === "e-Doręczenia").links[0]).toEqual({ label: "mObywatel", url: "mobywatel://q" });
   expect((await app().h.request("/api/year-end/ade/check", { method: "POST" })).status).toBe(400); // no checker
 });

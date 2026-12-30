@@ -4,3 +4,25 @@ skip = "the app is not a public website"
 # PhoneCalendar.kt only deletes what versions before 0.1.4 wrote there.
 [calendar]
 skip = "it takes the app's old events out of the phone's calendar"
+
+[one_word]
+names = ["ksiegowosc bank link", "ksiegowosc ksef read-key", "ksiegowosc go-live ksef", "ksiegowosc go-live off ksef",  # commands he types
+  "DEBUG ONLY",  # the window name of the demo
+  "sprawdź mnie",  # the question sent to the assistant
+  "Linux; Android 10; K",  # part of a browser's user agent
+  "Skladki ZUS",  # the title of a bank transfer
+]
+# Text to read or to send, not the app's own controls.
+content = [
+  "apps/server/src/accountant-mail.ts",
+  "apps/server/src/remanent-doc.ts",
+  "apps/server/src/bank-guide.ts",
+  "apps/server/src/bank-switch-guides.ts",
+  "apps/server/src/leave-guides.ts",
+  "apps/server/src/pit36-guide.ts",
+  "apps/server/src/ryczalt-guide.ts",
+  "apps/server/src/mbank-form-pages.ts",
+  "apps/server/src/demo-data.ts",
+  "apps/app/lib/phone_calendar.dart",
+]
+reason = "letters to the office, the printed spis z natury, step-by-step guide data, a copy of the bank's form, sample data, events in the phone's calendar that universal-todo-lock reads by their words"

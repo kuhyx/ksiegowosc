@@ -48,7 +48,7 @@ void main() {
   testWidgets('the PC: the ZUS code and how to scan it', (t) async {
     await card(t, zus, 1000);
     expect(find.byKey(const ValueKey('qr')), findsOneWidget);
-    expect(find.textContaining('Zeskanuj telefonem'), findsOneWidget);
+    expect(find.text('Zeskanuj'), findsOneWidget);
     final p =
         t.widget<CustomPaint>(find.byKey(const ValueKey('qr'))).painter!
             as QrPainter;
@@ -65,7 +65,8 @@ void main() {
   testWidgets('tax on the PC: no code, and why', (t) async {
     await card(t, tax, 1000);
     expect(find.byKey(const ValueKey('qr')), findsNothing);
-    expect(find.textContaining('Bez kodu QR'), findsOneWidget);
+    expect(find.text('Podatkowy'), findsOneWidget);
+    expect(find.text('Przepisz'), findsOneWidget);
   });
 
   testWidgets('ZUS with no code from the server: nothing more', (t) async {
@@ -79,7 +80,7 @@ void main() {
     );
     await card(t, bare, 1000);
     expect(find.byKey(const ValueKey('qr')), findsNothing);
-    expect(find.textContaining('Bez kodu QR'), findsNothing);
+    expect(find.text('Przepisz'), findsNothing);
   });
 
   test('qr comes from the JSON', () {

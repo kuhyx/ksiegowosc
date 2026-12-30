@@ -6,14 +6,14 @@ export function folders(share: string): FileFolders {
   const arch = join(share, "provider-archive");
   return {
     shown: {
-      firma: { label: "Dokumenty firmy", dir: join(share, "documents") },
-      faktury: { label: "Faktury sprzedaży", dir: arch, newest: "pdf", deep: true, only: [".pdf"] },
-      koszty: { label: "Faktury kosztowe", dir: arch, newest: "costs", deep: true, only: [".pdf"] },
-      ksef: { label: "E-faktury z KSeF (XML)", dir: arch, newest: "ksef", deep: true, only: [".xml"] },
-      kpir: { label: "Księga (KPiR) z biura", dir: arch, newest: "kpir", only: [".pdf"] },
-      zus: { label: "Kopie z biura i ZUS, UPO", dir: join(share, "provider-manual"), deep: true },
-      bank: { label: "Bank: operacje i wyciągi", dir: join(share, "bank") },
-      dra: { label: "DRA przygotowane tutaj (nie wysłane)", dir: join(share, "dra"), only: [".xml", ".pdf"] },
+      firma: { label: "Firma", dir: join(share, "documents") },
+      faktury: { label: "Sprzedaż", dir: arch, newest: "pdf", deep: true, only: [".pdf"] },
+      koszty: { label: "Koszty", dir: arch, newest: "costs", deep: true, only: [".pdf"] },
+      ksef: { label: "KSeF", dir: arch, newest: "ksef", deep: true, only: [".xml"] },
+      kpir: { label: "KPiR", dir: arch, newest: "kpir", only: [".pdf"] },
+      zus: { label: "Kopie", dir: join(share, "provider-manual"), deep: true },
+      bank: { label: "Bank", dir: join(share, "bank") },
+      dra: { label: "DRA", dir: join(share, "dra"), only: [".xml", ".pdf"] },
     },
   };
 }

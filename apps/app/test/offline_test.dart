@@ -46,11 +46,11 @@ void main() {
   });
 
   test('the bar line: why, and from when', () {
-    expect(const Offline().line, 'Komputer nie odpowiada');
-    expect(const Offline(network: true).line, 'Komputer nie odpowiada');
+    expect(const Offline().line, 'Komputer ✗');
+    expect(const Offline(network: true).line, 'Komputer ✗');
     expect(
       Offline(network: false, at: DateTime(2026, 3, 4, 9, 5)).line,
-      'Telefon nie ma internetu · dane z 04.03 09:05',
+      'Offline · 04.03 09:05',
     );
   });
 
@@ -158,7 +158,7 @@ void main() {
         throwsA(
           isA<ApiException>()
               .having((e) => e.unreachable, 'unreachable', isTrue)
-              .having((e) => '$e', 'text', contains('jeszcze nie ma')),
+              .having((e) => '$e', 'text', 'Offline (0)'),
         ),
       );
       await expectLater(

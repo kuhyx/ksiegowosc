@@ -74,7 +74,8 @@ class _DueScreenState extends State<DueScreen> {
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Kod dla nowego urządzenia'),
+          icon: const Icon(Icons.add_to_home_screen),
+          title: const Text('Kod'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -86,7 +87,7 @@ class _DueScreenState extends State<DueScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
-              Text('Wpisz go na nowym urządzeniu do $until. Działa raz.'),
+              Text('Jednorazowy: $until'),
             ],
           ),
           actions: [
@@ -114,30 +115,33 @@ class _DueScreenState extends State<DueScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Do zrobienia'),
+      title: const Text('Terminy'),
       actions: [
         if (!siteApp)
           IconButton(
-            tooltip: 'PIT-36 (podgląd)',
+            tooltip: 'PIT-36',
             onPressed: () => openPit36(context, widget.api, widget.onSignedOut),
             icon: const Icon(Icons.request_quote),
           ),
         IconButton(
-          tooltip: 'Koniec roku',
+          tooltip: 'Rozliczenie',
           onPressed: () => openSteps(
             context,
             widget.api,
             '/api/year-end',
-            'Koniec roku',
+            'Rozliczenie',
             widget.onSignedOut,
           ),
           icon: const Icon(Icons.event_available),
         ),
         if (!siteApp)
-          IconButton(
-            tooltip: 'Dodaj urządzenie',
-            onPressed: _deviceCode,
-            icon: const Icon(Icons.add_to_home_screen),
+          AppTip(
+            word: 'Urządzenie',
+            demo: AppDemo.add,
+            child: IconButton(
+              onPressed: _deviceCode,
+              icon: const Icon(Icons.add_to_home_screen),
+            ),
           ),
         if (!siteApp)
           IconButton(
@@ -175,7 +179,8 @@ class _DueScreenState extends State<DueScreen> {
               padding: const EdgeInsets.all(AppSpacing.sm),
               children: [
                 SwitchListTile(
-                  title: Text('Dziś ${list.today}. Pokaż też zrobione'),
+                  title: const Text('Zrobione'),
+                  subtitle: Text('Dziś ${list.today}'),
                   value: _all,
                   onChanged: (v) {
                     _all = v;
@@ -185,8 +190,8 @@ class _DueScreenState extends State<DueScreen> {
                 if (list.rows.isEmpty)
                   const EmptyState(
                     icon: Icons.check_circle,
-                    title: 'Nic do zrobienia',
-                    message: 'Brak terminów w 90 dniach.',
+                    title: 'Gotowe',
+                    message: '0 / 90 dni',
                   ),
                 for (final r in list.rows)
                   DueTile(row: r, today: list.today, onTap: () => _open(r)),
@@ -221,7 +226,7 @@ class DueTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final u = urgency(row, today);
     final (IconData icon, String mark, AppPillTone tone) = switch (u) {
-      Urgency.late => (Icons.error, 'po terminie', AppPillTone.danger),
+      Urgency.late => (Icons.error, 'zaległe', AppPillTone.danger),
       Urgency.soon => (Icons.schedule, 'wkrótce', AppPillTone.warning),
       Urgency.diff => (Icons.difference, 'różnica', AppPillTone.info),
       Urgency.none => (Icons.event, 'termin', AppPillTone.neutral),
@@ -236,7 +241,7 @@ class DueTile extends StatelessWidget {
           [
             '${row.date} (${daysLabel(daysTo(today, row.date))})',
             if (row.note.isNotEmpty) row.note,
-            if (u == Urgency.diff) 'RÓŻNICA wobec biura',
+            if (u == Urgency.diff) 'RÓŻNICA',
           ].join(' · '),
         ),
         trailing: Row(

@@ -71,7 +71,7 @@ async function fetchLocal(method: string, path: string, body: Uint8Array | null,
   let out = new Uint8Array(await res.arrayBuffer());
   // The one refusal a visitor can meet: an own firm without its ZUS account.
   if (res.status === 409 && new TextDecoder().decode(out).includes("set zusAccount")) {
-    out = new TextEncoder().encode(JSON.stringify({ error: "Dodaj rachunek ZUS w „Moje dane” → Firma, żeby zobaczyć przelewy." }));
+    out = new TextEncoder().encode(JSON.stringify({ error: "⚠️ Brak: NRS" }));
   }
   // No PESEL or KSeF key is asked for here, and there is no office copy or tax.json to name as the source.
   if (res.ok && /^\/api\/(firm|pit36)(\?|$)/.test(path)) {

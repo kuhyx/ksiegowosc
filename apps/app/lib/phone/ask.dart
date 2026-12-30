@@ -23,9 +23,7 @@ class _NeverSent implements Exception {
 /// the phone gave none.
 typedef Asked = ({Turn? turn, String? problem});
 
-const _untrusted =
-    'Mały model w telefonie dał odpowiedź, której nie da się potwierdzić '
-    'przepisami, więc jej nie pokazuję.';
+const _untrusted = 'Niepotwierdzone';
 
 /// False only when the phone says it has no claude-phone: then nothing of the
 /// phone's copy of the law is fetched or searched.
@@ -144,10 +142,10 @@ Future<Asked> _failed(
 ) async {
   if (pc != null) {
     await box.remove(item);
-    return (turn: null, problem: 'Komputer: $pc\n$why');
+    return (turn: null, problem: '💻 $pc\n$why');
   }
   await box.update(item, {'q': item.data['q'], 'id': item.data['id']});
-  return (turn: null, problem: '$why Pytanie czeka na komputer.');
+  return (turn: null, problem: '$why ⏳💻');
 }
 
 /// Why the phone could not even try; null without the Claude app, where the
@@ -162,8 +160,7 @@ Future<String?> _whyNot() async {
     };
     return code == null
         ? null
-        : '${phoneProblem(PhoneClaudeException(code))} '
-              'Pytanie czeka na komputer.';
+        : '${phoneProblem(PhoneClaudeException(code))} ⏳💻';
   } on PhoneClaudeException {
     return null;
   }
@@ -171,24 +168,16 @@ Future<String?> _whyNot() async {
 
 /// A failure of the phone in plain words.
 String phoneProblem(PhoneClaudeException e) => switch (e.code) {
-  'not_logged_in' =>
-    'Claude na telefonie nie jest zalogowany: otwórz aplikację Claude '
-        'i zaloguj się.',
-  'not_set_up' =>
-    'Claude na telefonie nie jest gotowy: otwórz aplikację Claude i dokończ '
-        'instalację.',
-  'limit' =>
-    'Limit Claude jest wyczerpany'
-        '${e.resetsAt == null ? '' : ' do ${_hour(e.resetsAt!)}'}.',
-  'offline' => 'Telefon nie ma internetu.',
-  'no_local_model' =>
-    'Mały model nie jest jeszcze pobrany: pobiera się w aplikacji Claude '
-        'przez Wi-Fi.',
-  'not_allowed' => 'Aplikacja Claude nie przyjęła pytania od tej aplikacji.',
-  'timeout' => 'Telefon nie zdążył odpowiedzieć.',
-  'busy_update' => 'Aplikacja Claude właśnie się aktualizuje.',
-  'cancelled' => 'Pytanie na telefonie przerwano.',
-  _ => 'Telefon nie odpowiedział (${e.code}).',
+  'not_logged_in' => 'Claude 🔑',
+  'not_set_up' => 'Claude ⚙',
+  'limit' => 'Limit${e.resetsAt == null ? '' : ' ${_hour(e.resetsAt!)}'}',
+  'offline' => 'Offline',
+  'no_local_model' => 'Model ⬇ 📶',
+  'not_allowed' => 'Claude ⛔',
+  'timeout' => 'Timeout',
+  'busy_update' => 'Claude ⟳',
+  'cancelled' => 'Przerwano',
+  _ => 'Telefon ✗ (${e.code})',
 };
 
 String _hour(DateTime at) {

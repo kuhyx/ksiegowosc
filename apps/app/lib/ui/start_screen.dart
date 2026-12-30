@@ -7,6 +7,7 @@ import 'package:ksiegowosc_app/ui/docs_screen.dart';
 import 'package:ksiegowosc_app/ui/files_screen.dart';
 import 'package:ksiegowosc_app/ui/forms_screen.dart';
 import 'package:ksiegowosc_app/ui/loader.dart';
+import 'package:ksiegowosc_app/ui/official_screen.dart';
 import 'package:ksiegowosc_app/ui/parts.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -45,13 +46,13 @@ class _StartScreenState extends State<StartScreen> {
       return Row(
         children: [
           IconButton(
-            tooltip: 'Rok wcześniej',
+            tooltip: 'Poprzedni',
             onPressed: () => _load((_year ?? b.year) - 1),
             icon: const Icon(Icons.chevron_left),
           ),
           Text('${b.year}', style: Theme.of(context).textTheme.titleLarge),
           IconButton(
-            tooltip: 'Rok później',
+            tooltip: 'Następny',
             onPressed: () => _load((_year ?? b.year) + 1),
             icon: const Icon(Icons.chevron_right),
           ),
@@ -89,7 +90,7 @@ class _StartScreenState extends State<StartScreen> {
                     children: [
                       Expanded(
                         child: Text(
-                          'Przychody i koszty',
+                          'Miesiące',
                           style: Theme.of(context).textTheme.titleSmall,
                         ),
                       ),
@@ -112,7 +113,7 @@ class _StartScreenState extends State<StartScreen> {
       label: 'Przychody (${b.sales.length})',
       onTap: () => _open(
         DocsScreen(
-          title: 'Lista przychodów',
+          title: 'Przychody',
           docs: b.sales,
           sales: true,
           api: widget.api,
@@ -122,22 +123,22 @@ class _StartScreenState extends State<StartScreen> {
     RoundAction(
       icon: Icons.shopping_cart,
       label: 'Koszty (${b.costs.length})',
-      onTap: () => _open(DocsScreen(title: 'Lista kosztów', docs: b.costs)),
+      onTap: () => _open(DocsScreen(title: 'Koszty', docs: b.costs)),
     ),
     RoundAction(
       icon: Icons.pie_chart,
-      label: 'Koszty wg kategorii',
+      label: 'Kategorie',
       onTap: () => _open(KindsScreen(year: b.year, kinds: b.byCategory)),
     ),
     RoundAction(
       icon: Icons.calculate,
-      label: 'Co się opłaca',
+      label: 'Porównanie',
       onTap: () =>
           _open(FormsScreen(api: widget.api, onSignedOut: widget.onSignedOut)),
     ),
     RoundAction(
       icon: Icons.folder,
-      label: 'Dokumenty firmy',
+      label: 'Dokumenty',
       onTap: () =>
           _open(FilesScreen(api: widget.api, onSignedOut: widget.onSignedOut)),
     ),
@@ -159,13 +160,10 @@ class _StartScreenState extends State<StartScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: SmallSum(
-                  label: 'Przychód netto',
-                  grosze: b.total.income,
-                ),
+                child: SmallSum(label: 'Przychód', grosze: b.total.income),
               ),
               Expanded(
-                child: SmallSum(label: 'Koszty netto', grosze: b.total.costs),
+                child: SmallSum(label: 'Koszty', grosze: b.total.costs),
               ),
               Expanded(
                 child: SmallSum(
@@ -212,9 +210,10 @@ class MonthsScreen extends StatelessWidget {
           if (m.income != 0 || m.costs != 0)
             ListTile(
               title: Text(m.period),
-              subtitle: Text(
-                'przychód ${pln(m.income)} · koszty ${pln(m.costs)}',
-              ),
+              subtitle: HowChips([
+                (Icons.receipt_long, pln(m.income)),
+                (Icons.shopping_cart, pln(m.costs)),
+              ]),
               trailing: Text(pln(m.gain)),
             ),
       ],
@@ -236,9 +235,9 @@ class KindsScreen extends StatelessWidget {
       all += k.net;
     }
     return Scaffold(
-      appBar: AppBar(title: Text('Koszty $year wg kategorii')),
+      appBar: AppBar(title: Text('Kategorie $year')),
       body: kinds.isEmpty
-          ? const Center(child: Text('Brak kosztów w tym roku.'))
+          ? const Center(child: Text('0 kosztów'))
           : ListView(
               children: [
                 for (final k in kinds)
@@ -246,7 +245,7 @@ class KindsScreen extends StatelessWidget {
                     title: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(k.category.isEmpty ? 'bez kategorii' : k.category),
+                        Text(k.category.isEmpty ? 'brak' : k.category),
                         LinearProgressIndicator(
                           value: all > 0 ? k.net / all : 0,
                         ),
@@ -280,14 +279,10 @@ class _BankSheetState extends State<BankSheet> {
       final url = await widget.api.bankLinkUrl();
       final opened = await openInBrowser(url);
       if (!mounted) return;
-      setState(
-        () => _said = opened
-            ? 'Strona banku otwarta. Po zalogowaniu wróć tutaj.'
-            : 'Otwórz ten adres w przeglądarce: $url',
-      );
+      setState(() => _said = opened ? 'Wróć!' : 'Otwórz: $url');
     } on ApiException catch (e) {
       if (!mounted) return;
-      setState(() => _said = 'Nie udało się zacząć (błąd ${e.status}).');
+      setState(() => _said = 'Błąd ${e.status}');
     }
   }
 
@@ -303,9 +298,10 @@ class _BankSheetState extends State<BankSheet> {
         Text(widget.link.how),
         if (widget.link.ready) ...[
           const SizedBox(height: AppSpacing.sm),
-          FilledButton(
+          FilledButton.icon(
             onPressed: _go,
-            child: const Text('Otwórz stronę banku'),
+            icon: const Icon(Icons.open_in_new),
+            label: const Text('Bank'),
           ),
         ],
         if (_said != null) ...[

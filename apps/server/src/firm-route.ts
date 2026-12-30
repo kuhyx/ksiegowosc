@@ -85,13 +85,13 @@ export function firmOf(data: { snapshot: string; account: any; settings: any }, 
       ...row("Adres", address, { copy: true }), ...(mail && mail !== address ? row("Adres do korespondencji", mail, { copy: true }) : []),
       ...row("E-mail", s(a.account_data?.email), { copy: true }), ...row("Telefon", s(c.phone_number), { copy: true }),
     ] },
-    { title: "Podatki i ZUS", rows: [
+    { title: "Podatki", rows: [
       ...row(`Forma opodatkowania (${today.slice(0, 4)})`, FORMS[formOf(st, today.slice(0, 4))] ?? ""),
       ...row("Ustawienia VAT w biurze", vat), ...row("ZUS", s(acc.zus?.label)), ...row("Urząd skarbowy", office),
       ...row("Mikrorachunek podatkowy", taxAcc && iban(taxAcc), { copy: taxAcc }),
       ...row("Rachunek składek ZUS (NRS)", zusAcc && iban(zusAcc), { copy: zusAcc }),
     ] },
-    { title: "Konto firmowe", rows: row("Z ostatniej faktury", firmAcc && iban(firmAcc), { copy: firmAcc }) },
+    { title: "Konto", rows: row("Z ostatniej faktury", firmAcc && iban(firmAcc), { copy: firmAcc }) },
     { title: "KSeF", rows: [
       ...row("Wysyłka faktur", liveKsef(join(config, "live.json")).on ? "do prawdziwego KSeF" : "wyłączona (tylko serwer testowy)"),
       ...row("Klucz do odczytu", token ? `jest${ends ? `, ważny do ${ends}` : ""}` : "brak (ksiegowosc ksef read-key)"),

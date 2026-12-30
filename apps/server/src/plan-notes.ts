@@ -16,7 +16,7 @@ import { serverParts } from "./main";
 import type { PlanStep } from "./plan-route";
 
 /** Steps remind.ts reminds of by itself (remanentNote, ryczaltNote, pit11Note, pit36Note). */
-export const OWN_NOTES = [/^Spis z natury/, /^Forma opodatkowania/, /^PIT-11 /, /^PIT-36 za /];
+export const OWN_NOTES = [/^Spis/, /^Forma w /, /^PIT-11 /, /^PIT-36 za /];
 
 const markDay = (d: string | undefined, today: IsoDate) =>
   (!d ? "" : d < today ? "LATE " : d === today ? "TODAY " : d === addDays(today, 1) ? "TOMORROW " : "");

@@ -61,7 +61,7 @@ test("leave-provider: the gate's points as steps, with our PIT-36 when the books
   const r = await leave.request("/api/leave-provider", { headers: H });
   const body = (await r.json()) as any;
   expect(r.status).toBe(200);
-  expect(body.steps[0]).toMatchObject({ title: "3 czyste miesiące z rzędu obok biura", state: "todo" });
+  expect(body.steps[0]).toMatchObject({ title: "Miesiące: 3", state: "todo" });
   expect((await app.request("/api/leave-provider", { headers: H })).status).toBe(404);
 });
 

@@ -8,6 +8,7 @@ import { type IsoDate, type Period, type Transfer, type ZusScheme, addDays, form
 import { type DueRow, dueRows, openRows, toPay } from "@ksiegowosc/provider-export/due";
 import { type PayIds, payIds } from "@ksiegowosc/provider-export/pay";
 import { SCHEME, readAccountant, zusChange } from "./accountant";
+import { upoMailText, zusRequest } from "./accountant-mail";
 import type { Data } from "./app";
 import { type JpkMail, type JpkMailDeps, type JpkUpo, askAgain, jpkMailFresh, jpkMailKnown, jpkSubject, jpkUpo } from "./jpk-mail";
 import { pit11Step } from "./pit11-step";
@@ -53,7 +54,7 @@ export function dueNote(r: DueRow, jpk?: JpkMail | null, upo = false): string {
   const pay = toPay(r);
   if (r.provider?.done || !MONTHLY.includes(r.kind)) return "";
   if (pay === undefined) return "miesiąc jeszcze trwa";
-  const send = r.kind === "JPK_V7M" && !jpkSent(r, jpk) ? [upo ? "odeślij UPO" : jpk === null ? "czeka na plik z biura" : "wyślij plik"] : [];
+  const send = r.kind === "JPK_V7M" && !jpkSent(r, jpk) ? [upo ? "odeślij" : jpk === null ? "czeka" : "wyślij"] : [];
   return [...send, ...(pay > 0 ? ["zapłać"] : [])].join(", ");
 }
 
@@ -87,27 +88,26 @@ function jpkSteps(r: DueRow, f: DueFacts): Step[] {
   // A UPO comes only once the office took the file: then just the way back to the accountant is left.
   const taken = sent || !!f.upo;
   if (r.amount === undefined) {
-    return [{ title: `Plik JPK za ${name}`, state: "info",
+    return [{ title: `JPK: ${name}`, state: "info",
       lines: ["Miesiąc jeszcze trwa. Po jego zamknięciu biuro przyśle Ci plik e-mailem, a aplikacja pokaże go tutaj."] }];
   }
   const file: Step = m
-    ? { title: `Pobierz plik JPK za ${name}`, state: taken ? "done" : "todo", due: r.date, file: { label: "Pobierz plik JPK", ...m.file },
+    ? { title: `JPK: ${name}`, state: taken ? "done" : "todo", due: r.date, file: { label: "Pobierz", ...m.file },
       lines: [m.own ? `Jest w Dokumentach firmy od ${plDate(m.day)}: ${m.file.file}. Nie przyszedł z biura: zrobiony z Twoich ksiąg.`
         : `Biuro przysłało go ${plDate(m.day)}: ${m.file.file}. Jest też w Dokumentach firmy i w Pobranych na komputerze.`] }
-    : { title: `Plik JPK za ${name}`, state: taken ? "done" : "todo", due: r.date,
+    : { title: `JPK: ${name}`, state: taken ? "done" : "todo", due: r.date,
       lines: taken ? ["Ten JPK jest już wysłany."] : [`Robi go biuro i przysyła e-mailem „${jpkSubject(p)}”. Jeszcze go nie ma.`,
         "Nie musisz nic robić: aplikacja sprawdza pocztę co 15 minut, sama pobierze plik i da Ci znać."] };
   const send: Step = {
-    title: "Wyślij plik do urzędu", state: taken ? "done" : "todo", due: r.date, links: [{ label: "Otwórz stronę MF do wysyłki JPK", url: JPK_SEND }],
+    title: "Wyślij", state: taken ? "done" : "todo", due: r.date, links: [{ label: "MF", url: JPK_SEND }],
     lines: ["1. Na stronie Ministerstwa Finansów wybierz pobrany plik.", "2. Podpisz Profilem Zaufanym i wyślij.",
       "3. Poczekaj na status 200, potem pobierz UPO (PDF i XML) i zapisz numer referencyjny."],
   };
   const back: Step = {
-    title: "Odeślij UPO do biura", state: sent ? "done" : "todo", due: r.date,
+    title: "UPO", state: sent ? "done" : "todo", due: r.date,
     lines: [sent ? "Biuro ma już UPO." : f.upo ? `Mam UPO: ${f.upo.file}. Gotowy e-mail je dołączy.`
       : "Na telefonie: Dokumenty firmy > Wyślij plik i wybierz PDF z UPO. Na komputerze: wystarczy, że jest w Pobranych. Potem pojawi się tu gotowy e-mail."],
-    ...(f.email && f.upo && !sent ? { action: { label: "Otwórz gotowy e-mail", path: "/api/due/mailed", mail: { to: f.email, subject: `Re: ${jpkSubject(p)}`,
-      text: `Dzień dobry,\n\nJPK_V7M za ${name} jest wysłany. W załączniku UPO.\nNumer referencyjny: ${f.upo.ref}\n\nPozdrawiam`,
+    ...(f.email && f.upo && !sent ? { action: { label: "E-mail", path: "/api/due/mailed", mail: { to: f.email, subject: `Re: ${jpkSubject(p)}`, text: upoMailText(name, f.upo.ref),
       attach: { folder: f.upo.folder, file: f.upo.file } } } } : {}),
   };
   return [file, send, back];
@@ -115,23 +115,23 @@ function jpkSteps(r: DueRow, f: DueFacts): Step[] {
 
 /** The DRA you send yourself: `ksiegowosc dra` writes it, eZUS takes it. */
 function draStep(r: DueRow, f: DueFacts): Step {
-  return { title: "Wyślij DRA", state: "todo", due: r.date, links: [{ label: "Otwórz eZUS", url: EZUS }],
-    ...(f.dra ? { file: { label: "Pobierz plik DRA", ...f.dra } } : {}),
+  return { title: "DRA", state: "todo", due: r.date, links: [{ label: "eZUS", url: EZUS }],
+    ...(f.dra ? { file: { label: "Pobierz", ...f.dra } } : {}),
     lines: f.dra ? ["W eZUS wybierz Płatnik > Dokumenty > Importuj, wskaż pobrany plik, sprawdź kwoty i wyślij."]
       : [`Pliku jeszcze nie ma. Zrób go na komputerze: ksiegowosc dra ${r.period}. Potem pojawi się tutaj.`] };
 }
 
 function zusForms(r: DueRow, f: DueFacts): Step[] {
   const z = f.zus;
-  if (!z) return [{ title: "Zgłoś zmianę w ZUS (ZWUA i ZUA)", state: "todo", due: r.date, links: [{ label: "Otwórz eZUS", url: EZUS }], lines: ["Wyślij oba formularze w eZUS."] }];
-  if (z.agreed) return [{ title: "ZWUA i ZUA wysyła biuro", state: "done", lines: [`Ustalone z biurem ${plDate(z.agreed)}. Ty nic nie wysyłasz.`,
+  if (!z) return [{ title: "ZUS", state: "todo", due: r.date, links: [{ label: "eZUS", url: EZUS }], lines: ["Zgłoś zmianę: wyślij w eZUS formularze ZWUA i ZUA."] }];
+  if (z.agreed) return [{ title: "ZUS", state: "done", lines: [`ZWUA i ZUA wysyła biuro. Ustalone z biurem ${plDate(z.agreed)}. Ty nic nie wysyłasz.`,
     `Teraz: ${SCHEME[z.prev]}. Od ${plDate(`${r.period}-01`)}: ${SCHEME[z.now]}.`] }];
-  return [{ title: "Poproś biuro o ZWUA i ZUA", state: "todo", due: r.date, lines: ["Biuro wysyła Twoje DRA, więc może wysłać też te formularze."],
-    ...(f.email ? { action: { label: "Otwórz gotowy e-mail", path: "/api/due/mailed", mail: { to: f.email, subject: "Zmiana składek ZUS", text: `Dzień dobry,\n\n${z.text}\n\nPozdrawiam` } } } : {}) }];
+  return [{ title: "Poproś", state: "todo", due: r.date, lines: ["Biuro wysyła Twoje DRA, więc może wysłać też formularze ZWUA i ZUA."],
+    ...(f.email ? { action: { label: "E-mail", path: "/api/due/mailed", mail: { to: f.email, ...zusRequest(z.text) } } } : {}) }];
 }
 
 const KINDS: Record<string, string> = {
-  "ZUS-forms": "Zgłoszenia ZUS", "tax-form": "Forma opodatkowania", "ZUS-health-year": "Roczna składka zdrowotna",
+  "ZUS-forms": "ZUS", "tax-form": "Forma", "ZUS-health-year": "Zdrowotna",
 };
 
 /** The steps of one row. */
@@ -143,10 +143,10 @@ export function dueSteps(r: DueRow, f: DueFacts): Steps {
     : r.kind === "ZUS-forms" ? zusForms(r, f)
     : r.kind === "tax-form" ? one(f.form) : r.kind === "PIT-11" ? one(f.pit11)
     : r.kind.startsWith("PIT-3") || r.kind === "PIT-28" ? one(f.pit36)
-    : r.kind === "ZUS-health-year" ? [{ title: "Roczne rozliczenie składki zdrowotnej", state: "info", due: r.date,
+    : r.kind === "ZUS-health-year" ? [{ title: "Zdrowotna", state: "info", due: r.date,
       lines: [f.draByAccountant ? "Biuro rozliczy je w DRA za kwiecień. Ty nic nie wysyłasz." : "Rozliczasz je w DRA za kwiecień (blok XII)."] }]
     : one(payStep(r, f, r.kind === "ryczałt" ? "ryczałt" : "zaliczkę PIT"));
-  if (!steps.length) steps.push({ title: "Nic do zrobienia", state: "done", lines: [amount === 0 ? "Wychodzi 0 zł: nic nie płacisz i nic nie wysyłasz." : "Nic nie musisz tu robić."] });
+  if (!steps.length) steps.push({ title: "Gotowe", state: "done", lines: [amount === 0 ? "Wychodzi 0 zł: nic nie płacisz i nic nie wysyłasz." : "Nic nie musisz tu robić."] });
   const none = amount === 0 && r.kind === "JPK_V7M" ? " Podatku do zapłaty nie ma." : "";
   const kind = KINDS[r.kind] ?? r.kind;
   return { title: p ? `${kind}: ${monthName(p)}` : kind, intro: `Termin: ${plDate(r.date)}.${none}`, steps, warnings: [], source: "" };
@@ -177,7 +177,7 @@ export function dueStepsRoute(app: Hono, x: DueStepsDeps): void {
     const upo = (r: DueRow, m?: JpkMail | null) => !!x.yearEnd && !!m && r.amount !== undefined && !jpkSent(r, m) && !!jpkUpo(x.yearEnd, r.period!, x.text);
     return c.json({ today, snapshot: d.snapshot, rows: open.map((r) => {
       const m = mail(r);
-      return { ...r, pay: toPay(r), waits: jpkWaits(r, m), note: theirs(r) ? "wysyła biuro" : dueNote(r, m, upo(r, m)) };
+      return { ...r, pay: toPay(r), waits: jpkWaits(r, m), note: theirs(r) ? "biuro" : dueNote(r, m, upo(r, m)) };
     }) });
   });
   // A row is its kind and its day, as /api/due lists it.

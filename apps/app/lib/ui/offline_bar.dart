@@ -24,7 +24,7 @@ class OfflineBar extends StatelessWidget {
       builder: (context, waiting, _) {
         if (off == null && waiting == 0) return const SizedBox.shrink();
         return AppBanner(
-          off?.line ?? 'Komputer odpowiada',
+          off?.line ?? 'Połączono',
           tone: off == null ? AppPillTone.info : AppPillTone.danger,
           icon: off == null ? Icons.outbox : Icons.cloud_off,
           action: Row(
@@ -41,7 +41,7 @@ class OfflineBar extends StatelessWidget {
                 ),
               if (off != null)
                 IconButton(
-                  tooltip: 'Spróbuj teraz',
+                  tooltip: 'Ponów',
                   onPressed: onRetry,
                   icon: const Icon(Icons.refresh),
                 ),

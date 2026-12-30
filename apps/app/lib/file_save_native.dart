@@ -19,6 +19,6 @@ class PlatformFileSaver implements FileSaver {
     final dir = await Directory('$root/Dokumenty').create(recursive: true);
     final out = File('${dir.path}/${savedName(f)}');
     await out.writeAsBytes(await fetch(f.path()));
-    return 'Zapisano w telefonie: ${out.path}';
+    return 'Zapisano: ${out.path}';
   }
 }

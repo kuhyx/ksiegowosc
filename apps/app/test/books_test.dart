@@ -33,10 +33,10 @@ void main() {
     final low = taxStep('ryczalt12', y(1000000, 0));
     expect(low.limit, ryczaltSteps.first);
     expect(low.counts, 'przychód');
-    expect(low.label, 'Wyższa zdrowotna od 60\u00a0000,00 zł (ryczałt)');
+    expect(low.label, 'Zdrowotna ↑ 60\u00a0000,00 zł');
     expect(taxStep('ryczalt12', y(10000000, 0)).limit, ryczaltSteps.last);
     final top = taxStep('ryczalt12', y(40000000, 0));
-    expect(top.label, 'Zdrowotna: najwyższy próg (ryczałt)');
+    expect(top.label, 'Zdrowotna ≥ 300\u00a0000,00 zł');
     expect(top.limit, ryczaltSteps.last);
     expect(taxStep('liniowy', y(0, -5)).value, 0);
     expect(taxStep('liniowy', y(0, 5)).limit, solidarityThreshold);

@@ -7,6 +7,7 @@ import 'package:ksiegowosc_app/books.dart';
 import 'package:ksiegowosc_app/due.dart';
 import 'package:ksiegowosc_app/offline_sync.dart';
 import 'package:ksiegowosc_app/taxes.dart';
+import 'package:ksiegowosc_app/ui/ksef_confirm.dart';
 import 'package:ksiegowosc_app/ui/official_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -123,7 +124,7 @@ class _InvoiceDraftScreenState extends State<InvoiceDraftScreen> {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => Scaffold(
-          appBar: AppBar(title: const Text('Podgląd PDF')),
+          appBar: AppBar(title: const Text('Podgląd')),
           body: FutureBuilder<Uint8List>(
             future: png,
             builder: (_, s) => s.hasData
@@ -147,30 +148,15 @@ class _InvoiceDraftScreenState extends State<InvoiceDraftScreen> {
 
   Future<void> _send(Api api, Map<String, Object?> draft) async {
     final live = _ksef?.live ?? true; // unsure: warn as for the real one
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(
-          live ? 'Wysłać do prawdziwego KSeF?' : 'Wysłać na serwer testowy?',
-        ),
-        content: Text(
-          live
-              ? 'Faktura od razu staje się prawdziwą fakturą. Nie da się jej '
-                    'cofnąć, tylko skorygować.'
-              : 'To tylko próba: KSeF testowy, dane zmyślone. Nic nie trafia '
-                    'do klienta ani do urzędu.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: const Text('Anuluj'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: Text(live ? 'Tak, wyślij naprawdę' : 'Wyślij próbę'),
-          ),
-        ],
-      ),
+    final net = ((draft['unitNet']! as int) * (draft['quantity']! as num))
+        .round();
+    final gross = net + (net * vatRates[draft['vat']]! / 100).round();
+    final ok = await confirmKsef(
+      context,
+      live: live,
+      what:
+          '${_buyer.text} · ${pln(gross)}'
+          ' ${_copy?.currency ?? 'PLN'}',
     );
     if (ok != true || !mounted) return;
     setState(() => _sending = true);
@@ -180,11 +166,10 @@ class _InvoiceDraftScreenState extends State<InvoiceDraftScreen> {
       final r = await api.sendInvoice(draft);
       link = r.link;
       msg =
-          '${r.live ? 'Wysłano do KSeF' : 'Próba na serwerze testowym'}: '
-          'faktura ${r.number}, numer KSeF ${r.ksef}.'
-          '${r.pdf ? '' : ' PDF się nie zrobił: XML i UPO są w Dokumentach.'}';
+          '${r.live ? 'Wysłano' : 'Próba'}: ${r.number} · KSeF ${r.ksef}'
+          '${r.pdf ? '' : '\nBrak: PDF'}';
     } on Object catch (e) {
-      msg = await keepInvoice(api, draft, e) ?? 'Nie wysłano: $e';
+      msg = await keepInvoice(api, draft, e) ?? 'Niewysłane: $e';
     }
     if (!mounted) return;
     setState(() => _sending = false);
@@ -232,7 +217,7 @@ class _InvoiceDraftScreenState extends State<InvoiceDraftScreen> {
     final api = widget.api;
     final draft = _draft;
     return Scaffold(
-      appBar: AppBar(title: const Text('Nowa faktura')),
+      appBar: AppBar(title: const Text('Faktura')),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
@@ -240,7 +225,9 @@ class _InvoiceDraftScreenState extends State<InvoiceDraftScreen> {
             controller: _buyer,
             readOnly: true,
             decoration: const InputDecoration(
-              labelText: 'Klient (z poprzedniej faktury)',
+              labelText: 'Klient',
+              // Taken from the last invoice, so not to be typed.
+              prefixIcon: Icon(Icons.history),
             ),
           ),
           if (_copy != null && _copy.address.isNotEmpty)
@@ -261,25 +248,19 @@ class _InvoiceDraftScreenState extends State<InvoiceDraftScreen> {
           Row(
             children: [
               Expanded(
-                child: _field(
-                  _issued,
-                  'Data wystawienia',
-                  main: true,
-                  focus: true,
-                ),
+                child: _field(_issued, 'Wystawiona', main: true, focus: true),
               ),
               const SizedBox(width: AppSpacing.sm),
-              Expanded(child: _field(_sold, 'Data sprzedaży', main: true)),
+              Expanded(child: _field(_sold, 'Sprzedaż', main: true)),
             ],
           ),
           gap,
           Text(
-            'Termin zapłaty: $pay ($days dni) · '
-            'Waluta: ${_copy?.currency ?? 'PLN'}',
+            'Termin: $pay · ${_copy?.currency ?? 'PLN'}',
             style: t.bodySmall,
           ),
           gap,
-          _field(_name, 'Nazwa produktu'),
+          _field(_name, 'Nazwa'),
           gap,
           Row(
             children: [
@@ -293,7 +274,7 @@ class _InvoiceDraftScreenState extends State<InvoiceDraftScreen> {
               Expanded(
                 child: _field(
                   _net,
-                  'Cena netto',
+                  'Netto',
                   main: true,
                   type: TextInputType.number,
                 ),
@@ -314,12 +295,18 @@ class _InvoiceDraftScreenState extends State<InvoiceDraftScreen> {
             ],
           ),
           gap,
-          Text('Wartość netto ${pln(net)}'),
+          Text('Netto ${pln(net)}'),
           Text('VAT ${pln(vat)}'),
-          Text('Suma brutto ${pln(net + vat)}', style: t.titleMedium),
+          Text('Brutto ${pln(net + vat)}', style: t.titleMedium),
           if (_rate == 'np') ...[
             gap,
-            Text('Odwrotne obciążenie / Reverse charge', style: t.bodySmall),
+            Row(
+              children: [
+                const Icon(Icons.swap_horiz),
+                const SizedBox(width: AppSpacing.xs),
+                Text('Samonaliczenie', style: t.bodySmall),
+              ],
+            ),
           ],
           gap,
           AppCard(
@@ -334,18 +321,16 @@ class _InvoiceDraftScreenState extends State<InvoiceDraftScreen> {
                     : AppPillTone.info,
               ),
               title: Text(switch (_ksef?.live) {
-                true => 'KSeF: PRAWDZIWY (od ${_ksef!.since ?? '?'})',
-                false => 'KSeF: tylko serwer testowy',
-                null => 'KSeF: nie wiem, który (brak połączenia)',
+                true => 'PRAWDZIWY · ${_ksef!.since ?? '?'}',
+                false => 'Testowy',
+                null => 'Nieznany',
               }),
-              subtitle: Text(
-                _ksef?.live ?? false
-                    ? 'Faktura trafi do KSeF i do klienta naprawdę. Wyłączysz '
-                          'to na komputerze: ksiegowosc go-live off ksef.'
-                    : 'Wysyłka to próba na zmyślonych danych. Prawdziwy KSeF '
-                          'włączasz tylko Ty, na komputerze: '
-                          'ksiegowosc go-live ksef.',
-              ),
+              // The command on the PC that turns the real KSeF on or off.
+              subtitle: switch (_ksef?.live) {
+                true => const SelectableText('ksiegowosc go-live off ksef'),
+                false => const SelectableText('ksiegowosc go-live ksef'),
+                null => null,
+              },
             ),
           ),
           gap,
@@ -354,14 +339,14 @@ class _InvoiceDraftScreenState extends State<InvoiceDraftScreen> {
                 ? null
                 : () => _preview(api, draft),
             icon: const Icon(Icons.picture_as_pdf),
-            label: const Text('Podgląd PDF'),
+            label: const Text('Podgląd'),
           ),
           gap,
           FilledButton(
             onPressed: api == null || draft == null || _sending
                 ? null
                 : () => _send(api, draft),
-            child: Text(_sending ? 'Wysyłam…' : 'Wyślij do KSeF'),
+            child: Text(_sending ? 'Wysyłam…' : 'Wyślij'),
           ),
         ],
       ),
@@ -390,7 +375,7 @@ class InvoiceScreen extends StatelessWidget {
             FilledButton.icon(
               onPressed: onSimilar,
               icon: const Icon(Icons.copy_all),
-              label: const Text('Wystaw podobną'),
+              label: const Text('Powiel'),
             ),
           AppCard(
             margin: const EdgeInsets.all(AppSpacing.xs),
@@ -405,14 +390,22 @@ class InvoiceScreen extends StatelessWidget {
             padding: EdgeInsets.zero,
             child: ListTile(
               title: Text(
-                'Termin zapłaty: '
-                '${doc.dueOn == null ? '—' : plDate(doc.dueOn!)}'
-                '${doc.paid ? ' · ZAPŁACONO' : ''}',
+                'Termin: ${doc.dueOn == null ? '—' : plDate(doc.dueOn!)}',
               ),
-              subtitle: Text(
-                'Data wystawienia: ${plDate(c?.issued ?? doc.date)}\n'
-                'Data sprzedaży: ${plDate(c?.sold ?? doc.date)}',
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Wystawiona: ${plDate(c?.issued ?? doc.date)}'),
+                  Text('Sprzedaż: ${plDate(c?.sold ?? doc.date)}'),
+                ],
               ),
+              trailing: doc.paid
+                  ? const AppPill.icon(
+                      Icons.check,
+                      label: 'Zapłacono',
+                      tone: AppPillTone.success,
+                    )
+                  : null,
             ),
           ),
           for (final l in c?.lines ?? const <InvoiceLine>[])
@@ -421,7 +414,7 @@ class InvoiceScreen extends StatelessWidget {
               trailing: Text(pln((l.unitNet * l.quantity).round())),
             ),
           ListTile(
-            title: Text('Suma netto', style: t.titleMedium),
+            title: Text('Netto', style: t.titleMedium),
             trailing: Text(pln(doc.net), style: t.titleMedium),
           ),
         ],

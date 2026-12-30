@@ -39,7 +39,7 @@ void main() {
         home: StepsScreen(
           api: Api(Uri.parse('http://localhost:8787'), client: s.client),
           path: '/api/due/steps?kind=JPK_V7M&date=2026-12-28',
-          title: 'JPK_V7M 2026-11',
+          title: 'JPK_V7M 11/2026',
           onSignedOut: () {},
           saver: saver,
           today: () => DateTime(2026, 12, 7),
@@ -58,7 +58,7 @@ void main() {
 
     await t.tap(find.text('Zapłać VAT: 123,00 zł'));
     await t.pumpAndSettle();
-    expect(find.textContaining('Mikrorachunek podatkowy'), findsOne);
+    expect(find.textContaining('Mikrorachunek'), findsOne);
     expect(find.textContaining('za 21 dni'), findsOne);
     expect(find.byTooltip('Kopiuj: Konto'), findsOne);
   });
@@ -94,7 +94,7 @@ void main() {
             ),
           ),
           path: '/api/due/steps?kind=JPK_V7M&date=2026-12-28',
-          title: 'JPK_V7M 2026-11',
+          title: 'JPK_V7M 11/2026',
           onSignedOut: () {},
         ),
       ),

@@ -153,7 +153,7 @@ test("a firm that started this month has no closed month yet, and every screen s
   books.empty({ ...books.firm(), start: today }, today);
   for (const p of ["/api/due", "/api/pay", "/api/files", "/api/taxes", "/api/books"]) {
     const r = await call("GET", p);
-    expect([p, r.status, r.status === 200 ? "" : r.body]).toEqual(p === "/api/pay" ? [p, 409, expect.stringContaining("rachunek ZUS")] : [p, 200, ""]);
+    expect([p, r.status, r.status === 200 ? "" : r.body]).toEqual(p === "/api/pay" ? [p, 409, expect.stringContaining("Brak: NRS")] : [p, 200, ""]);
   }
 });
 
@@ -169,10 +169,10 @@ test("Moje dane: every button and form", async () => {
   };
   const problem = () => dialog.all().find((e) => e.className === "problem")!.textContent as string;
 
-  button("Zamknij") ?? button("Moje dane").click();
+  button("Zamknij") ?? button("👤 Dane").click();
   button("Zamknij").click();
   expect(reloads).toBe(0);
-  button("Moje dane").click();
+  button("👤 Dane").click();
   // A browser fills the inputs with their value; here each needs one before a submit.
   for (const f of dialog.querySelectorAll("form")) for (const e of f.all()) if (e.name) e.value ??= "";
   const firm = { name: "Druga", owner: "Ola", surname: "Testowa", nip: "1111111111", street: "Leśna 2", code: "00-002", city: "Wieś",
@@ -198,12 +198,12 @@ test("Moje dane: every button and form", async () => {
   URL.revokeObjectURL = () => {};
   const timer = globalThis.setTimeout;
   (globalThis as any).setTimeout = (f: () => void) => f();
-  button("Zapisz do pliku").click();
+  button("⬇ Zapisz").click();
   globalThis.setTimeout = timer;
   Object.assign(URL, { createObjectURL, revokeObjectURL });
   const saved = await blob!.text();
   const read = async (text: string | undefined) => {
-    button("Wczytaj z pliku").click();
+    button("⬆ Wczytaj").click();
     const input = clicked.at(-1)!;
     input.files = text === undefined ? [] : [{ text: async () => text }];
     await input.onchange();
@@ -211,19 +211,19 @@ test("Moje dane: every button and form", async () => {
   };
   await read(undefined);
   await read("nie json");
-  expect(problem()).toContain("nie jest plik");
+  expect(problem()).toContain("Obcy");
   sure = false;
-  button("Przywróć przykład").click();
-  button("Zacznij z pustymi księgami").click();
+  button("↺ Przykład").click();
+  button("🧹 Wyczyść").click();
   expect(books.firm().name).toBe("Druga");
   sure = true;
-  button("Przywróć przykład").click();
+  button("↺ Przykład").click();
   await Bun.sleep(5);
   expect(books.firm().name).not.toBe("Druga");
   await read(saved);
   expect([problem(), books.firm().name]).toEqual(["", "Druga"]);
   for (const e of form(0).all()) if (e.name) e.value = (firm as any)[e.name];
-  button("Zacznij z pustymi księgami").click();
+  button("🧹 Wyczyść").click();
   await Bun.sleep(5);
   expect(books.sales()).toEqual([]);
   button("Zamknij").click();

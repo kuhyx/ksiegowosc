@@ -226,12 +226,18 @@ void main() {
 
     await tap('Podpis spisu');
     await tap('Podpisz w mObywatelu');
-    expect(find.textContaining('Pobrane > spis.pdf'), findsOne);
-    await tap('Otwórz mObywatel');
-    expect(
-      find.text('Nie da się otworzyć mObywatela: zainstaluj go ze sklepu.'),
-      findsOne,
-    );
+    // The file to sign, and the folder mObywatel finds it in.
+    for (final chip in ['spis.pdf', 'Pobrane']) {
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text(chip),
+        ),
+        findsOne,
+      );
+    }
+    await tap('mObywatel');
+    expect(find.text('✗ mObywatel'), findsOne);
     expect(
       [opened.length, ...last()],
       [
@@ -241,12 +247,12 @@ void main() {
       ],
     );
     can = true;
-    await tap('Otwórz mObywatel'); // the dialog stays till you send
+    await tap('mObywatel'); // the dialog stays till you send
     expect(opened, hasLength(2));
-    await tap('Wyślij podpisany PDF'); // backed out of the chooser
+    await tap('Wyślij'); // backed out of the chooser
     expect(s.posts['/api/year-end/remanent/signed'], isNull);
     picker.next = (name: 'podpisany.pdf', bytes: Uint8List.fromList([1, 2]));
-    await tap('Wyślij podpisany PDF');
+    await tap('Wyślij');
     expect(s.posts['/api/year-end/remanent/signed'], {'pdf': 'AQI='});
     expect(find.text('Podpisany w mObywatelu: spis.pdf.'), findsOne);
   });
@@ -271,15 +277,12 @@ void main() {
 
     await tap('Podpis spisu');
     await tap('Podpisz w mObywatelu');
-    await tap('Otwórz mObywatel');
+    await tap('mObywatel');
     expect(opened, isEmpty);
-    expect(
-      find.text('Nie da się otworzyć mObywatela: zainstaluj go ze sklepu.'),
-      findsOne,
-    );
+    expect(find.text('✗ mObywatel'), findsOne);
     await t.tapAt(const Offset(5, 5)); // out of the dialog: nothing more
     await t.pumpAndSettle();
-    expect(find.text('Otwórz mObywatel'), findsNothing);
+    expect(find.text('mObywatel'), findsNothing);
   });
 
   testWidgets('Koniec roku: on the PC, podpis zaufany, then the list looks '
@@ -298,8 +301,8 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('Podpisz w mObywatelu'));
     await t.pumpAndSettle();
-    expect(find.text('Podpisz profilem zaufanym'), findsOne);
-    await t.tap(find.text('Otwórz podpis zaufany'));
+    expect(find.text('moj.gov.pl'), findsOne);
+    await t.tap(find.text('Zaufany'));
     await t.pumpAndSettle();
     expect(opened, ['https://moj.gov.pl/podpis']);
     final lists = s.gotten.where((p) => p == '/api/year-end').length;
@@ -340,7 +343,7 @@ void main() {
       expect(find.text(l), findsOne);
     }
     expect(
-      find.text('Nie ma aplikacji poczty: skopiuj treść e-maila.'),
+      find.text('✗ poczta'),
       findsOne,
     );
     expect(s.posts['/api/year-end/accountant/mailed'], isNull);
@@ -372,16 +375,16 @@ void main() {
     await t.pumpWidget(app(s, FakePasskeys()));
     await t.pumpAndSettle();
 
-    await t.tap(find.byTooltip('Moja firma'));
+    await t.tap(find.byTooltip('Firma'));
     await t.pumpAndSettle();
-    await t.tap(find.byTooltip('Zmiana konta firmowego'));
+    await t.tap(find.byTooltip('Przenosiny'));
     await t.pumpAndSettle();
-    expect(find.text('Zmiana konta firmowego'), findsOne);
+    expect(find.text('Przenosiny'), findsOne);
     await t.pageBack();
     await t.pumpAndSettle();
-    await t.tap(find.byTooltip('Koniec roku'));
+    await t.tap(find.byTooltip('Zamknięcie'));
     await t.pumpAndSettle();
-    expect(find.text('Koniec roku'), findsOne);
+    expect(find.text('Zamknięcie'), findsOne);
     expect(find.text('Spis z natury na 31 grudnia 2026'), findsOne);
     await t.pageBack();
     await t.pumpAndSettle();
@@ -390,7 +393,7 @@ void main() {
 
     await t.tap(find.text('Terminy'));
     await t.pumpAndSettle();
-    await t.tap(find.byTooltip('Koniec roku'));
+    await t.tap(find.byTooltip('Rozliczenie'));
     await t.pumpAndSettle();
     expect(find.text('Spis z natury na 31 grudnia 2026'), findsOne);
   });

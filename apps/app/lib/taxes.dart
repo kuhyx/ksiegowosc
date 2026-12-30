@@ -28,9 +28,9 @@ class TaxItem {
           ? null
           : [
               for (final (k, label) in const [
-                ('social', 'Składki społeczne'),
-                ('health', 'Składki zdrowotne'),
-                ('work', 'Fundusz pracy'),
+                ('social', 'Społeczne'),
+                ('health', 'Zdrowotna'),
+                ('work', 'FP'),
               ])
                 (label, (p[k]! as num).toInt()),
             ],

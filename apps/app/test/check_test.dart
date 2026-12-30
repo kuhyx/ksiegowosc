@@ -30,8 +30,8 @@ void main() {
     expect(find.text('Nie widać.'), findsNothing);
     expect(find.text('Też nie.'), findsNothing);
     expect(find.byIcon(Icons.warning_amber), findsNothing);
-    expect(find.textContaining('zrobione'), findsNothing);
-    expect(find.textContaining('Dotknij kroku'), findsNothing);
+    expect(find.textContaining('Zrobione'), findsNothing);
+    expect(find.textContaining('Dotknij'), findsNothing);
     await t.fling(find.text('Krok'), const Offset(0, 400), 1000);
     await t.pumpAndSettle();
     expect(asks, 2);
@@ -109,7 +109,7 @@ void main() {
     expect(find.text('mar'), findsOneWidget);
     expect(find.text('kwi'), findsNothing);
     expect(find.text('dziś 13.12'), findsOneWidget);
-    expect(find.text('Pokaż zrobione (1)'), findsOneWidget);
+    expect(find.text('Zrobione (1)'), findsOneWidget);
     // The long name near the right edge stays on the screen.
     final r = t.getRect(
       find.text(
@@ -117,15 +117,15 @@ void main() {
       ),
     );
     expect(r.right, lessThanOrEqualTo(800));
-    expect(find.text('Dotknij kroku: zobaczysz, co zrobić.'), findsOneWidget);
+    expect(find.text('Dotknij'), findsOneWidget);
     await t.tap(find.text('Spóźniony · do 1.12'));
     await t.pumpAndSettle();
     expect(find.text('Już po terminie.'), findsOneWidget);
-    expect(find.text('Dotknij kroku: zobaczysz, co zrobić.'), findsNothing);
+    expect(find.text('Dotknij'), findsNothing);
     await t.tap(find.text('Spóźniony · do 1.12'));
     await t.pumpAndSettle();
     expect(find.text('Już po terminie.'), findsNothing);
-    expect(find.text('Dotknij kroku: zobaczysz, co zrobić.'), findsOneWidget);
+    expect(find.text('Dotknij'), findsOneWidget);
   });
 
   testWidgets('Kontrola loaded again: the open step stays, or goes', (t) async {
@@ -187,6 +187,6 @@ void main() {
     expect(asks, 3);
     expect(find.text('Odnowienie · do 7.01'), findsNothing);
     expect(find.text('Stary wiersz.'), findsNothing);
-    expect(find.text('Dotknij kroku: zobaczysz, co zrobić.'), findsOneWidget);
+    expect(find.text('Dotknij'), findsOneWidget);
   });
 }

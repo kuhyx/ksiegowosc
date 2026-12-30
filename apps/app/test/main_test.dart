@@ -53,6 +53,6 @@ void main() {
     await t.pumpAndSettle();
     expect(seen.single.host, 'books.example.com');
     expect(seen.single.path, '/api/auth/status');
-    expect(find.textContaining('nie ma jeszcze passkeyów'), findsOneWidget);
+    expect(find.text('Nieobsługiwane'), findsOneWidget);
   });
 }

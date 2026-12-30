@@ -77,7 +77,7 @@ Future<String?> syncBackup(Api api, PackStore store) async {
     ];
     if (!_same(await store.read(keyCopy), got)) {
       await store.save(keyCopy, Stream.value(got));
-      said.add('Kopia linii odtwarzania (pod hasłem) zapisana na telefonie.');
+      said.add('Kopia: $keyCopy');
     }
   }
   final have = await store.names();
@@ -88,7 +88,7 @@ Future<String?> syncBackup(Api api, PackStore store) async {
     }
     final mb = (info.size / 1e6).toStringAsFixed(0);
     final where = await store.where();
-    said.add('Kopia zapasowa na telefonie: ${info.name} ($mb MB) w $where');
+    said.add('Kopia: ${info.name} ($mb MB) · $where');
   }
   return said.isEmpty ? null : said.join('\n');
 }

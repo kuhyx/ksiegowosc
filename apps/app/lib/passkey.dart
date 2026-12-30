@@ -60,12 +60,11 @@ String passkeyError(Object e) {
   if (e is! PlatformException) return 'Błąd: $e';
   final what = '${e.code} ${e.message}'.toLowerCase();
   if (what.contains('timed out') || what.contains('timeout')) {
-    return 'Czas minął. Spróbuj jeszcze raz i od razu przyłóż palec.';
+    return '⏱ Ponów → 👆';
   }
-  if (what.contains('cancel')) return 'Przerwano. Spróbuj jeszcze raz.';
+  if (what.contains('cancel')) return 'Przerwano';
   if (what.contains('no_credential') || what.contains('no credential')) {
-    return 'Ten telefon nie ma passkeya Księgowości. '
-        'Dodaj go kodem z zalogowanego urządzenia.';
+    return '✗ passkey';
   }
   return 'Błąd: ${e.message ?? e.code}';
 }

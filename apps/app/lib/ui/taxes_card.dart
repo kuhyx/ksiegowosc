@@ -27,7 +27,7 @@ class TaxesCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SmallSum(label: 'Podatki i ZUS', grosze: month.total),
+          SmallSum(label: 'Razem', grosze: month.total),
           for (final i in month.items) ...[
             const Divider(),
             _Item(item: i, month: name, today: month.today),
@@ -40,8 +40,7 @@ class TaxesCard extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
-                    '${_cap(name.split(' ').first)} nie został jeszcze '
-                    'zaksięgowany. Kwoty podatków mogą ulec zmianie.',
+                    '${_cap(name.split(' ').first)}: wstępnie',
                     style: t.bodySmall,
                   ),
                 ),
@@ -78,7 +77,7 @@ class _Item extends StatelessWidget {
               const PayPill(PayState.paid),
               const SizedBox(width: AppSpacing.sm),
             ],
-            Text(i.amount == null ? 'jeszcze nie wiadomo' : pln(i.amount)),
+            Text(i.amount == null ? 'nieznane' : pln(i.amount)),
           ],
         ),
         for (final (label, grosze) in i.parts ?? const <(String, int)>[])
@@ -99,7 +98,7 @@ class _Item extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.xs),
               Expanded(
-                child: Text('Opłać do ${plDate(i.payBy)}', style: t.bodySmall),
+                child: Text('Termin: ${plDate(i.payBy)}', style: t.bodySmall),
               ),
               if (i.transfer != null)
                 FilledButton.icon(
@@ -120,7 +119,7 @@ class _Item extends StatelessWidget {
         ],
         if (i.diff)
           Text(
-            'Kwota różni się od tej w biurze: sprawdź na liście terminów.',
+            '≠ biuro',
             style: t.bodySmall?.copyWith(color: context.statusColors.danger),
           ),
       ],

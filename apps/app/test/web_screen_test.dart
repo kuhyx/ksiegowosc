@@ -63,7 +63,7 @@ void main() {
     final calls = launcher(() => true);
     await open(
       t,
-      const Official('Zaloguj w mObywatelu', 'mobywatel://app/q', ''),
+      const Official('Zaloguj w mObywatelu', 'mobywatel://app/q', []),
     );
     expect((calls.single.arguments as Map)['url'], 'mobywatel://app/q');
     expect(find.byType(WebScreen), findsNothing);
@@ -104,19 +104,19 @@ void main() {
       ),
     );
     await t.pump();
-    expect(find.textContaining('nie otworzyła'), findsNothing);
+    expect(find.textContaining('Błąd'), findsNothing);
     nav.error(const WebResourceError(errorCode: -2, description: 'net::X'));
     await t.pump();
-    expect(find.text('Strona się nie otworzyła (net::X).'), findsOneWidget);
+    expect(find.text('Błąd: net::X'), findsOneWidget);
     nav.started('https://eskladka.pl/');
     await t.pump();
-    expect(find.textContaining('nie otworzyła'), findsNothing);
+    expect(find.textContaining('Błąd'), findsNothing);
 
     final bad = FakeSsl();
     nav.ssl(bad);
     await t.pump();
     expect(bad.cancelled, isTrue);
-    expect(find.textContaining('błędny certyfikat'), findsOneWidget);
+    expect(find.text('✗ certyfikat'), findsOneWidget);
 
     await t.tap(find.byTooltip('Odśwież'));
     expect(page.reloads, 1);
@@ -141,14 +141,14 @@ void main() {
 
     Object answer = true;
     final calls = launcher(() => answer);
-    await t.tap(find.byTooltip('Otwórz poza aplikacją'));
+    await t.tap(find.byTooltip('Przeglądarka'));
     await t.pumpAndSettle();
     expect((calls.single.arguments as Map)['url'], jpkStatus.url);
-    expect(find.textContaining('nie ma innej'), findsNothing);
+    expect(find.textContaining('✗ przeglądarka'), findsNothing);
     answer = StateError('no browser');
-    await t.tap(find.byTooltip('Otwórz poza aplikacją'));
+    await t.tap(find.byTooltip('Przeglądarka'));
     await t.pumpAndSettle();
-    expect(find.text('W telefonie nie ma innej przeglądarki.'), findsOne);
+    expect(find.text('✗ przeglądarka'), findsOne);
 
     await t.tap(find.byTooltip('Zamknij'));
     await t.pumpAndSettle();
@@ -169,7 +169,7 @@ void main() {
     );
     expect(await go('https://www.example.com/'), NavigationDecision.prevent);
     await t.pump();
-    expect(find.text('To inna strona: www.example.com'), findsOne);
+    expect(find.text('Obca: www.example.com'), findsOne);
     await t.pumpAndSettle();
 
     // A form that posts there is not asked about first: back it goes.

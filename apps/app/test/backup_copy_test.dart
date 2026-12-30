@@ -106,7 +106,7 @@ void main() {
       }),
     );
     final store = MemStore()..files[d] = [1];
-    expect(await syncBackup(api, store), contains('linii odtwarzania'));
+    expect(await syncBackup(api, store), contains('Kopia: restore-line.age'));
     expect(utf8.decode(store.files[keyCopy]!), 'locked-1');
     expect(await syncBackup(api, store), isNull);
     copy = 'locked-2';

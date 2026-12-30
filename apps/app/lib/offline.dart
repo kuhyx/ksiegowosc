@@ -43,11 +43,9 @@ class Offline {
 
   /// The line on the bar over the tabs.
   String get line {
-    final why = network == false
-        ? 'Telefon nie ma internetu'
-        : 'Komputer nie odpowiada';
+    final why = network == false ? 'Offline' : 'Komputer ✗';
     final a = at;
-    return a == null ? why : '$why · dane z ${stamp(a)}';
+    return a == null ? why : '$why · ${stamp(a)}';
   }
 }
 
@@ -80,7 +78,7 @@ String keyOf(String path) {
 }
 
 /// The line when the server does not answer.
-const noServer = 'Brak połączenia z komputerem.';
+const noServer = 'Offline';
 
 /// Paths whose answer the phone never keeps: the numbers it types into the
 /// official forms (the server says no-store), the server's "I run", and the
@@ -168,11 +166,7 @@ class Copy {
   /// No answer and no copy: the error to throw (the bar shows too).
   Exception none({bool get = false}) {
     down(null);
-    return fail(
-      get && store != null
-          ? '$noServer Tych danych telefon jeszcze nie ma.'
-          : noServer,
-    );
+    return fail(get && store != null ? '$noServer (0)' : noServer);
   }
 
   /// Keeps a file's bytes (a page, a photo) for the next time.

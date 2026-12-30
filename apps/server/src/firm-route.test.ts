@@ -43,13 +43,13 @@ test("firmOf: the firm, its taxes and ZUS, the firm account and the KSeF keys, e
   expect(firm["Adres do korespondencji"]!.value).toBe("Skrytka 5, 00-000 Miasto");
   expect(firm["Działa od"]!.value).toBe("2026-02-02");
   expect(firm.Telefon).toBeUndefined();
-  const tax = at("Podatki i ZUS");
+  const tax = at("Podatki");
   expect(tax["Forma opodatkowania (2026)"]!.value).toContain("ryczałt");
   expect(tax["Ustawienia VAT w biurze"]!.value).toBe("zwolniony; metoda memoriałowa");
   expect(tax["Urząd skarbowy"]!.value).toBe("Urząd Skarbowy w Bolesławcu, kod 0202");
   expect(tax["Mikrorachunek podatkowy"]).toMatchObject({ value: iban(ACC), copy: ACC });
   expect(tax["Rachunek składek ZUS (NRS)"]!.copy).toBe(ZUS);
-  expect(at("Konto firmowe")["Z ostatniej faktury"]!.copy).toBe(FIRM);
+  expect(at("Konto")["Z ostatniej faktury"]!.copy).toBe(FIRM);
   expect(at("KSeF")["Klucz do odczytu"]!.value).toBe("jest, ważny do 2027-12-10");
   expect(at("KSeF")["Wysyłka faktur"]!.value).toBe("do prawdziwego KSeF");
   expect(f.warnings).toEqual(["2026: inny"]);
@@ -59,7 +59,7 @@ test("firmOf: the firm, its taxes and ZUS, the firm account and the KSeF keys, e
 test("firmOf: little known: rows left out, the old form, no key, and company.json missing, broken or with another NIP warns", () => {
   const cfg = mkdtempSync(join(tmpdir(), "ks-firm-"));
   const bare = firmOf({ snapshot: cfg, account: {}, settings: {} }, cfg, "2026-12-10" as any);
-  expect(bare.sections.map((x) => x.title)).toEqual(["Podatki i ZUS", "KSeF"]);
+  expect(bare.sections.map((x) => x.title)).toEqual(["Podatki", "KSeF"]);
   expect(bare.sections[0]!.rows[0]!.value).toContain("skala");
   expect(bare.sections[1]!.rows.map((r) => r.value)).toEqual(["wyłączona (tylko serwer testowy)", "brak (ksiegowosc ksef read-key)"]);
   expect(bare.warnings).toEqual(["Brak company.json: faktury do KSeF nie mają jeszcze sprzedawcy."]);

@@ -32,7 +32,7 @@ export function watchJpk(x: JpkWatch, every = 15 * 60_000): Promise<void> {
 /** The note of a file that came: on the PC now, and first in the day's note for the phone. */
 export function tellJpk(x: { note: string; today: () => IsoDate; notify: (title: string, body: string) => void }): (period: string, m: JpkMail) => void {
   return (period, m) => {
-    const title = "Księgowość: do zrobienia", day = x.today(), old = readNote(x.note), now = old?.day === day ? old : null;
+    const title = "Księgowość", day = x.today(), old = readNote(x.note), now = old?.day === day ? old : null;
     const line = `JPK ${period}: plik z biura przyszedł i jest pobrany (${m.file.file}). Wyślij go: aplikacja > Terminy`;
     saveNote(x.note, { title, body: [line, ...(now ? [now.body] : [])].join("\n"), urgent: !!now?.urgent,
       ...(now?.actions ? { actions: now.actions } : {}) }, day);

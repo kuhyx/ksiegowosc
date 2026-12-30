@@ -41,24 +41,13 @@ class BankLink {
   /// The one line on Start.
   String get line {
     if (linked) {
-      return 'Bank $bank: połączenie wygasa za $daysLeft '
-          '${daysLeft == 1 ? 'dzień' : 'dni'}';
+      return '$bank: $daysLeft ${daysLeft == 1 ? 'dzień' : 'dni'}';
     }
-    return until == null
-        ? 'Bank $bank: nie połączony'
-        : 'Bank $bank: połączenie wygasło $until';
+    return until == null ? '$bank: odłączony' : '$bank: wygasł $until';
   }
 
-  /// What the bank's page will want, in a few words.
-  String get how {
-    if (!ready) {
-      return 'Ten bank połącz raz na komputerze: ksiegowosc bank link $bank. '
-          'Potem odnowisz połączenie tutaj.';
-    }
-    return 'Zaloguj się na stronie banku i potwierdź w jego aplikacji. '
-        'Niektóre banki proszą tam o kod (bez powiadomienia): pokaże go '
-        'aplikacja, w której masz to konto.';
-  }
+  /// What the renewal needs: the command for the PC, or the bank's code.
+  String get how => ready ? '$bank · kod' : 'ksiegowosc bank link $bank';
 }
 
 const _channel = MethodChannel('ksiegowosc/open');

@@ -13,7 +13,7 @@ html = html.replace(
     '<meta name="description" content="Podatki, ZUS i terminy jednoosobowej firmy. Dane zostają w Twojej przeglądarce.">\n'
     '<link rel="stylesheet" href="ui.css">\n<link rel="stylesheet" href="site.css">\n<script type="module" src="server.js"></script>\n</head>',
 )
-html = html.replace("<body>", '<body>\n<div id="bar"><small>Dane tylko w tej przeglądarce</small></div>\n<div id="app"></div>')
+html = html.replace("<body>", '<body>\n<div id="bar"><small>🔒 Lokalnie</small></div>\n<div id="app"></div>')
 page.write_text(html)
 
 # The data bar above the app: Flutter draws into #app instead of the whole page.

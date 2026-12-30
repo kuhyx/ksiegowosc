@@ -37,14 +37,14 @@ void main() {
   test(
     'the line: never linked, ended, ending; shown only when it needs you',
     () {
-      expect(link({}).line, 'Bank ExampleBank: nie połączony');
+      expect(link({}).line, 'ExampleBank: odłączony');
       expect(
         link({'until': '2026-12-01'}).line,
-        'Bank ExampleBank: połączenie wygasło 2026-12-01',
+        'ExampleBank: wygasł 2026-12-01',
       );
       final one = link({'linked': true, 'daysLeft': 1, 'until': '2026-12-11'});
-      expect(one.line, 'Bank ExampleBank: połączenie wygasa za 1 dzień');
-      expect(link({'linked': true, 'daysLeft': 9}).line, endsWith('za 9 dni'));
+      expect(one.line, 'ExampleBank: 1 dzień');
+      expect(link({'linked': true, 'daysLeft': 9}).line, endsWith(': 9 dni'));
       expect(one.needsYou, isTrue);
       expect(link({'linked': true, 'daysLeft': 15}).needsYou, isFalse);
       expect(link({'linked': true}).needsYou, isTrue);
@@ -55,8 +55,8 @@ void main() {
 
   test('the hint: some banks ask for a code, some for a yes in their app; '
       'first time on the PC', () {
-    expect(link({}).how, contains('Niektóre banki proszą tam o kod'));
-    expect(link({'bank': 'mBank'}).how, contains('potwierdź w jego aplikacji'));
+    expect(link({}).how, 'ExampleBank · kod');
+    expect(link({'bank': 'mBank'}).how, 'mBank · kod');
     expect(
       link({'ready': false}).how,
       contains('ksiegowosc bank link ExampleBank'),
@@ -95,40 +95,28 @@ void main() {
     t,
   ) async {
     final s = await start(t, 'ended');
-    expect(
-      find.text('Bank ExampleBank: połączenie wygasło 2026-12-01'),
-      findsOneWidget,
-    );
+    expect(find.text('ExampleBank: wygasł 2026-12-01'), findsOneWidget);
     await t.tap(find.text('Połącz'));
     await t.pumpAndSettle();
-    expect(
-      find.textContaining('Niektóre banki proszą tam o kod'),
-      findsOneWidget,
-    );
-    await t.tap(find.text('Otwórz stronę banku'));
+    expect(find.text('ExampleBank · kod'), findsOneWidget);
+    await t.tap(find.text('Bank'));
     await t.pumpAndSettle();
     expect(opened, ['https://bank.example/login']);
     expect(s.posts['/api/bank/link'], <String, Object?>{});
-    expect(
-      find.text('Strona banku otwarta. Po zalogowaniu wróć tutaj.'),
-      findsOneWidget,
-    );
+    expect(find.text('Wróć!'), findsOneWidget);
     answer = false;
-    await t.tap(find.text('Otwórz stronę banku'));
+    await t.tap(find.text('Bank'));
     await t.pumpAndSettle();
-    expect(
-      find.text('Otwórz ten adres w przeglądarce: https://bank.example/login'),
-      findsOneWidget,
-    );
+    expect(find.text('Otwórz: https://bank.example/login'), findsOneWidget);
   });
 
   testWidgets('Start: the server refuses the start', (t) async {
     await start(t, 'ended', 409);
     await t.tap(find.text('Połącz'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Otwórz stronę banku'));
+    await t.tap(find.text('Bank'));
     await t.pumpAndSettle();
-    expect(find.text('Nie udało się zacząć (błąd 409).'), findsOneWidget);
+    expect(find.text('Błąd 409'), findsOneWidget);
   });
 
   testWidgets('Start: a bank never linked on the PC: the hint, no key', (
@@ -137,8 +125,8 @@ void main() {
     await start(t, 'new');
     await t.tap(find.text('Połącz'));
     await t.pumpAndSettle();
-    expect(find.textContaining('raz na komputerze'), findsOneWidget);
-    expect(find.text('Otwórz stronę banku'), findsNothing);
+    expect(find.textContaining('ksiegowosc bank link'), findsOneWidget);
+    expect(find.text('Bank'), findsNothing);
   });
 
   testWidgets('Start: a link with time left, or a failure, shows no line', (
@@ -155,9 +143,9 @@ void main() {
     await start(t, 'ended');
     await t.tap(find.text('Połącz'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Otwórz stronę banku'));
-    Navigator.of(t.element(find.text('Otwórz stronę banku'))).pop();
+    await t.tap(find.text('Bank'));
+    Navigator.of(t.element(find.text('Bank'))).pop();
     await t.pumpAndSettle();
-    expect(find.textContaining('Strona banku otwarta'), findsNothing);
+    expect(find.textContaining('Wróć!'), findsNothing);
   });
 }

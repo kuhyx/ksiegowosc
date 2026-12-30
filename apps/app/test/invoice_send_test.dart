@@ -112,9 +112,9 @@ Future<void> show(WidgetTester t, Api a, {BookDoc? from}) async {
 }
 
 Future<void> send(WidgetTester t, String yes) async {
-  await t.tap(find.text('Wyślij do KSeF'));
+  await t.tap(find.text('Wyślij'));
   await t.pumpAndSettle();
-  await t.tap(find.text(yes));
+  await t.tap(find.text(yes).last);
   await t.pumpAndSettle();
 }
 
@@ -150,10 +150,10 @@ void main() {
   testWidgets('test host: the card, the preview, a trial send', (t) async {
     final sent = <Object?>[];
     await show(t, api(sent: sent));
-    expect(find.text('KSeF: tylko serwer testowy'), findsOneWidget);
+    expect(find.text('Testowy'), findsOneWidget);
     expect(find.textContaining('go-live ksef'), findsOneWidget);
 
-    await t.tap(find.text('Podgląd PDF'));
+    await t.tap(find.text('Podgląd'));
     await t.pumpAndSettle();
     expect(find.byType(Image), findsOneWidget);
     await t.pageBack();
@@ -161,7 +161,7 @@ void main() {
 
     await send(t, 'Anuluj');
     expect(sent, isEmpty);
-    await send(t, 'Wyślij próbę');
+    await send(t, 'Próbuj');
     expect(sent.single, {
       'from': '1/11/2026',
       'issued': '2026-12-10',
@@ -173,7 +173,7 @@ void main() {
     });
     expect(
       find.text(
-        'Próba na serwerze testowym: faktura 1/12/2026, numer KSeF K-1.',
+        'Próba: 1/12/2026 · KSeF K-1',
       ),
       findsOneWidget,
     );
@@ -183,14 +183,14 @@ void main() {
 
   testWidgets('the real KSeF: the warning, a real send with no PDF', (t) async {
     await show(t, api(live: true, pdf: false));
-    expect(find.text('KSeF: PRAWDZIWY (od 2027-01-02)'), findsOneWidget);
+    expect(find.text('PRAWDZIWY · 2027-01-02'), findsOneWidget);
     expect(find.textContaining('go-live off ksef'), findsOneWidget);
-    await send(t, 'Tak, wyślij naprawdę');
+    await send(t, 'Wyślij');
     expect(
-      find.textContaining('Wysłano do KSeF: faktura 1/12/2026'),
+      find.textContaining('Wysłano: 1/12/2026'),
       findsOneWidget,
     );
-    expect(find.textContaining('PDF się nie zrobił'), findsOneWidget);
+    expect(find.textContaining('Brak: PDF'), findsOneWidget);
   });
 
   testWidgets('unknown state: asks as for the real one; errors shown', (
@@ -198,18 +198,18 @@ void main() {
   ) async {
     await show(t, api(live: null, sendFails: true, previewFails: true));
     expect(
-      find.text('KSeF: nie wiem, który (brak połączenia)'),
+      find.text('Nieznany'),
       findsOneWidget,
     );
 
-    await t.tap(find.text('Podgląd PDF'));
+    await t.tap(find.text('Podgląd'));
     await t.pumpAndSettle();
     expect(find.textContaining('Brak Chromium.'), findsOneWidget);
     await t.pageBack();
     await t.pumpAndSettle();
 
-    await send(t, 'Tak, wyślij naprawdę');
-    expect(find.textContaining('Nie wysłano:'), findsOneWidget);
+    await send(t, 'Wyślij');
+    expect(find.textContaining('Niewysłane:'), findsOneWidget);
     expect(find.textContaining('KSeF odrzucił.'), findsOneWidget);
   });
 
@@ -217,13 +217,13 @@ void main() {
     t,
   ) async {
     FilledButton key() => t.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Wyślij do KSeF'),
+      find.widgetWithText(FilledButton, 'Wyślij'),
     );
     await show(t, api());
     for (final (field, bad) in [
       ('Ilość', '0'),
-      ('Nazwa produktu', ' '),
-      ('Data wystawienia', 'x'),
+      ('Nazwa', ' '),
+      ('Wystawiona', 'x'),
     ]) {
       final f = find.widgetWithText(TextField, field);
       final was = t.widget<TextField>(f).controller!.text;

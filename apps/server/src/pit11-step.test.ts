@@ -7,8 +7,8 @@ import { EUS, pit11Route, pit11Step } from "./pit11-step";
 test("the PIT-11 step: none without another payer; to do with the e-Urząd key; done once read", () => {
   expect(pit11Step({ pit11From: {} } as any, 2026)).toBeNull();
   const todo = pit11Step({ pit11From: { 2026: "Firma X" } } as any, 2026)!;
-  expect([todo.state, todo.due, todo.links]).toEqual(["todo", "2027-03-01", [{ label: "Otwórz e-Urząd Skarbowy", url: EUS }]]);
-  expect(todo.action).toEqual({ label: "Pobierz z e-Urzędu", path: "/api/year-end/pit11", browse: { url: EUS, prefix: "PIT-11" } });
+  expect([todo.state, todo.due, todo.links]).toEqual(["todo", "2027-03-01", [{ label: "e-Urząd", url: EUS }]]);
+  expect(todo.action).toEqual({ label: "Pobierz", path: "/api/year-end/pit11", browse: { url: EUS, prefix: "PIT-11" } });
   expect(todo.lines[1]).toContain("Twój e-PIT > Dokumenty");
   const done = pit11Step({ pit11From: { 2026: "Firma X" }, jobs: { 2026: [{ payer: "Firma X", pay: "1.00", advance: "0.00" }] } } as any, 2026)!;
   expect([done.state, done.action, done.lines]).toEqual(["done", undefined,

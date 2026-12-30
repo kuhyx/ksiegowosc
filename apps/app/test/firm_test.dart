@@ -59,7 +59,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    expect(find.text('Moja firma'), findsOne);
+    expect(find.widgetWithText(AppBar, 'Firma'), findsOne);
     expect(
       find.text('NIP w company.json różni się od NIP w biurze.'),
       findsOne,

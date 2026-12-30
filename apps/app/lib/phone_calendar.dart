@@ -44,9 +44,9 @@ int _minutes(DueRow r) => switch (r.kind) {
 /// at once, so a duty that does needs its steps here.
 List<HandedStep> _steps(DueRow r) => switch (r.kind) {
   'PIT-28' || 'PIT-36' || 'PIT-36L' when r.waits == null => const [
-    HandedStep('Początek i przychody, zapisz zmiany', 15),
-    HandedStep('Zaliczki i odliczenia, zapisz zmiany', 15),
-    HandedStep('Sprawdź i wyślij', 15),
+    HandedStep('Przychody', 15),
+    HandedStep('Zaliczki', 15),
+    HandedStep('Wyślij', 15),
   ],
   _ => const [],
 };
@@ -55,14 +55,11 @@ List<HandedStep> _steps(DueRow r) => switch (r.kind) {
 /// starts with "Czeka na".
 String _dueText(DueRow r) => switch (r.waits) {
   final what? =>
-    'Czeka na $what. Teraz nic nie musisz robić.\n'
-        'Gdy przyjdzie, zrób to do ${r.date}: '
-        'Aplikacja > Terminy, dotknij tej pozycji.',
+    'Czeka na $what.\n'
+        'Termin: ${r.date}. → Terminy',
   null =>
     '${pl(r.what)}\n${_takes(_minutes(r))}\n'
-        '${_firstText(r)}Termin: ${r.date}. '
-        'Plik, strona i przelew: '
-        'Aplikacja > Terminy, dotknij tej pozycji.',
+        '${_firstText(r)}Termin: ${r.date}. → Terminy',
 };
 
 /// The first day on which you can do [r]: a month's duty once that month is
@@ -143,7 +140,7 @@ Map<String, CalendarEvent> calendarEvents(DueList due, Steps? plan) => {
           s.when!,
           if (s.minutes case final minutes?) _takes(minutes),
           ...s.lines,
-          'Aplikacja > Kontrola.',
+          '→ Kontrola',
         ].join('\n'),
       ),
 };

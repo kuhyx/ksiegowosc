@@ -31,7 +31,7 @@ async function connect(ws: string, onEvent?: (e: any) => void): Promise<{ send: 
     else waiting.get(j.id)?.(j);
   };
   sock.onclose = () => {
-    for (const w of waiting.values()) w({ error: { message: "Chromium zamknięty" } });
+    for (const w of waiting.values()) w({ error: { message: "✕ Chromium" } });
     waiting.clear();
   };
   let id = 0;

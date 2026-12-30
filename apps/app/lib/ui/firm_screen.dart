@@ -15,7 +15,7 @@ class FirmScreen extends StatelessWidget {
   const new({
     required this.firm,
     required this.onSignedOut,
-    this.title = 'Moja firma',
+    this.title = 'Firma',
     this.actions = const [],
     super.key,
   });

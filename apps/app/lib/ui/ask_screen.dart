@@ -6,6 +6,7 @@ import 'package:ksiegowosc_app/legal/base.dart';
 import 'package:ksiegowosc_app/outbox.dart';
 import 'package:ksiegowosc_app/phone/ask.dart';
 import 'package:ksiegowosc_app/screens.dart';
+import 'package:ksiegowosc_app/ui/official_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phone_claude/phone_claude.dart';
 
@@ -124,10 +125,7 @@ class _AskScreenState extends State<AskScreen> {
     } on ApiException catch (e) {
       if (!mounted) return;
       if (e.signedOut) return widget.onSignedOut();
-      setState(
-        () =>
-            _error = e.status == 503 ? 'Agent jest wyłączony: $e' : 'Błąd: $e',
-      );
+      setState(() => _error = e.status == 503 ? 'Wyłączony: $e' : 'Błąd: $e');
     } finally {
       if (mounted) {
         setState(() {
@@ -142,10 +140,10 @@ class _AskScreenState extends State<AskScreen> {
     if (!mounted) return;
     setState(
       () => _state = switch (s.state) {
-        'queued' => 'Telefon: czekam w kolejce…',
-        'loading_model' => 'Telefon: wczytuję mały model…',
-        _ when s.engine == 'local' => 'Odpowiada mały model na telefonie…',
-        _ => 'Odpowiada Claude na telefonie…',
+        'queued' => 'Kolejka…',
+        'loading_model' => 'Wczytuję…',
+        _ when s.engine == 'local' => 'Telefon…',
+        _ => 'Claude…',
       },
     );
   }
@@ -158,7 +156,7 @@ class _AskScreenState extends State<AskScreen> {
         title: const Text('Zapytaj'),
         actions: [
           IconButton(
-            tooltip: 'Nowa rozmowa',
+            tooltip: 'Wyczyść',
             onPressed: _busy ? null : () => setState(_turns.clear),
             icon: const Icon(Icons.delete_sweep),
           ),
@@ -173,16 +171,21 @@ class _AskScreenState extends State<AskScreen> {
                 child: ListView(
                   padding: const EdgeInsets.all(AppSpacing.md),
                   children: [
-                    if (_turns.isEmpty)
+                    if (_turns.isEmpty) ...[
                       const EmptyState(
                         icon: Icons.gavel,
-                        title: 'Doradca podatkowy',
-                        message:
-                            'Zapytaj o podatki, ZUS, faktury lub terminy. '
-                            'Każda odpowiedź podaje przepis: artykuł, ustawę '
-                            'i Dz.U. Napisz „sprawdź mnie”, a agent sprawdzi '
-                            'Twoje księgi.',
+                        title: 'Doradca',
+                        message: '',
                       ),
+                      // Asks the agent to check your books.
+                      Center(
+                        child: OutlinedButton.icon(
+                          icon: const Icon(Icons.fact_check),
+                          label: const Text('Kontrola'),
+                          onPressed: () => _q.text = 'sprawdź mnie',
+                        ),
+                      ),
+                    ],
                     for (final turn in _turns) ...[
                       Align(
                         alignment: Alignment.centerRight,
@@ -201,14 +204,11 @@ class _AskScreenState extends State<AskScreen> {
                             if (turn.by != AnsweredBy.desktop) ...[
                               AnsweredByLabel(turn.by, languageCode: 'pl'),
                               Text(turn.note, style: t.bodySmall),
-                              Text(
-                                'Księgi sprawdza tylko komputer.',
-                                style: t.bodySmall,
-                              ),
+                              Text('✗ księgi', style: t.bodySmall),
                             ],
                             if (turn.tools.isNotEmpty)
                               Text(
-                                'Źródła sprawdzone: ${turn.tools.join('; ')}',
+                                'Źródła: ${turn.tools.join('; ')}',
                                 style: t.bodySmall,
                               ),
                           ],
@@ -225,11 +225,7 @@ class _AskScreenState extends State<AskScreen> {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               SelectableText(w.title),
-                              Text(
-                                'Czeka na komputer: odpowiedź przyjdzie tu '
-                                'sama.',
-                                style: t.bodySmall,
-                              ),
+                              const HowChips([(Icons.computer, 'Czeka…')]),
                             ],
                           ),
                         ),
@@ -255,7 +251,7 @@ class _AskScreenState extends State<AskScreen> {
                         maxLines: 5,
                         maxLength: 4000,
                         decoration: const InputDecoration(
-                          hintText: 'Np. czy muszę wysłać ZAW-NR?',
+                          hintText: 'Pytanie',
                           counterText: '',
                         ),
                         onSubmitted: (_) => _send(),

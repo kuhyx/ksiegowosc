@@ -8,7 +8,7 @@ const FORM = { date: "2026-01-26", pkd: "62.20.B", others: [], adeAsked: true, a
 test("with no key, the public search's address marks the step done and says from when", () => {
   const s = adeStep({ key: false, form: FORM, publicAde: { at: "2026-12-05", ade: "AE:PL-1" } });
   expect(s.state).toBe("done");
-  expect(s.copies).toEqual([{ label: "Adres do e-Doręczeń", value: "AE:PL-1" }]);
+  expect(s.copies).toEqual([{ label: "Adres", value: "AE:PL-1" }]);
   expect(s.lines[0]).toStartWith("Wyszukiwarka firm CEIDG (5 grudnia 2026) pokazuje Twój adres do e-Doręczeń: AE:PL-1.");
 });
 
@@ -22,7 +22,7 @@ test("the public search with no address, or not answering, stays a line to check
   expect(none.state).toBe("info");
   expect(none.lines[0]).toBe("Wyszukiwarka firm CEIDG (5 grudnia 2026) nie pokazuje adresu do e-Doręczeń. Sprawdź tam sam albo na edoreczenia.gov.pl.");
   expect(none.lines[1]).toContain("(powiadomienia na Twój e-mail)");
-  expect(none.links!.map((l) => l.label)).toContain("Sprawdź w wyszukiwarce CEIDG");
+  expect(none.links!.map((l) => l.label)).toContain("Wyszukiwarka");
   const down = adeStep({ key: false, form: FORM, publicAde: { at: "2026-12-05", error: "przerwa serwisowa w CEIDG" } });
   expect(down.lines[0]).toBe("Wyszukiwarka firm CEIDG (5 grudnia 2026): przerwa serwisowa w CEIDG. Aplikacja zapyta znowu za godzinę.");
   expect(down.action!.path).toBe("/api/year-end/ceidg-key");
@@ -65,9 +65,9 @@ test("Sprawdź skrzynkę: the key, then the link to mObywatel while it waits, th
   const gmail = { at: "2026-12-05", ade: "AE:PL-9", created: "2026-02-02", active: "2026-02-10" };
   const box = { at: "2026-12-10", ade: "AE:PL-9", letters: [] };
   const at = (check: any) => adeStep({ key: false, form: FORM, mailAde: gmail, box, check, today: "2026-12-05" });
-  expect(at(null).action).toEqual({ label: "Sprawdź skrzynkę (potwierdzisz w mObywatelu)", path: "/api/year-end/ade/check" });
+  expect(at(null).action).toEqual({ label: "Sprawdź", path: "/api/year-end/ade/check" });
   const wait = at({ at: "t", state: "waiting", link: "mobywatel://app/q", sent: true });
-  expect(wait.links![0]).toEqual({ label: "Zaloguj w mObywatelu", url: "mobywatel://app/q" });
+  expect(wait.links![0]).toEqual({ label: "mObywatel", url: "mobywatel://app/q" });
   expect(wait.lines[2]).toBe("Potwierdź logowanie w mObywatelu w 5 minut: telefon już go pokazuje, potem „Udostępnij dane”.");
   expect(at({ at: "t", state: "waiting", link: "m://" }).lines[2]).toContain("na telefonie dotknij „Zaloguj w mObywatelu”");
   expect(at({ at: "t", state: "reading" }).lines.slice(2)).toEqual(["Czytam skrzynkę… Odśwież za minutę."]);

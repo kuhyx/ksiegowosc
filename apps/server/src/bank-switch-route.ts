@@ -36,25 +36,25 @@ export const nrbSpaced = (n: string) => `${n.slice(0, 2)} ${n.slice(2).replace(/
 export function bankSwitchOf(x: Facts, note: string, o: BankGuideFacts = {}): Steps {
   const done = switchSteps(x).map((s) => s.done), acc = x.account ? nrbSpaced(x.account) : "";
   const st = (i: number): Step["state"] => (done[i] ? "done" : "todo");
-  const accCopy = acc ? [{ label: "Numer konta", value: acc }] : [];
+  const accCopy = acc ? [{ label: "Konto", value: acc }] : [];
   const first = acc ? [] : ["Najpierw krok 1: konto i jego numer."];
   const steps: Step[] = [
     {
-      title: "Konto firmowe w mBanku", state: st(0), ...(done[0] || !o.ryczaltFrom ? {} : { from: o.ryczaltFrom }),
+      title: "Konto", state: st(0), ...(done[0] || !o.ryczaltFrom ? {} : { from: o.ryczaltFrom }),
       lines: done[0] ? [`Twoje konto: ${acc} (${x.bankName}).`] : [
         ...(o.ryczaltFrom ? [`Załóż je, gdy firma jest już na ryczałcie (od ${plDate(o.ryczaltFrom)}, po oświadczeniu w CEIDG): wniosek pyta o formę opodatkowania i księgi, więc potem nic nie zmieniasz.`] : []),
         "Jeśli masz już prywatne konto w mBanku, zrobisz wszystko online, w ok. 15 minut: wniosek, logowanie, umowa.",
         "Wybierz mBiznes konto Standard. mBiznes Start po roku samo staje się kontem Komfort za 25 zł miesięcznie.",
         "Gdy masz numer konta (26 cyfr), wpisz go tutaj: aplikacja sprawdzi go i poprowadzi dalej.",
-        "„Krok po kroku” pokazuje każdy ekran.",
+        "„Instrukcja” pokazuje każdy ekran.",
       ],
-      links: [{ label: "Wniosek o konto firmowe (mBank)", url: MBANK_FORM }, { label: "mBiznes konto Standard: opis i cennik", url: MBANK }],
+      links: [{ label: "Wniosek", url: MBANK_FORM }, { label: "Cennik", url: MBANK }],
       ...(done[0] ? {} : { guide: mbankGuide(o) }),
-      action: { label: done[0] ? "Zmień numer konta" : "Wpisz numer nowego konta", path: "/api/bank-switch",
-        input: { label: "Numer nowego konta (26 cyfr)", hint: "61 1140 2004 …" } },
+      action: { label: done[0] ? "Zmień" : "Wpisz", path: "/api/bank-switch",
+        input: { label: "Konto", hint: "61 1140 2004 …" } },
     },
     {
-      title: "Konto w CEIDG (biała lista VAT)", state: st(1), copies: accCopy, links: [{ label: "Zmień dane w CEIDG", url: CEIDG_CHANGE }],
+      title: "CEIDG", state: st(1), copies: accCopy, links: [{ label: "CEIDG", url: CEIDG_CHANGE }],
       ...(done[1] ? {} : { guide: ceidgAccountGuide(x.account, o.today) }),
       lines: [...first,
         "biznes.gov.pl > Zmień dane firmy w CEIDG > pole 22.1 „Rachunek firmowy” > dodaj nowy numer, w ciągu 7 dni od otwarcia.",
@@ -63,21 +63,21 @@ export function bankSwitchOf(x: Facts, note: string, o: BankGuideFacts = {}): St
         ...(done[1] ? ["Biała lista już pokazuje to konto."] : [])],
     },
     {
-      title: "Klient zna nowe konto", state: st(2), ...(acc ? { copies: [{ label: "Wiadomość do klienta (po angielsku)", value: note }] } : {}),
+      title: "Klient", state: st(2), ...(acc ? { copies: [{ label: "Wiadomość", value: note }] } : {}),
       lines: done[2] ? [`Wysłane (${x.clientTold}). Kolejne faktury podają nowe konto.`] : [...first,
         "Wyślij klientowi gotową wiadomość (kopiuj): nowy IBAN, bank i SWIFT. Potem dotknij „Wysłałem”."],
       ...(done[2] ? {} : { guide: clientGuide(acc) }),
       ...(acc && !done[2] ? { action: { label: "Wysłałem", path: "/api/bank-switch/told" } } : {}),
     },
     {
-      title: `Aplikacja czyta ${x.bankName ?? "nowy bank"}`, state: st(3),
+      title: x.bankName ? `Odczyt: ${x.bankName}` : "Odczyt", state: st(3),
       lines: done[3] ? ["Połączone: saldo i wpłaty przychodzą z nowego konta."] : [...first,
         "Raz, na komputerze: połącz nowe konto w trybie tylko do odczytu (PSD2). Zaloguj się do mBanku, gdy otworzy się strona."],
       ...(done[3] ? {} : { guide: linkGuide() }),
-      ...(acc && !done[3] ? { copies: [{ label: "Polecenie na komputerze", value: LINK_CMD }] } : {}),
+      ...(acc && !done[3] ? { copies: [{ label: "Polecenie", value: LINK_CMD }] } : {}),
     },
     {
-      title: "Faktury z nowym kontem (Biuro)", state: st(4), copies: accCopy, links: [{ label: "Otwórz biuro", url: PROVIDER.app }],
+      title: "Faktury", state: st(4), copies: accCopy, links: [{ label: "Biuro", url: PROVIDER.app }],
       lines: [...first,
         `Biuro > ${BANK_MENU.web} > „${BANK_MENU.add}”, potem „${BANK_MENU.setDefault}”.`,
         `W aplikacji biura na telefonie: ${BANK_MENU.profile} > ${BANK_MENU.settings} > ${BANK_MENU.row} > ${BANK_MENU.add}.`,
@@ -87,7 +87,7 @@ export function bankSwitchOf(x: Facts, note: string, o: BankGuideFacts = {}): St
       ...(done[4] ? {} : { guide: invoiceAccountGuide(acc, x.lastInvoice, o) }),
     },
     {
-      title: "Stare konto biura", state: "info",
+      title: "Zamknięcie", state: "info",
       lines: ["Od teraz płać ZUS i podatki z nowego konta.",
         "Jeśli konto biura działa tylko przy płatnym planie, przestanie działać razem z nim. "
           + "Zamknij je na końcu, gdy odejdziesz z biura, po przelaniu z niego reszty pieniędzy."],
@@ -95,7 +95,7 @@ export function bankSwitchOf(x: Facts, note: string, o: BankGuideFacts = {}): St
   ];
   const n = done.filter(Boolean).length;
   return {
-    title: "Zmiana konta firmowego",
+    title: "Przenosiny",
     intro: n === done.length ? "Gotowe: faktury podają nowe konto. Zostało tylko zamknąć stare, gdy odejdziesz z biura."
       : `Przenosiny pieniędzy firmy na Twoje konto w mBanku: zrobione ${n} z ${done.length}. Aplikacja sprawdza każdy krok sama.`,
     steps, warnings: [], source: "company.json, wykaz podatników VAT, połączenie z bankiem, najnowsza faktura z biura",

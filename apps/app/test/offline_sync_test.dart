@@ -279,8 +279,8 @@ void main() {
       await box.add(OutKind.ask, 'Czy?', {'q': 'Czy?'});
       await box.add(OutKind.invoice, 'Faktura', {'draft': <String, Object?>{}});
       expect(await flush(api), [
-        'Wysłano na komputer: a (2).pdf',
-        'Agent odpowiedział na pytanie: „Czy?”',
+        'Wysłano: a (2).pdf',
+        'Odpowiedź: „Czy?”',
       ]);
       final left = await box.items();
       expect([for (final i in left) i.kind], [OutKind.answer, OutKind.invoice]);
@@ -329,12 +329,12 @@ void main() {
       pc.all = true;
       final r = await sendOrKeep(api, 'y.pdf', Uint8List(1));
       expect(r.saved, isNull);
-      expect(r.waits, contains('y.pdf czeka na telefonie'));
+      expect(r.waits, contains('Czeka: y.pdf'));
       expect(api.outbox!.count.value, 1);
       expect(await keepQuestion(api, 'q'), isTrue);
       expect(
         await keepInvoice(api, {'name': 'Usługa'}, const ApiException(0, '')),
-        contains('Faktura czeka na telefonie'),
+        contains('Niewysłane:'),
       );
       expect(await keepInvoice(api, {}, const ApiException(500, '')), isNull);
       expect(await keepInvoice(api, {}, StateError('x')), isNull);

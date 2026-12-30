@@ -21,12 +21,12 @@ Future<String?> sendFile(Api api, FilePicker picker) async {
     final p = await picker.pick();
     if (p == null) return null;
     if (p.bytes.length > maxUpload) {
-      return 'Plik ma ponad 20 MB, więc go nie wysłano.';
+      return 'Odrzucono: >20 MB';
     }
     final r = await sendOrKeep(api, p.name, p.bytes);
-    return r.saved == null ? r.waits : 'Zapisano na komputerze jako ${r.saved}';
+    return r.saved == null ? r.waits : 'Zapisano: ${r.saved}';
   } on Object catch (e) {
-    return 'Nie wysłano: $e';
+    return 'Niewysłane: $e';
   }
 }
 
@@ -70,12 +70,12 @@ class _FilesScreenState extends State<FilesScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Dokumenty firmy')),
+    appBar: AppBar(title: const Text('Dokumenty')),
     floatingActionButton: _picker.supported
         ? FloatingActionButton.extended(
             onPressed: _send,
             icon: const Icon(Icons.upload_file),
-            label: const Text('Wyślij plik'),
+            label: const Text('Wyślij'),
           )
         : null,
     body: Loader<List<FirmFile>>(
@@ -83,13 +83,7 @@ class _FilesScreenState extends State<FilesScreen> {
       onSignedOut: widget.onSignedOut,
       builder: (context, files) => [
         if (files.isEmpty)
-          const EmptyState(
-            icon: Icons.folder_off,
-            title: 'Brak dokumentów',
-            message: siteApp
-                ? 'Na tej stronie własna firma nie ma plików.'
-                : 'Na komputerze nie ma jeszcze żadnego pliku firmy.',
-          ),
+          const EmptyState(icon: Icons.folder_off, title: 'Pusto', message: ''),
         // One folded card a folder, so the screen fits the phone; a folder
         // opens to its files (on its own when it is the only one).
         for (final label in {for (final f in files) f.label})
@@ -169,7 +163,7 @@ class _FileViewState extends State<FileView> {
     try {
       line = await _saver.save(widget.file, widget.api.bytes);
     } on Object catch (e) {
-      line = 'Nie zapisano: $e';
+      line = 'Niezapisane: $e';
     }
     if (!bars.mounted) return;
     showToast(bars, line);
@@ -223,13 +217,13 @@ class _FileViewState extends State<FileView> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               IconButton(
-                tooltip: 'Poprzednia strona',
+                tooltip: 'Poprzednia',
                 onPressed: _page > 1 ? () => setState(() => _page--) : null,
                 icon: const Icon(Icons.chevron_left),
               ),
               Text('Strona $_page z $pages'),
               IconButton(
-                tooltip: 'Następna strona',
+                tooltip: 'Następna',
                 onPressed: _page < pages ? () => setState(() => _page++) : null,
                 icon: const Icon(Icons.chevron_right),
               ),
@@ -252,17 +246,12 @@ class _FileViewState extends State<FileView> {
         ),
       );
     } else {
-      body = Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Text(
-            siteApp
-                ? 'Tego pliku ta strona nie pokaże: zapisz go ikoną u góry.'
-                : 'Tego rodzaju pliku aplikacja nie pokaże. Jest na '
-                      'komputerze, w folderze „${f.label}”.',
-            textAlign: TextAlign.center,
-          ),
-        ),
+      // Not to be shown here: the page only downloads it, the app says
+      // where it lies on the PC.
+      body = EmptyState(
+        icon: Icons.visibility_off,
+        title: siteApp ? 'Nieobsługiwany' : 'Folder: ${f.label}',
+        message: '',
       );
     }
     return Scaffold(
@@ -270,10 +259,13 @@ class _FileViewState extends State<FileView> {
         title: Text(f.base),
         actions: [
           if (_saver.supported)
-            IconButton(
-              tooltip: 'Zapisz plik',
-              onPressed: _save,
-              icon: const Icon(Icons.download),
+            AppTip(
+              word: 'Zapisz',
+              demo: AppDemo.download,
+              child: IconButton(
+                onPressed: _save,
+                icon: const Icon(Icons.download),
+              ),
             ),
         ],
       ),

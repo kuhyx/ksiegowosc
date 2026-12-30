@@ -11,23 +11,23 @@ import 'package:material_ui/material_ui.dart';
 List<Widget> firmSteps(Api api, VoidCallback onSignedOut) => [
   Builder(
     builder: (context) => IconButton(
-      tooltip: 'Koniec roku',
+      tooltip: 'Zamknięcie',
       icon: const Icon(Icons.event_available),
       onPressed: () =>
-          openSteps(context, api, '/api/year-end', 'Koniec roku', onSignedOut),
+          openSteps(context, api, '/api/year-end', 'Zamknięcie', onSignedOut),
     ),
   ),
   // The move to another bank is not part of the browser build.
   if (!siteApp)
     Builder(
       builder: (context) => IconButton(
-        tooltip: 'Zmiana konta firmowego',
+        tooltip: 'Przenosiny',
         icon: const Icon(Icons.account_balance),
         onPressed: () => openSteps(
           context,
           api,
           '/api/bank-switch',
-          'Zmiana konta firmowego',
+          'Przenosiny',
           onSignedOut,
         ),
       ),

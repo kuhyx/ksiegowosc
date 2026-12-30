@@ -75,16 +75,10 @@ void main() {
         PlatformException(code: code, message: message);
     expect(
       passkeyError(e('Google Password Manager', '[15] Flow has timed out.')),
-      startsWith('Czas minął.'),
+      '⏱ Ponów → 👆',
     );
-    expect(
-      passkeyError(e('TYPE_USER_CANCELED', 'x')),
-      startsWith('Przerwano.'),
-    );
-    expect(
-      passkeyError(e('TYPE_NO_CREDENTIAL', 'x')),
-      startsWith('Ten telefon nie ma passkeya'),
-    );
+    expect(passkeyError(e('TYPE_USER_CANCELED', 'x')), 'Przerwano');
+    expect(passkeyError(e('TYPE_NO_CREDENTIAL', 'x')), '✗ passkey');
     expect(
       passkeyError(e('wrong_type', 'not a passkey')),
       'Błąd: not a passkey',

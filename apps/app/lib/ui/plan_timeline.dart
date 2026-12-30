@@ -191,10 +191,16 @@ class _PlanTimelineState extends State<PlanTimeline> {
             ),
           )
         else
-          Text(
-            'Dotknij kroku: zobaczysz, co zrobić.',
-            textAlign: TextAlign.center,
-            style: t.bodySmall?.copyWith(color: c.onSurfaceVariant),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.touch_app, size: 18, color: c.onSurfaceVariant),
+              const SizedBox(width: AppSpacing.xs),
+              Text(
+                'Dotknij',
+                style: t.bodySmall?.copyWith(color: c.onSurfaceVariant),
+              ),
+            ],
           ),
       ],
     );

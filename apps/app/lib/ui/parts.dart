@@ -58,8 +58,8 @@ class PayPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final (String text, AppPillTone tone) = switch (state) {
       PayState.paid => ('ZAPŁACONO', AppPillTone.success),
-      PayState.open => ('DO ZAPŁATY', AppPillTone.warning),
-      PayState.late => ('PO TERMINIE', AppPillTone.danger),
+      PayState.open => ('NIEZAPŁACONE', AppPillTone.warning),
+      PayState.late => ('ZALEGŁE', AppPillTone.danger),
       PayState.unknown => ('', AppPillTone.info),
     };
     if (text.isEmpty) return const SizedBox.shrink();

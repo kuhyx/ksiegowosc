@@ -27,18 +27,9 @@ class KsefKey {
 
   /// The one line on Start.
   String get line {
-    final d = daysLeft!;
-    if (d < 0) return 'Klucz KSeF wygasł $expires';
-    if (d == 0) return 'Klucz KSeF wygasa dziś';
-    return 'Klucz KSeF wygasa za $d ${d == 1 ? 'dzień' : 'dni'}';
+    return daysLeft! < 0 ? 'KSeF ✗ $expires' : 'KSeF ≤ $expires';
   }
 
-  /// What to do, for the sheet behind "Jak?".
-  static const how =
-      'To klucz do odczytu faktur z KSeF (Sprawdź u źródła). Zrób nowy na '
-      'komputerze, w terminalu: ksiegowosc ksef read-key. Otworzy '
-      'Aplikację Podatnika KSeF: zaloguj się, wybierz Tokeny, potem Generuj '
-      'token, zaznacz tylko przeglądanie faktur i skopiuj token. Program sam '
-      'weźmie go ze schowka. Nowy klucz działa 90 dni; KSeF nie daje '
-      'dłuższego.';
+  /// The command for the sheet behind "Jak?"; it prints the clicks itself.
+  static const how = 'ksiegowosc ksef read-key';
 }

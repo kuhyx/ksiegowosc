@@ -18,10 +18,10 @@ void main() {
         for (final d in [14, 1, 0, -1]) key(d).line,
       ],
       [
-        'Klucz KSeF wygasa za 14 dni',
-        'Klucz KSeF wygasa za 1 dzień',
-        'Klucz KSeF wygasa dziś',
-        'Klucz KSeF wygasł 2027-03-10',
+        'KSeF ≤ 2027-03-10',
+        'KSeF ≤ 2027-03-10',
+        'KSeF ≤ 2027-03-10',
+        'KSeF ✗ 2027-03-10',
       ],
     );
     expect(key(3).needsYou, isTrue);
@@ -49,23 +49,22 @@ void main() {
     t,
   ) async {
     await start(t, 'ends');
-    expect(find.text('Klucz KSeF wygasa za 5 dni'), findsOne);
+    expect(find.text('KSeF ≤ 2027-03-10'), findsOne);
     await t.tap(find.text('Jak?'));
     await t.pumpAndSettle();
     expect(find.textContaining('ksiegowosc ksef read-key'), findsOne);
-    expect(find.textContaining('Nowy klucz działa 90 dni'), findsOne);
   });
 
   testWidgets('Start: an ended key shows its day', (t) async {
     await start(t, 'ended');
-    expect(find.text('Klucz KSeF wygasł 2027-03-10'), findsOne);
+    expect(find.text('KSeF ✗ 2027-03-10'), findsOne);
   });
 
   for (final mode in ['fine', 'fail']) {
     testWidgets('Start: no line while the key has time, or on a failure '
         '($mode)', (t) async {
       await start(t, mode);
-      expect(find.textContaining('Klucz KSeF'), findsNothing);
+      expect(find.textContaining('KSeF '), findsNothing);
       expect(find.text('Jak?'), findsNothing);
     });
   }

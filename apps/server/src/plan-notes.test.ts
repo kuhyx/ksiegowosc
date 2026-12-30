@@ -22,7 +22,7 @@ test("planLines: each timeline step from its first day till done, marked by its 
     st("Jeszcze nie", { from: "2027-02-15", when: "od 15.02" }),
     st("Zrobione", { state: "done" }),
     st("Spis z natury na 31 grudnia 2026", { from: "2026-12-31", due: "2027-01-05", when: "31.12–5.01" }),
-    st("Forma opodatkowania w 2027: ryczałt", { from: "2027-01-01", when: "1.01–22.02" }),
+    st("Forma w 2027", { from: "2027-01-01", when: "1.01–22.02" }),
   ], today);
   expect(lines).toEqual([
     "2027-01-01 Konto firmowe w banku (od 1.01): aplikacja > Kontrola",

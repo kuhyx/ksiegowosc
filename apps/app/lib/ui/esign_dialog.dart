@@ -1,23 +1,29 @@
 import 'package:design_system/design_system.dart';
 import 'package:ksiegowosc_app/esign.dart';
+import 'package:ksiegowosc_app/official.dart';
+import 'package:ksiegowosc_app/ui/official_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _free = 'podpis kwalifikowany, za darmo 5 w miesiącu';
-const _p1 =
-    '1. „Otwórz mObywatel”: aplikacja zapisze PLIK w Pobranych '
-    'i otworzy mObywatel.';
-const _p2 =
-    '2. W mObywatelu: Usługi > Podpisz dokument > Wybierz plik > '
-    'Pobrane > PLIK. Podpisz ($_free) i zapisz podpisany plik.';
-const _p3 =
-    '3. Wróć tutaj: „Wyślij podpisany PDF” i wybierz ten plik. Aplikacja '
-    'od razu wyśle go do biura z Twojego Gmaila i powie, czy poszedł.';
-const _w1 =
-    '1. „Otwórz podpis zaufany”: na moj.gov.pl dodaj PLIK '
-    '(Dokumenty firmy) i podpisz profilem zaufanym.';
-const _w2 =
-    '2. Pobierz podpisany PDF do Pobranych i wróć tutaj: „Sprawdź” '
-    'go znajdzie i od razu wyśle do biura z Twojego Gmaila.';
+/// The steps of a signature in mObywatel: the app saves the file to
+/// Downloads; there pick Usługi, Podpisz dokument, that file, sign and save;
+/// back here send it, and the app mails it to the office from your Gmail.
+/// 5 qualified signatures a month are free.
+List<List<How>> _inApp(String file) => [
+  [(Icons.download, file)],
+  [
+    (Icons.apps, 'Usługi'),
+    (Icons.draw, 'Podpisz'),
+    (Icons.folder, 'Pobrane'),
+    (Icons.money_off, '5/miesiąc'),
+  ],
+  [(Icons.send, 'Biuro'), (Icons.mail, 'Gmail')],
+];
+
+/// The same with podpis zaufany, on the PC.
+List<List<How>> _onWeb(String file) => [
+  [(Icons.upload_file, file), (Icons.public, 'moj.gov.pl')],
+  [(Icons.download, 'Pobrane'), (Icons.send, 'Biuro'), (Icons.mail, 'Gmail')],
+];
 
 /// What you chose in [showEsign].
 enum EsignChoice { open, send, check }
@@ -34,31 +40,38 @@ Future<EsignChoice?> showEsign(
   context: context,
   builder: (context) {
     void pick(EsignChoice c) => Navigator.of(context).pop(c);
-    final n = e.name;
-    final lines = phone ? const [_p1, _p2, _p3] : const [_w1, _w2];
+    final lines = phone ? _inApp(e.name) : _onWeb(e.name);
     return AlertDialog(
-      title: Text(phone ? 'Podpisz w mObywatelu' : 'Podpisz profilem zaufanym'),
+      title: const Text('Podpisz'),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            for (final l in lines)
+            for (final (i, line) in lines.indexed)
               Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                child: Text(l.replaceAll('PLIK', n)),
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${i + 1}. '),
+                    Expanded(child: HowChips(line)),
+                  ],
+                ),
               ),
           ],
         ),
       ),
       actions: [
-        OutlinedButton(
+        OutlinedButton.icon(
+          icon: const Icon(Icons.open_in_new),
           onPressed: () => pick(EsignChoice.open),
-          child: Text(phone ? 'Otwórz mObywatel' : 'Otwórz podpis zaufany'),
+          label: Text(phone ? 'mObywatel' : 'Zaufany'),
         ),
-        FilledButton(
+        FilledButton.icon(
+          icon: const Icon(Icons.send),
           onPressed: () => pick(phone ? EsignChoice.send : EsignChoice.check),
-          child: Text(phone ? 'Wyślij podpisany PDF' : 'Sprawdź'),
+          label: Text(phone ? 'Wyślij' : 'Sprawdź'),
         ),
       ],
     );

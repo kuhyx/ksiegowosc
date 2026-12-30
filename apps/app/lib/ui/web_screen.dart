@@ -103,17 +103,13 @@ class _WebScreenState extends State<WebScreen> {
         onUrlChange: (c) => _set(() => _at = Uri.parse(c.url ?? '$_at')),
         onWebResourceError: (e) {
           if (e.isForMainFrame ?? true) {
-            _set(() => _error = 'Strona się nie otworzyła (${e.description}).');
+            _set(() => _error = 'Błąd: ${e.description}');
           }
         },
         // Never past a bad certificate: the page may not be the office's.
         onSslAuthError: (e) {
           unawaited(e.cancel());
-          _set(
-            () => _error =
-                'Ta strona ma błędny certyfikat, więc jej nie otwieramy. '
-                'Otwórz ją na komputerze.',
-          );
+          _set(() => _error = '✗ certyfikat');
         },
       ),
     );
@@ -130,7 +126,7 @@ class _WebScreenState extends State<WebScreen> {
   bool _stays(String url) {
     final to = Uri.tryParse(url);
     if (to != null && mayGo(Uri.parse(widget.url), to)) return true;
-    if (mounted) showError(context, 'To inna strona: ${to?.host ?? url}');
+    if (mounted) showError(context, 'Obca: ${to?.host ?? url}');
     return false;
   }
 
@@ -146,9 +142,9 @@ class _WebScreenState extends State<WebScreen> {
     final said = switch (g) {
       GrabbedFile(:final name, :final bytes) =>
         await widget.onDownload!(name, bytes).catchError(
-          (Object e) => 'Pliku nie udało się wysłać ($e).',
+          (Object e) => 'Niewysłane: $e',
         ),
-      GrabFailed(:final why) => 'Pliku nie udało się pobrać ($why).',
+      GrabFailed(:final why) => 'Niepobrane: $why',
     };
     if (!bars.mounted) return;
     showToast(bars, said);
@@ -181,7 +177,7 @@ class _WebScreenState extends State<WebScreen> {
       ok = await launchUrl(_at, mode: LaunchMode.externalApplication);
     } on Object catch (_) {}
     if (!ok && bars.mounted) {
-      showError(bars, 'W telefonie nie ma innej przeglądarki.');
+      showError(bars, '✗ przeglądarka');
     }
   }
 
@@ -230,7 +226,7 @@ class _WebScreenState extends State<WebScreen> {
               onPressed: _web.reload,
             ),
             IconButton(
-              tooltip: 'Otwórz poza aplikacją',
+              tooltip: 'Przeglądarka',
               icon: const Icon(Icons.open_in_browser),
               onPressed: _outside,
             ),

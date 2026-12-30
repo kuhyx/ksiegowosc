@@ -321,8 +321,8 @@ TaxStep taxStep(String form, BookMonth total) {
     );
     return (
       label: total.income > ryczaltSteps.last
-          ? 'Zdrowotna: najwyższy próg (ryczałt)'
-          : 'Wyższa zdrowotna od ${pln(limit)} (ryczałt)',
+          ? 'Zdrowotna ≥ ${pln(limit)}'
+          : 'Zdrowotna ↑ ${pln(limit)}',
       counts: 'przychód',
       value: total.income,
       limit: limit,
@@ -330,14 +330,14 @@ TaxStep taxStep(String form, BookMonth total) {
   }
   if (form == 'liniowy') {
     return (
-      label: 'Danina solidarnościowa (19%)',
+      label: 'Danina (19%)',
       counts: 'dochód',
       value: gain,
       limit: solidarityThreshold,
     );
   }
   return (
-    label: 'Próg 32% (skala)',
+    label: 'Próg 32%',
     counts: 'dochód',
     value: gain,
     limit: skalaThreshold,

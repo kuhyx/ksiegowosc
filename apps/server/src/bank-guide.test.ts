@@ -16,10 +16,10 @@ test("promoUntil: 1.12.2026 to 31.03.2027, for a firm under 12 months old", () =
 test("the mBank guide: the promotion while it lasts, the photo it names exists, the form's answers to copy, no extras ticked", () => {
   const g = mbankGuide({ today: "2026-12-05", firmStart: "2026-05-04", nip: "1234563218", regon: "123456785", name: "Jan Kowalski Software",
     address: "Prosta 1/2, 00-850 Miasto", client: "Example Client Ltd", monthlyNet: 10000 });
-  expect(g.label).toBe("Krok po kroku");
+  expect(g.label).toBe("Instrukcja");
   expect(g.pages[0]!.title).toBe("Promocja do 31 marca 2027");
   expect(g.pages[0]!.lines[0]).toContain("od 4 maja 2026");
-  expect(g.pages[0]!.links).toEqual([{ label: "Regulamin promocji (PDF)", url: PROMO_RULES }]);
+  expect(g.pages[0]!.links).toEqual([{ label: "Regulamin", url: PROMO_RULES }]);
   for (const p of g.pages) if (p.shot) expect(Object.hasOwn(SHOTS, p.shot)).toBe(true);
   expect(SHOTS["mbank-start"]!.url).toBe(MBANK_FORM);
   expect(g.pages[1]!.links![0]!.url).toBe(MBANK_FORM);
@@ -97,11 +97,11 @@ test("turnoverRange: in and out of a month, twice the invoice, in mBank's ranges
 
 test("the CEIDG guide: field 22.1 with the number and today's date to copy", () => {
   const g = ceidgAccountGuide("73114020040000300201350000", "2026-12-05");
-  expect(g.pages[1]!.links).toEqual([{ label: "Zmień dane firmy w CEIDG", url: CEIDG_CHANGE }]);
+  expect(g.pages[1]!.links).toEqual([{ label: "CEIDG", url: CEIDG_CHANGE }]);
   for (const p of g.pages) if (p.shot) expect(Object.hasOwn(SHOTS, p.shot)).toBe(true);
-  expect(g.pages[3]!.copies).toEqual([{ label: "Data powstania zmiany", value: "05-12-2026" }]);
+  expect(g.pages[3]!.copies).toEqual([{ label: "Data", value: "05-12-2026" }]);
   const acc = g.pages.find((p) => p.title === "Rachunek firmowy")!;
-  expect(acc.copies).toEqual([{ label: "Numer rachunku (same cyfry)", value: "73114020040000300201350000" }]);
+  expect(acc.copies).toEqual([{ label: "Rachunek", value: "73114020040000300201350000" }]);
   expect(acc.mock!.parts.find((x) => x.mark)!.value).toBe("73114020040000300201350000");
   const bare = ceidgAccountGuide();
   expect(bare.pages[3]!.copies).toBeUndefined();

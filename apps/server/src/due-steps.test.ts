@@ -34,8 +34,8 @@ test("JPK with 0 zł: the file, the page, the UPO back to the accountant; no pay
   const file = { folder: "firma", file: "jpk_v7m_2026-11-01.xml" }, upo = { folder: "telefon", file: "upo.pdf", ref: REF };
   const s = dueSteps(row("JPK_V7M"), facts({ jpk: { id: "7", day: "2026-12-03", file }, upo }));
   expect([s.title, s.intro]).toEqual(["JPK_V7M: listopad 2026", "Termin: 28 grudnia 2026. Podatku do zapłaty nie ma."]);
-  expect(s.steps.map((x) => [x.title, x.state])).toEqual([["Pobierz plik JPK za listopad 2026", "done"], ["Wyślij plik do urzędu", "done"], ["Odeślij UPO do biura", "todo"]]);
-  expect(s.steps[0]!.file).toEqual({ label: "Pobierz plik JPK", ...file });
+  expect(s.steps.map((x) => [x.title, x.state])).toEqual([["JPK: listopad 2026", "done"], ["Wyślij", "done"], ["UPO", "todo"]]);
+  expect(s.steps[0]!.file).toEqual({ label: "Pobierz", ...file });
   expect(s.steps[1]!.links![0]!.url).toBe(JPK_SEND);
   expect(s.steps[2]!.action!.mail).toMatchObject({ to: "biuro@example.com", subject: "Re: JPK 1126", attach: { folder: "telefon", file: "upo.pdf" }, text: expect.stringContaining(REF) });
   expect(JSON.stringify(s)).not.toContain("Zapłać");
@@ -59,22 +59,22 @@ test("ZUS and the tax advances: pay only when there is a sum; DRA yours only wit
   const zus = row("ZUS", { amount: gr(43254) });
   expect(all(zus, facts()).map((x) => x.title)).toEqual(["Zapłać ZUS: 432,54 zł"]);
   const own = all(zus, facts({ draByAccountant: false }));
-  expect([own[0]!.title, own[0]!.links![0]!.url]).toEqual(["Wyślij DRA", EZUS]);
+  expect([own[0]!.title, own[0]!.links![0]!.url]).toEqual(["DRA", EZUS]);
   expect([own[0]!.file, own[0]!.lines[0]]).toEqual([undefined, expect.stringContaining("ksiegowosc dra 2026-11")]);
-  expect(all(zus, facts({ draByAccountant: false, dra: { folder: "dra", file: "2026-11.xml" } }))[0]!.file).toEqual({ label: "Pobierz plik DRA", folder: "dra", file: "2026-11.xml" });
-  expect(all(row("PIT-5"), facts())).toEqual([{ title: "Nic do zrobienia", state: "done", lines: ["Wychodzi 0 zł: nic nie płacisz i nic nie wysyłasz."] }]);
+  expect(all(zus, facts({ draByAccountant: false, dra: { folder: "dra", file: "2026-11.xml" } }))[0]!.file).toEqual({ label: "Pobierz", folder: "dra", file: "2026-11.xml" });
+  expect(all(row("PIT-5"), facts())).toEqual([{ title: "Gotowe", state: "done", lines: ["Wychodzi 0 zł: nic nie płacisz i nic nie wysyłasz."] }]);
   expect(all(row("ryczałt", { amount: gr(12000) }), facts())[0]!.title).toBe("Zapłać ryczałt: 120,00 zł");
 });
 
 test("ZUS forms: agreed with the accountant, asked of them, or your own in eZUS", () => {
   const r = row("ZUS-forms", { period: "2027-01", amount: undefined, date: "2027-01-08" });
   const zus = { prev: "ulgaNaStart" as const, now: "preferential" as const, by: "2027-01-08" as any, text: "Od 1 stycznia..." };
-  expect(all(r, facts({ zus: { ...zus, agreed: "2026-12-03" } }))[0]).toEqual({ title: "ZWUA i ZUA wysyła biuro", state: "done",
-    lines: ["Ustalone z biurem 3 grudnia 2026. Ty nic nie wysyłasz.", "Teraz: ulga na start. Od 1 stycznia 2027: preferencyjne składki."] });
+  expect(all(r, facts({ zus: { ...zus, agreed: "2026-12-03" } }))[0]).toEqual({ title: "ZUS", state: "done",
+    lines: ["ZWUA i ZUA wysyła biuro. Ustalone z biurem 3 grudnia 2026. Ty nic nie wysyłasz.", "Teraz: ulga na start. Od 1 stycznia 2027: preferencyjne składki."] });
   expect(all(r, facts({ zus }))[0]!.action!.mail).toMatchObject({ to: "biuro@example.com", text: "Dzień dobry,\n\nOd 1 stycznia...\n\nPozdrawiam" });
   expect(all(r, facts({ zus, email: null }))[0]!.action).toBeUndefined();
   expect(all(r, facts({ zus: null }))[0]!.links![0]!.url).toBe(EZUS);
-  expect(dueSteps(r, facts()).title).toBe("Zgłoszenia ZUS: styczeń 2027");
+  expect(dueSteps(r, facts()).title).toBe("ZUS: styczeń 2027");
 });
 
 test("the year's rows take Koniec roku's own steps; the health settlement says who does it", () => {
@@ -101,20 +101,20 @@ test("GET /api/due/steps: a row by its kind and day, with what the app knows abo
     return (await f(`/api/due/steps?kind=${encodeURIComponent(kind)}&date=${r.date}`)).body.steps as any[];
   };
   const j = await open("JPK_V7M");
-  expect(j[0].file).toEqual({ label: "Pobierz plik JPK", folder: "firma", file: "jpk.xml" });
+  expect(j[0].file).toEqual({ label: "Pobierz", folder: "firma", file: "jpk.xml" });
   expect(j[2].action.mail.attach).toEqual({ folder: "firma", file: "upo.pdf" });
   const forms = rows.find((r) => r.kind === "tax-form")!;
   expect(forms.date).toStartWith("2028-02");
-  expect((await open("tax-form"))[0].title).not.toBe("Nic do zrobienia");
+  expect((await open("tax-form"))[0].title).not.toBe("Gotowe");
   expect((await open("PIT-11"))[0].title).toBe("PIT-11 za 2027");
   expect((await open("PIT-36"))[0].title).toBe("PIT-36 za 2027");
   expect((await open("ZUS"))[0].transfer).toMatchObject({ to: "ZUS", account: taxMicroAccount(NIP) });
-  expect((await get("/api/due/steps?kind=ZUS-forms&date=2028-01-10")).body.steps[0].title).toBe("ZWUA i ZUA wysyła biuro");
+  expect((await get("/api/due/steps?kind=ZUS-forms&date=2028-01-10")).body.steps[0].title).toBe("ZUS");
   // Without Koniec roku and Gmail: the same rows, no file, no e-mail; a broken account number says why.
   const bare = serve({}, { ...data(), account: { firm: { tax_id: NIP }, taxSetup: { zusAccountNo: "12" } } as any });
   expect((await open("JPK_V7M", bare))[0].file).toBeUndefined();
   expect((await open("ZUS", bare))[0].lines[0]).toContain("fails the IBAN check");
-  expect((await open("PIT-36", bare))[0].title).toBe("Nic do zrobienia");
+  expect((await open("PIT-36", bare))[0].title).toBe("Gotowe");
   expect((await bare("/api/due/steps?kind=ZUS-forms&date=2028-01-10")).body.steps[0].action).toBeUndefined();
   // A scheme that stays the same, and your own DRA: the forms are yours in eZUS.
   expect((await serve({}, data({ draFiledBy: undefined }))("/api/due/steps?kind=ZUS-forms&date=2028-01-10")).body.steps[0].links[0].url).toBe(EZUS);
@@ -123,7 +123,7 @@ test("GET /api/due/steps: a row by its kind and day, with what the app knows abo
   expect(await dra()).toBeUndefined();
   mkdirSync(join(yearEnd.config, "dra"));
   writeFileSync(join(yearEnd.config, "dra", "2027-11.xml"), "<KEDU/>");
-  expect(await dra()).toEqual({ label: "Pobierz plik DRA", folder: "dra", file: "2027-11.xml" });
+  expect(await dra()).toEqual({ label: "Pobierz", folder: "dra", file: "2027-11.xml" });
   expect(await get("/api/due/steps?kind=ZUS&date=2020-01-01")).toEqual({ status: 404, body: { error: "Nie ma już takiej pozycji. Odśwież listę." } });
 });
 

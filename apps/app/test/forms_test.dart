@@ -90,20 +90,28 @@ void main() {
     expect(find.textContaining('domyślnie 20\u00a0000,00 zł'), findsOneWidget);
     // 197,253.40 zł a year na rękę on ryczałt; per month 16,437.78 zł.
     expect(find.text('16\u00a0437,78 zł'), findsOneWidget);
-    expect(find.text('na miesiąc'), findsOneWidget);
+    // The unit: once over the table, once after each of the three fields.
+    Finder inTable(String text) =>
+        find.descendant(of: find.byType(Table), matching: find.text(text));
+    expect(inTable('zł/mies.'), findsOneWidget);
+    expect(find.text('zł/mies.'), findsNWidgets(4));
     expect(
-      find.textContaining('75\u00a0909,00 zł kosztów rocznie'),
+      find.text(
+        'Skala ≥ 75\u00a0909,00 zł/rok · 6\u00a0325,75 zł/mies.',
+      ),
       findsOneWidget,
     );
     expect(
-      find.textContaining('71\u00a0339,00 zł kosztów rocznie'),
+      find.text(
+        'Liniowy ≥ 71\u00a0339,00 zł/rok · 5\u00a0944,91 zł/mies.',
+      ),
       findsOneWidget,
     );
     expect(find.text('Koszty nie zmniejszają ryczałtu.'), findsOneWidget);
 
     await t.tap(find.text('Rocznie'));
     await t.pumpAndSettle();
-    expect(find.textContaining('zł na rok'), findsNWidgets(3));
+    expect(find.text('zł/rok', skipOffstage: false), findsNWidgets(4));
     await t.tap(find.byType(AppMenuField<double>));
     await t.pumpAndSettle();
     await t.tap(find.text('Ryczałt 8,5%').last);
@@ -124,9 +132,9 @@ void main() {
       'costs': '1000',
       'rate': '8.5',
     });
-    expect(find.textContaining('już przy obecnych danych'), findsOneWidget);
-    expect(find.textContaining('żadnymi kosztami'), findsOneWidget);
-    expect(find.text('na rok'), findsOneWidget);
+    expect(find.text('Skala ≥ 0,00 zł/rok · 0,00 zł/mies.'), findsOneWidget);
+    expect(find.text('Liniowy: —'), findsOneWidget);
+    expect(inTable('zł/rok'), findsOneWidget);
     expect(find.text('197\u00a0253,40 zł'), findsOneWidget);
     expect(out, 0);
   });

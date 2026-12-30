@@ -47,7 +47,7 @@ test("waiting: what it waits for and today's result; ready: the key, e-Urząd an
   const none = settings({ pit11From: {}, jobs: {} });
   const later = pit36Step({ year: 2026, today: "2027-02-20", dry: dry("2027-02-20", none), settings: none });
   expect(later.lines.slice(1)).toEqual(["Wypełniony z ksiąg (2026-02 do 2026-12).",
-    "Wyślij go w Twoim e-PIT (e-Urząd Skarbowy): Krok po kroku ma każdą kwotę do skopiowania."]);
+    "Wyślij go w Twoim e-PIT (e-Urząd Skarbowy): Instrukcja ma każdą kwotę do skopiowania."]);
   const sent = pit36Step({ year: 2026, today: "2027-03-02", dry: dry(), settings: settings(), filed: "2027-03-01" });
   expect(sent).toMatchObject({ state: "done", lines: ["PIT-36 za 2026 wysłany 1 marca 2027."] });
   expect(sent.guide).toBeUndefined();
@@ -71,7 +71,7 @@ test("the guide: each sum to type in Twój e-PIT, the payment or the refund, and
   // A sum to pay goes to the micro account; a refund needs the personal account; even, nothing.
   const pay = sendGuide({ ...d, result: { ...r, balance: gr(50_000) } }, { account });
   expect(pay.pages.find((p) => p.title === "Zapłać")!.copies).toEqual([{ label: "Kwota", value: "500,00 zł" },
-    { label: "Mikrorachunek podatkowy", value: "56 1010 0071 2222 7770 0000 0500" }, { label: "Symbol formularza", value: "PIT36" }, { label: "Okres", value: "26R" }]);
+    { label: "Mikrorachunek", value: "56 1010 0071 2222 7770 0000 0500" }, { label: "Symbol", value: "PIT36" }, { label: "Okres", value: "26R" }]);
   expect(sendGuide({ ...d, result: { ...r, balance: gr(50_000) } }, {}).pages.find((p) => p.title === "Zapłać")!.copies!.length).toBe(3);
   expect(sendGuide({ ...d, result: { ...r, balance: gr(-1000) } }, {}).pages.find((p) => p.title === "Zwrot")!.lines[0]).toContain("10,00 zł");
   expect(sendGuide({ ...d, result: { ...r, balance: gr(0) } }, {}).pages.find((p) => p.title === "Nic do zapłaty")).toBeDefined();
@@ -143,15 +143,15 @@ test("POST /api/pit36/filed/<year>: notes the day, and for the first year point 
 test("in three parts of a quarter of an hour: each has its pages and its own tick, sending is the last; sent, all are done", () => {
   const x = { year: 2026, today: "2027-02-20" as const, dry: dry(), settings: settings(), account }, whole = pit36Step(x), parts = pit36Parts(whole, 2026, {});
   expect(parts.map((s) => [s.title, s.state, s.minutes, s.action?.path])).toEqual([
-    ["PIT-36 za 2026, część 1 z 3: początek i przychody", "todo", 15, "/api/pit36/part/2026/1"],
-    ["PIT-36 za 2026, część 2 z 3: zaliczki i odliczenia", "todo", 15, "/api/pit36/part/2026/2"],
-    ["PIT-36 za 2026, część 3 z 3: sprawdź i wyślij", "todo", 15, "/api/pit36/filed/2026"]]);
+    ["PIT-36 za 2026, 1/3: Przychody", "todo", 15, "/api/pit36/part/2026/1"],
+    ["PIT-36 za 2026, 2/3: Zaliczki", "todo", 15, "/api/pit36/part/2026/2"],
+    ["PIT-36 za 2026, 3/3: Wyślij", "todo", 15, "/api/pit36/filed/2026"]]);
   for (const p of parts) expect([p.from, p.due]).toEqual(["2027-02-15", "2027-04-30"]);
   // Every page of the whole guide is in one part; the parts save the return and open it again.
-  const own = parts.map((s) => s.guide!.pages.map((p) => p.title)), added = ["Zapisz na później", "Otwórz kopię roboczą"];
+  const own = parts.map((s) => s.guide!.pages.map((p) => p.title)), added = ["Przerwa", "Kopia"];
   expect(own.flat().filter((t) => !added.includes(t))).toEqual(whole.guide!.pages.map((p) => p.title));
-  expect(own.map((t) => [t[0], t.at(-1)])).toEqual([["Zaloguj się do e-Urzędu Skarbowego", "Zapisz na później"],
-    ["Otwórz kopię roboczą", "Zapisz na później"], ["Otwórz kopię roboczą", "Bez e-Urzędu: na papierze"]]);
+  expect(own.map((t) => [t[0], t.at(-1)])).toEqual([["Zaloguj się do e-Urzędu Skarbowego", "Przerwa"],
+    ["Kopia", "Przerwa"], ["Kopia", "Bez e-Urzędu: na papierze"]]);
   expect(parts[1]!.guide!.pages[1]!.title).toBe("Zaliczki z firmy");
   expect(pit36Parts(whole, 2026, { 1: "2027-02-21" }).map((s) => s.state)).toEqual(["done", "todo", "todo"]);
   expect(pit36Parts(whole, 2026, { 1: "2027-02-21" })[0]!.lines).toEqual(["Zrobione 21 lutego 2027."]);

@@ -77,7 +77,7 @@ export async function makePit36Pdf(d: Pit36PdfDeps, year: number): Promise<Pit36
   if (ready) rmSync(join(d.documents, pit36PdfName(year)), { force: true });
   const s = statSync(out);
   return {
-    file: { folder: "firma", label: "Dokumenty firmy", name, size: s.size, date: s.mtime.toISOString().slice(0, 10), pages: (d.pages ?? pdfPages)(out) },
+    file: { folder: "firma", label: "Firma", name, size: s.size, date: s.mtime.toISOString().slice(0, 10), pages: (d.pages ?? pdfPages)(out) },
     notes: formNotes(year, set, dry, person, d.checkFile ? await drukCheck(d.checkFile, DRUKI_PAGE, today, d.getPage) : undefined),
     ready,
   };

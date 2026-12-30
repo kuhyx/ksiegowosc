@@ -69,25 +69,25 @@ void main() {
       wait: wait,
     );
     await _show(t, api, () {});
-    await t.tap(find.byTooltip('Formularz PDF'));
+    await t.tap(find.byTooltip('Formularz'));
     await t.pump();
     expect(find.byType(AppProgress), findsOneWidget);
     wait.complete();
     await t.pumpAndSettle();
-    expect(find.text('PIT-36 na druku MF'), findsOneWidget);
+    expect(find.text('PIT-36'), findsOneWidget);
     expect(
-      find.text('W Dokumentach firmy: PIT-36-2026-podglad.pdf.'),
+      find.text('Zapisano: PIT-36-2026-podglad.pdf'),
       findsOneWidget,
     );
     expect(find.text('• Na formularzu PIT-36(32).'), findsOneWidget);
     await t.tap(find.text('Zamknij'));
     await t.pumpAndSettle();
-    expect(find.text('PIT-36 na druku MF'), findsNothing);
-    expect(find.byTooltip('Formularz PDF'), findsOneWidget);
+    expect(find.text('PIT-36'), findsNothing);
+    expect(find.byTooltip('Formularz'), findsOneWidget);
 
-    await t.tap(find.byTooltip('Formularz PDF'));
+    await t.tap(find.byTooltip('Formularz'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Pokaż PDF'));
+    await t.tap(find.text('Otwórz'));
     await t.pumpAndSettle();
     expect(find.text('Strona 1 z 12'), findsOneWidget);
     expect(paths, [
@@ -100,10 +100,10 @@ void main() {
 
   testWidgets('no notes: just where the file is', (t) async {
     await _show(t, _api(() => _json({'file': _file}), []), () {});
-    await t.tap(find.byTooltip('Formularz PDF'));
+    await t.tap(find.byTooltip('Formularz'));
     await t.pumpAndSettle();
     expect(find.textContaining('• '), findsNothing);
-    expect(find.text('Pokaż PDF'), findsOneWidget);
+    expect(find.text('Otwórz'), findsOneWidget);
   });
 
   testWidgets("the server's error; a lost session signs out", (t) async {
@@ -113,12 +113,12 @@ void main() {
       _api(() => _json({'error': 'Nie udało się wypełnić druku: x'}, 502), []),
       () => out++,
     );
-    await t.tap(find.byTooltip('Formularz PDF'));
+    await t.tap(find.byTooltip('Formularz'));
     await t.pumpAndSettle();
     expect(find.text('Błąd: Nie udało się wypełnić druku: x'), findsOneWidget);
     expect(out, 0);
     await _show(t, _api(() => _json({}, 401), []), () => out++);
-    await t.tap(find.byTooltip('Formularz PDF'));
+    await t.tap(find.byTooltip('Formularz'));
     await t.pumpAndSettle();
     expect(out, 1);
   });

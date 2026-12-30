@@ -62,7 +62,7 @@ const addDays = (d: string, n: number) => new Date(Date.parse(`${d}T12:00:00Z`) 
 export function readDraft(b: any, today: string): Draft {
   if (!b || typeof b !== "object") no("Pusty formularz.");
   const d = { from: String(b.from ?? ""), issued: b.issued, sold: b.sold, name: String(b.name ?? "").trim(), quantity: b.quantity, unitNet: b.unitNet, vat: String(b.vat ?? "") };
-  if (!d.from) no("Fakturę wystawisz na razie tylko jako podobną do wcześniejszej (Wystaw podobną).");
+  if (!d.from) no("Fakturę wystawisz na razie tylko jako podobną do wcześniejszej (Powiel).");
   if (!isDay(d.issued) || !isDay(d.sold)) no("Podaj datę wystawienia i datę sprzedaży (DD.MM.RRRR).");
   if (d.issued > today) no("Data wystawienia nie może być późniejsza niż dziś: KSeF jej nie przyjmie.");
   if (!d.name || d.name.length > 256) no("Podaj nazwę usługi (do 256 znaków).");

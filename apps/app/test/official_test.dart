@@ -87,19 +87,20 @@ void main() {
         },
       ),
     );
-    expect(find.text('PIT i VAT: przelewy'), findsOneWidget);
+    // The group's title and a chip of its card.
+    expect(find.text('PIT/VAT'), findsNWidgets(2));
     expect(find.text(nrs.url), findsOneWidget);
 
     await t.tap(find.text('Otwórz').first);
     await t.pumpAndSettle();
     expect(opened, [mikrorachunek.url]);
-    expect(find.textContaining('Nie otwarto'), findsNothing);
+    expect(find.textContaining('Przepisz: '), findsNothing);
 
     answer = false;
     await t.tap(find.text('Otwórz').at(2));
     await t.pumpAndSettle();
     expect(opened.last, nrs.url);
-    expect(find.text('Nie otwarto. Wpisz adres sam: ${nrs.url}'), findsOne);
+    expect(find.text('Przepisz: ${nrs.url}'), findsOne);
     await clear(t);
 
     final last = find.descendant(
@@ -116,7 +117,7 @@ void main() {
     await t.tap(last);
     await t.pumpAndSettle();
     expect(opened.last, ceidg.url);
-    expect(find.text('Nie otwarto. Wpisz adres sam: ${ceidg.url}'), findsOne);
+    expect(find.text('Przepisz: ${ceidg.url}'), findsOne);
     await clear(t);
 
     String? clip;
@@ -129,10 +130,10 @@ void main() {
         return null;
       },
     );
-    await t.tap(find.text('Kopiuj adres').last);
+    await t.tap(find.text('Kopiuj').last);
     await t.pumpAndSettle();
     expect(clip, ceidg.url);
-    expect(find.text('Skopiowano adres: ${ceidg.url}'), findsOne);
+    expect(find.text('Skopiowano: ${ceidg.url}'), findsOne);
   });
 
   testWidgets('a transfer: its account page and its payment page', (t) async {
@@ -159,23 +160,39 @@ void main() {
       ),
     );
     for (final (i, want) in [(0, nrs), (1, mikrorachunek)]) {
-      await t.tap(find.text('Sprawdź numer konta').at(i));
+      await t.tap(
+        find
+            .ancestor(
+              of: find.text('Konto'),
+              matching: find.bySubtype<TextButton>(),
+            )
+            .at(i),
+      );
       await t.pumpAndSettle();
-      expect(find.text(want.how), findsOneWidget);
+      expect(
+        find.byWidgetPredicate((w) => w is HowChips && w.how == want.how),
+        findsOneWidget,
+      );
       await t.tap(find.text('Otwórz'));
       await t.pumpAndSettle();
       expect(opened.last, want.url);
       await t.tap(find.text('Zamknij'));
       await t.pumpAndSettle();
     }
-    await t.tap(find.text('Czy wpłata doszła').first);
+    await t.tap(find.text('Wpłata').first);
     await t.pumpAndSettle();
-    expect(find.text(eZus.how), findsOneWidget);
+    expect(
+      find.byWidgetPredicate((w) => w is HowChips && w.how == eZus.how),
+      findsOneWidget,
+    );
     await t.tap(find.text('Zamknij'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Czy wpłata doszła').last);
+    await t.tap(find.text('Wpłata').last);
     await t.pumpAndSettle();
-    expect(find.text(eUrzad.how), findsOneWidget);
+    expect(
+      find.byWidgetPredicate((w) => w is HowChips && w.how == eUrzad.how),
+      findsOneWidget,
+    );
   });
 
   testWidgets('after a send: Sprawdź w KSeF opens the invoice in KSeF', (
@@ -212,14 +229,14 @@ void main() {
     );
     await t.tap(find.text('z linkiem'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Sprawdź w KSeF'));
+    await t.tap(find.text('KSeF'));
     await t.pumpAndSettle();
     expect(opened, [link]);
     await t.tap(find.text('OK'));
     await t.pumpAndSettle();
     await t.tap(find.text('bez linku'));
     await t.pumpAndSettle();
-    expect(find.text('Sprawdź w KSeF'), findsNothing);
+    expect(find.text('KSeF'), findsNothing);
     expect(find.text('błąd'), findsOneWidget);
   });
 }
@@ -233,9 +250,8 @@ void checksMain() {
       wl({'listed': false, 'date': '2026-12-10', 'requestId': 'r'}),
     );
     expect(out.first.state, CheckState.info);
-    expect(out.first.text, contains('To normalne'));
-    expect(out.first.text, contains('Nr zapytania MF: r.'));
-    expect(out.last.text, startsWith('JPK_V7: brak UPO'));
+    expect(out.first.text, 'Wykaz: — 2026-12-10 · r');
+    expect(out.last.text, 'JPK_V7 · UPO: 0');
     final on = whiteListLine({
       'listed': true,
       'statusVat': 'Czynny',
@@ -244,15 +260,13 @@ void checksMain() {
       'date': '2026-12-10',
     });
     expect(on.state, CheckState.ok);
-    expect(on.text, contains('(Czynny): konto …1111 z faktur jest'));
-    expect(on.text, isNot(contains('Nr zapytania')));
+    expect(on.text, 'Wykaz (Czynny) ✓ …1111 · 2026-12-10');
+    expect(on.todo, isNull);
     final off = whiteListLine({'listed': true, 'onList': false});
-    expect([off.state, off.text.contains('NIE ma')], [CheckState.warn, true]);
+    expect([off.state, off.text.contains('✗')], [CheckState.warn, true]);
+    expect(off.todo?.$2, 'CEIDG');
     final err = whiteListLine({'error': 'Biała lista: HTTP 500'});
-    expect(
-      err.text,
-      'Biała lista VAT: nie sprawdzono (Biała lista: HTTP 500).',
-    );
+    expect(err.text, 'Wykaz ? Biała lista: HTTP 500');
     expect(officialLines(const {}).first.state, CheckState.warn);
   });
 
@@ -269,7 +283,7 @@ void checksMain() {
       [for (final l in out.skip(1)) (l.text, l.state)],
       [
         ('JPK_V7 03/2026: UPO', CheckState.ok),
-        ('JPK_V7 bez okresu: Błąd', CheckState.warn),
+        ('JPK_V7 ?: Błąd', CheckState.warn),
       ],
     );
   });
@@ -288,8 +302,8 @@ void checksMain() {
       'extra': ['A/1'],
     });
     expect(miss.state, CheckState.warn);
-    expect(miss.text, contains('brak faktur z biura: 2/12/2026.'));
-    expect(miss.text, contains('spoza biura: A/1.'));
+    expect(miss.text, contains('✗ 2/12/2026'));
+    expect(miss.text, contains('+ A/1'));
     final ok = ksefLine({
       'on': true,
       'from': '2026-03-01',
@@ -297,11 +311,8 @@ void checksMain() {
       'missing': <Object?>[],
       'extra': <Object?>[],
     });
-    expect([ok.state, ok.text.endsWith('tam jest.')], [CheckState.ok, true]);
-    expect(
-      ksefLine(const {'on': true, 'error': 'down'}).text,
-      'KSeF: nie sprawdzono (down).',
-    );
+    expect([ok.state, ok.text.endsWith('✓ 6')], [CheckState.ok, true]);
+    expect(ksefLine(const {'on': true, 'error': 'down'}).text, 'KSeF ✗ down');
   });
 
   test('KSeF: the day the token ends is said, warned 14 days before, '
@@ -317,16 +328,16 @@ void checksMain() {
         ksefLine({...base, 'expires': expires}, today: today);
     final far = at('2027-12-10', '2026-12-10');
     expect(
-      [far.state, far.text.endsWith('Token ważny do 2027-12-10.')],
+      [far.state, far.text.endsWith('≤ 2027-12-10')],
       [CheckState.ok, true],
     );
     final soon = at('2026-12-24', '2026-12-10');
     expect(soon.state, CheckState.warn);
-    expect(soon.text, contains('wygasa 2026-12-24: zrób nowy'));
+    expect(soon.text, contains('≤ 2026-12-24: ksiegowosc ksef read-key'));
     final gone = at('2026-12-09', '2026-12-10');
     expect(gone.state, CheckState.warn);
-    expect(gone.text, startsWith('KSeF: token do odczytu wygasł 2026-12-09.'));
-    expect(at('2026-12-09', null).text, endsWith('tam jest.'));
+    expect(gone.text, startsWith('KSeF ✗ 2026-12-09'));
+    expect(at('2026-12-09', null).text, endsWith('✓ 6'));
     final lines = officialLines({
       'today': '2026-12-10',
       'ksef': {...base, 'expires': '2026-12-20'},
@@ -354,6 +365,6 @@ void checksMain() {
     await t.pumpWidget(MaterialApp(home: OfficialScreen(checks: bad.future)));
     bad.completeError('offline');
     await t.pumpAndSettle();
-    expect(find.text('Nie udało się sprawdzić: offline'), findsOneWidget);
+    expect(find.text('Błąd: offline'), findsOneWidget);
   });
 }

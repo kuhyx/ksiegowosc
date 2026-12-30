@@ -135,12 +135,7 @@ List<Cite> citesOf(String answer, List<Unit> units) {
 /// The answer to show, and the line under it.
 ({String text, String note}) checked(String answer, List<Unit> units) {
   if (units.isEmpty) {
-    return (
-      text: answer,
-      note:
-          'Telefon nie ma kopii przepisów albo nic w niej nie pasowało: '
-          'odpowiedź nie została sprawdzona.',
-    );
+    return (text: answer, note: 'Niesprawdzone');
   }
   final cites = citesOf(answer, units);
   final unknown = [
@@ -152,11 +147,10 @@ List<Cite> citesOf(String answer, List<Unit> units) {
     text = text.replaceRange(c.end, c.end, ' $unknownMark');
   }
   final note = cites.isEmpty
-      ? 'Odpowiedź nie powołuje żadnego przepisu: nie została sprawdzona.'
+      ? 'Niesprawdzone (0 §)'
       : unknown.isEmpty
-      ? 'Powołane przepisy są w bazie w telefonie. Czy odpowiedź dobrze je '
-            'czyta, sprawdzi tylko Twoja lektura.'
-      : 'Niesprawdzone (nie było tego wśród przepisów z telefonu): '
+      ? '§ ✓ · Przeczytaj'
+      : 'Niesprawdzone: '
             '${{for (final c in unknown) c.text}.join('; ')}';
   return (text: text, note: note);
 }

@@ -22,12 +22,12 @@ export function pit11Step(settings: Settings, year: number): Step | null {
   const due = deadline(addDays(`${year + 1}-03-01`, -1));
   if (jobs.length) return { title: `PIT-11 za ${year}`, state: "done", lines: jobs.map((j) => `Wczytany: ${read(j)}. PIT-36 (podgląd) już go liczy.`) };
   return {
-    title: `PIT-11 za ${year}`, state: "todo", from: `${year + 1}-02-15`, due, links: [{ label: "Otwórz e-Urząd Skarbowy", url: EUS }],
+    title: `PIT-11 za ${year}`, state: "todo", from: `${year + 1}-02-15`, due, links: [{ label: "e-Urząd", url: EUS }],
     lines: [`Od: ${from}. Przychodzi do końca lutego (poczta lub e-mail); w e-Urzędzie Skarbowym jest od ok. 15 lutego.`,
       "Na telefonie: „Pobierz z e-Urzędu” otwiera go w aplikacji. Zaloguj się, wejdź w Twój e-PIT > Dokumenty i otwórz PIT-11.",
       "Gdy e-Urząd da przycisk pobierania (PDF albo XML), aplikacja weźmie plik sama i go wczyta.",
       "Gdy da tylko podgląd: wyślij PIT-11 od płatnika z telefonu (Dokumenty firmy > Wyślij plik) albo zapisz go w Pobranych na komputerze."],
-    action: { label: "Pobierz z e-Urzędu", path: "/api/year-end/pit11", browse: { url: EUS, prefix: "PIT-11" } },
+    action: { label: "Pobierz", path: "/api/year-end/pit11", browse: { url: EUS, prefix: "PIT-11" } },
   };
 }
 

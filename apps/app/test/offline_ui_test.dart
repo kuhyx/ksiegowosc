@@ -92,17 +92,17 @@ void main() {
     expect(find.byType(Text), findsNothing);
     await p.down();
     await t.pumpAndSettle();
-    expect(find.text('Komputer nie odpowiada'), findsOneWidget);
-    await t.tap(find.byTooltip('Spróbuj teraz'));
+    expect(find.text('Komputer ✗'), findsOneWidget);
+    await t.tap(find.byTooltip('Ponów'));
     expect(tries, 1);
     await p.box.add(OutKind.file, 'a.pdf', {'name': 'a.pdf'}, bytes: [1]);
     p.api.offline.value = null;
     await t.pumpAndSettle();
-    expect(find.text('Komputer odpowiada'), findsOneWidget);
-    expect(find.byTooltip('Spróbuj teraz'), findsNothing);
+    expect(find.text('Połączono'), findsOneWidget);
+    expect(find.byTooltip('Ponów'), findsNothing);
     await t.tap(find.text('1 czeka'));
     await t.pumpAndSettle();
-    expect(find.text('Czeka na komputer'), findsOneWidget);
+    expect(find.text('Kolejka'), findsOneWidget);
     expect(find.text('a.pdf'), findsOneWidget);
   });
 
@@ -116,7 +116,7 @@ void main() {
     );
     api.offline.value = const Offline(network: false);
     await t.pumpAndSettle();
-    expect(find.text('Telefon nie ma internetu'), findsOneWidget);
+    expect(find.text('Offline'), findsOneWidget);
   });
 
   testWidgets('Czeka na komputer: send now, remove, an invoice by hand', (
@@ -124,10 +124,10 @@ void main() {
   ) async {
     final p = Phone();
     await show(t, OutboxScreen(api: p.api));
-    expect(find.text('Nic nie czeka'), findsOneWidget);
-    await t.tap(find.byTooltip('Wyślij teraz'));
+    expect(find.text('Pusto'), findsOneWidget);
+    await t.tap(find.byTooltip('Wyślij'));
     await t.pumpAndSettle();
-    expect(find.text('Nic nie zostało wysłane.'), findsOneWidget);
+    expect(find.text('Wysłano: 0'), findsOneWidget);
 
     await p.box.add(OutKind.file, 'a.pdf', {'name': 'a.pdf'}, bytes: [1]);
     await p.box.add(OutKind.ask, 'Czy?', {'q': 'Czy?'});
@@ -137,41 +137,39 @@ void main() {
     await t.pumpWidget(const SizedBox());
     await show(t, OutboxScreen(api: p.api));
     expect(find.text('a.pdf'), findsOneWidget);
-    expect(find.textContaining('Pytanie do agenta'), findsOneWidget);
-    expect(find.textContaining('wyślij ją sam'), findsOneWidget);
+    // The file and the question go by themselves, the invoice by hand.
+    expect(find.textContaining('Automatycznie · '), findsNWidgets(2));
+    expect(find.textContaining('Ręcznie · '), findsOneWidget);
 
     // The PC off: all stays.
     p.up = false;
-    await t.tap(find.byTooltip('Wyślij teraz'));
+    await t.tap(find.byTooltip('Wyślij'));
     await t.pumpAndSettle();
     expect(find.text(noServer), findsOneWidget);
     await t.tap(find.text('Wyślij'));
     await t.pumpAndSettle();
-    expect(find.textContaining('Nie wysłano: $noServer'), findsOneWidget);
+    expect(find.textContaining('Niewysłane: $noServer'), findsOneWidget);
 
     // Back: the file and the question go, the invoice waits for you.
     p.up = true;
-    await t.tap(find.byTooltip('Wyślij teraz'));
+    await t.tap(find.byTooltip('Wyślij'));
     await t.pumpAndSettle();
-    expect(find.textContaining('Wysłano na komputer: a (1).pdf'), findsOne);
+    expect(find.textContaining('Wysłano: a (1).pdf'), findsOne);
     expect(find.text('a.pdf'), findsNothing);
     expect(find.text('Czy?'), findsNothing);
     await t.tap(find.text('Wyślij'));
     await settle(t);
-    expect(find.text('Wysłać na serwer testowy?'), findsOneWidget);
-    expect(find.textContaining('wystawiona 13.12.2026'), findsOneWidget);
+    expect(find.text('Próba'), findsOneWidget);
+    expect(find.text('Faktura: Usługa · 13.12.2026'), findsOneWidget);
     await t.tap(find.text('Anuluj'));
     await t.pumpAndSettle();
     expect(find.text('Faktura: Usługa'), findsOneWidget);
     await t.tap(find.text('Wyślij'));
     await settle(t);
-    await t.tap(find.text('Wyślij próbę'));
+    await t.tap(find.text('Próbuj'));
     await t.pumpAndSettle();
-    expect(
-      find.text('Próba na serwerze testowym: faktura F/1, numer KSeF K1.'),
-      findsOneWidget,
-    );
-    expect(find.text('Nic nie czeka'), findsOneWidget);
+    expect(find.text('Próba: F/1 · KSeF K1'), findsOneWidget);
+    expect(find.text('Pusto'), findsOneWidget);
 
     // The real KSeF: the warning; and one removed by hand.
     p.route['/api/invoices/ksef'] = (_) => ok({'live': true});
@@ -183,17 +181,17 @@ void main() {
     await p.box.add(OutKind.invoice, 'Faktura: B', {
       'draft': {'name': 'B', 'issued': '2026-12-14'},
     });
-    await t.tap(find.byTooltip('Wyślij teraz'));
+    await t.tap(find.byTooltip('Wyślij'));
     await t.pumpAndSettle();
     await t.tap(find.byTooltip('Usuń').first);
     await t.pumpAndSettle();
     expect(find.text('Faktura: A'), findsNothing);
     await t.tap(find.text('Wyślij'));
     await settle(t);
-    expect(find.text('Wysłać do prawdziwego KSeF?'), findsOneWidget);
-    await t.tap(find.text('Tak, wyślij naprawdę'));
+    expect(find.text('Nieodwracalne'), findsOneWidget);
+    await t.tap(find.widgetWithText(FilledButton, 'Wyślij'));
     await t.pumpAndSettle();
-    expect(find.textContaining('Wysłano do KSeF: faktura F/2'), findsOne);
+    expect(find.textContaining('Wysłano: F/2'), findsOne);
   });
 
   testWidgets('Zapytaj: a question waits; its answer comes by itself', (
@@ -205,7 +203,7 @@ void main() {
     await t.tap(find.byTooltip('Wyślij'));
     await t.pumpAndSettle();
     expect(find.text('Czy muszę?'), findsOneWidget);
-    expect(find.textContaining('Czeka na komputer'), findsOneWidget);
+    expect(find.text('Czeka…'), findsOneWidget);
     p.up = true;
     // As the home screen's sync does it.
     final q = (await p.box.items()).single;
@@ -217,7 +215,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Tak'), findsOneWidget);
     expect(find.textContaining('get_provision art. 1'), findsOneWidget);
-    expect(find.textContaining('Czeka na komputer'), findsNothing);
+    expect(find.text('Czeka…'), findsNothing);
     expect(await p.box.items(), isEmpty);
   });
 
@@ -234,7 +232,7 @@ void main() {
     p.up = false;
     await t.tap(find.text('Terminy'));
     await t.pumpAndSettle();
-    expect(find.textContaining('Komputer nie odpowiada'), findsOneWidget);
+    expect(find.textContaining('Komputer ✗'), findsOneWidget);
     p.seen.clear();
     await t.pump(const Duration(minutes: 1));
     expect(p.seen, ['/api/health']);
@@ -246,10 +244,10 @@ void main() {
     // The PC is back: the file goes, the tabs load again.
     p.up = true;
     p.seen.clear();
-    await t.tap(find.byTooltip('Spróbuj teraz'));
+    await t.tap(find.byTooltip('Ponów'));
     await t.pumpAndSettle();
     expect(p.seen, containsAllInOrder(['/api/health', '/api/files']));
-    expect(find.textContaining('Wysłano na komputer: a (1).pdf'), findsOne);
+    expect(find.textContaining('Wysłano: a (1).pdf'), findsOne);
     expect(p.seen.where((s) => s == '/api/due'), isNotEmpty);
     // Back on screen with the PC there: what waited goes.
     p.seen.clear();
@@ -265,8 +263,8 @@ void main() {
       t,
       HomeScreen(api: p.api, onSignedOut: () {}, packs: OnePackStore()),
     );
-    expect(find.textContaining('Kopia zapasowa'), findsNothing);
-    expect(find.textContaining('Komputer nie odpowiada'), findsOneWidget);
+    expect(find.textContaining('Nieskopiowano'), findsNothing);
+    expect(find.textContaining('Komputer ✗'), findsOneWidget);
     // A backup error of the server's own still shows.
     p.up = true;
     p.route['/api/backup'] = (_) => fail(500);
@@ -275,6 +273,6 @@ void main() {
       t,
       HomeScreen(api: p.api, onSignedOut: () {}, packs: OnePackStore()),
     );
-    expect(find.textContaining('Kopia zapasowa się nie udała'), findsOne);
+    expect(find.textContaining('Nieskopiowano: '), findsOne);
   });
 }

@@ -5,13 +5,13 @@ import { save } from "./disk";
 import { files } from "./memfs";
 
 type Field = [name: string, label: string, type?: string, options?: [string, string][]];
-const FIRM: Field[] = [["name", "Nazwa firmy"], ["owner", "Imię"], ["surname", "Nazwisko"], ["nip", "NIP (10 cyfr)"], ["street", "Ulica i numer"],
-  ["code", "Kod pocztowy"], ["city", "Miasto"], ["zus", "Twój rachunek ZUS (NRS), potrzebny w Przelewach"], ["start", "Początek firmy (od 2026)", "date"],
-  ["form", "Forma opodatkowania", "select", [["regular", "Skala podatkowa"], ["linear", "Podatek liniowy 19%"], ["lump", "Ryczałt 12%"]]]];
-const SALE: Field[] = [["number", "Numer faktury"], ["date", "Data", "date"], ["client", "Nabywca (firma za granicą)"], ["country", "Kraj nabywcy (np. DE)"], ["taxId", "Numer VAT nabywcy"], ["net", "Netto (zł)", "number"],
+const FIRM: Field[] = [["name", "Firma"], ["owner", "Imię"], ["surname", "Nazwisko"], ["nip", "NIP"], ["street", "Ulica"],
+  ["code", "Kod"], ["city", "Miasto"], ["zus", "NRS"], ["start", "Start", "date"],
+  ["form", "Forma", "select", [["regular", "Skala"], ["linear", "Liniowy 19%"], ["lump", "Ryczałt 12%"]]]];
+const SALE: Field[] = [["number", "Numer"], ["date", "Data", "date"], ["client", "Nabywca"], ["country", "Kraj"], ["taxId", "VAT"], ["net", "Netto", "number"],
   ["paid", "Zapłacona", "checkbox"]];
-const COST: Field[] = [["number", "Numer faktury"], ["date", "Data", "date"], ["seller", "Sprzedawca"], ["nip", "NIP sprzedawcy"],
-  ["net", "Netto (zł)", "number"], ["vat", "VAT (zł)", "number"]];
+const COST: Field[] = [["number", "Numer"], ["date", "Data", "date"], ["seller", "Sprzedawca"], ["nip", "NIP"],
+  ["net", "Netto", "number"], ["vat", "VAT", "number"]];
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...kids: (Node | string)[]) => {
   const e = Object.assign(document.createElement(tag), props);
@@ -64,13 +64,13 @@ export function panel(today: () => string): void {
   function takeFile() {
     const input = el("input", { type: "file", accept: ".json,application/json" });
     input.onchange = async () => {
-      const text = await input.files?.[0]?.text();
+      const picked = input.files?.[0], text = await picked?.text();
       if (text === undefined) return;
       void act(() => {
         let kept: { app?: string; files?: [string, string | null][] };
         try { kept = JSON.parse(text); } catch { kept = {}; }
         if (kept.app !== "ksiegowosc" || !kept.files?.some(([p]) => p === "/visitor/.config/ksiegowosc/site.json")) {
-          throw new Error("To nie jest plik zapisany z tej strony.");
+          throw new Error(`⚠️ Obcy: ${picked!.name}`);
         }
         files.clear();
         files.set("/", { data: null, mtime: 0 });
@@ -93,26 +93,25 @@ export function panel(today: () => string): void {
     const open = [...dialog.querySelectorAll("details")].map((d) => d.open);
     const f = books.firm();
     dialog.replaceChildren(
-      el("header", {}, el("h2", { textContent: "Moje dane" }), button("Zamknij", () => dialog.close())),
-      el("p", { textContent: "Wszystko zostaje w tej przeglądarce. Na start widzisz zmyśloną firmę." }),
+      el("header", {}, el("h2", { textContent: "Dane" }), button("Zamknij", () => dialog.close())),
+      el("p", { textContent: "🔒 Lokalnie" }),
       el("p", { className: "problem", textContent: problem }),
-      part("Firma", form(FIRM, f as never, "Zapisz firmę", (v) => books.saveFirm(v, today())),
-        el("p", { textContent: "Własna firma od zera: wypełnij pola wyżej i wybierz:" }),
-        button("Zacznij z pustymi księgami", () => {
+      part("Firma", form(FIRM, f as never, "Zapisz", (v) => books.saveFirm(v, today())),
+        button("🧹 Wyczyść", () => {
           const i = dialog.querySelector("form")!;
           const v = Object.fromEntries(new FormData(i)) as never;
-          if (confirm("Usunąć obecne faktury i koszty z tej przeglądarki?")) void act(() => books.empty(v, today()));
+          if (confirm(`🗑 Usunąć? ${books.sales().length + books.costs().length} 🧾`)) void act(() => books.empty(v, today()));
         })),
-      part("Faktury sprzedaży", el("p", { textContent: "Aplikacja liczy tylko usługi dla firm z zagranicy (art. 28b, stawka „np”)." }), form(SALE, { date: today(), country: "DE" }, "Dodaj fakturę", (v) => books.addSale(v, today())),
+      part("Sprzedaż", el("p", { textContent: "🌍 Zagranica: 28b" }), form(SALE, { date: today(), country: "DE" }, "➕ Dodaj", (v) => books.addSale(v, today())),
         list("sale", books.sales(), (i) => i.client)),
-      part("Koszty", form(COST, { date: today() }, "Dodaj koszt", (v) => books.addCost(v, today())), list("cost", books.costs(), (i) => i.seller)),
-      part("Plik z danymi", button("Zapisz do pliku", giveFile), button("Wczytaj z pliku", takeFile),
-        button("Przywróć przykład", () => { if (confirm("Zastąpić swoje dane przykładem?")) void act(() => books.sample(today())); })),
+      part("Koszty", form(COST, { date: today() }, "➕ Dodaj", (v) => books.addCost(v, today())), list("cost", books.costs(), (i) => i.seller)),
+      part("Plik", button("⬇ Zapisz", giveFile), button("⬆ Wczytaj", takeFile),
+        button("↺ Przykład", () => { if (confirm(`♻ Zastąpić? ${books.sales().length + books.costs().length} 🧾`)) void act(() => books.sample(today())); })),
     );
     dialog.querySelectorAll("details").forEach((d, i) => { d.open = open[i] ?? false; });
   }
 
   dialog.onclose = () => { if (changed) location.reload(); };
-  document.getElementById("bar")!.append(button("Moje dane", () => { problem = ""; render(); dialog.showModal(); }, "btn-primary"));
+  document.getElementById("bar")!.append(button("👤 Dane", () => { problem = ""; render(); dialog.showModal(); }, "btn-primary"));
   document.body.append(dialog);
 }

@@ -50,7 +50,7 @@ export interface Step {
   links?: StepLink[];
   copies?: StepCopy[];
   action?: StepAction;
-  /** "Krok po kroku": the app shows it page by page (lib/ui/guide_screen.dart). */
+  /** "Instrukcja": the app shows it page by page (lib/ui/guide_screen.dart). */
   guide?: Guide;
   /** A key that opens another screen of the app: a list of steps at `path` under `title`, or the PIT-36 preview
    * (`path` "/api/pit36"). */

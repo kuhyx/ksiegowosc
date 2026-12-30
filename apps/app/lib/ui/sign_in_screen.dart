@@ -1,6 +1,7 @@
 import 'package:design_system/design_system.dart';
 import 'package:ksiegowosc_app/api.dart';
 import 'package:ksiegowosc_app/passkey.dart';
+import 'package:ksiegowosc_app/ui/official_screen.dart';
 import 'package:kuhy_credit/kuhy_credit.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -71,22 +72,20 @@ class _SignInScreenState extends State<SignInScreen> {
           FilledButton.icon(
             onPressed: _busy ? null : () => _run(widget.api.demoSignIn),
             icon: const Icon(Icons.science),
-            label: const Text('Zaloguj do wersji demo'),
+            label: const Text('Demo'),
           ),
           const SizedBox(height: AppSpacing.md),
-          const Text(
-            'DEBUG ONLY: tylko do testów, nie używaj tej aplikacji. Dane są '
-            'zmyślone, a serwer demo działa na komputerze. Nic nie trafia do '
-            'prawdziwych ksiąg.',
+          const AppBanner(
+            'Zmyślone',
+            tone: AppPillTone.warning,
+            icon: Icons.warning_amber,
           ),
         ],
       );
     } else if (st.host == null) {
-      body = const Text(
-        'Passkey nie działa na adresie IP. Otwórz http://localhost:8787.',
-      );
+      body = const Text('Otwórz: http://localhost:8787');
     } else if (!widget.passkeys.supported) {
-      body = const Text('Ta wersja aplikacji nie ma jeszcze passkeyów.');
+      body = const HowChips([(Icons.key_off, 'Nieobsługiwane')]);
     } else {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -95,19 +94,21 @@ class _SignInScreenState extends State<SignInScreen> {
             FilledButton.icon(
               onPressed: _busy ? null : () => _run(_add),
               icon: const Icon(Icons.key),
-              label: const Text('Utwórz passkey na tym komputerze'),
+              label: const Text('Utwórz'),
             )
           else ...[
             FilledButton.icon(
               onPressed: _busy || st.passkeys == 0 ? null : () => _run(_signIn),
-              icon: const Icon(Icons.login),
-              label: const Text('Zaloguj passkeyem'),
+              icon: const Icon(Icons.key),
+              label: const Text('Zaloguj'),
             ),
             const SizedBox(height: AppSpacing.xl),
-            const Text(
-              'Nowe urządzenie? Na zalogowanym urządzeniu kliknij '
-              '„Dodaj urządzenie” i wpisz tu kod.',
-            ),
+            // A new device: on a signed-in one, add a device, type its code.
+            const HowChips([
+              (Icons.devices, 'Zalogowane'),
+              (Icons.add, 'Urządzenie'),
+              (Icons.dialpad, 'Kod'),
+            ]),
             const SizedBox(height: AppSpacing.sm),
             TextField(
               controller: _code,
@@ -122,14 +123,14 @@ class _SignInScreenState extends State<SignInScreen> {
               onPressed: _busy || _code.text.trim().length < 8
                   ? null
                   : () => _run(() => _add(code: _code.text.trim())),
-              child: const Text('Dodaj passkey'),
+              child: const Text('Dodaj'),
             ),
           ],
         ],
       );
     }
     return Scaffold(
-      appBar: AppBar(title: const Text('Księgowość: zaloguj się')),
+      appBar: AppBar(title: const Text('Księgowość')),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),

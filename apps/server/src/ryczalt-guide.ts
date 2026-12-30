@@ -1,4 +1,4 @@
-// "Krok po kroku" for the year-end step "Forma opodatkowania": ryczałt from next year by a change of the CEIDG
+// "Instrukcja" for the year-end step "Forma opodatkowania": ryczałt from next year by a change of the CEIDG
 // entry (art. 9 ust. 1 i 1c ustawy o ryczałcie). The labels follow the CEIDG-1 instruction (field 16
 // "Oświadczenie o formie opłacania podatku dochodowego", "Data powstania zmiany") and the MRiT note on the change;
 // the screens after the login are schematic (no photo there), the first two are photos (guide-pictures.ts).
@@ -22,7 +22,7 @@ export function mbankBooksPages(year: number): GuidePage[] {
   const note = `Dzień dobry, od 1 stycznia ${year} moja firma rozlicza się ryczałtem od przychodów ewidencjonowanych `
     + "(było: zasady ogólne, KPiR). Proszę zmienić w danych firmy rodzaj prowadzonej księgowości na „Ryczałt ewidencjonowany”.";
   return [
-    { title: "Powiedz mBankowi", links: [{ label: "Regulamin rachunków dla firm (mBank), rozdz. 15", url: MBANK_TERMS }], lines: [
+    { title: "Powiedz mBankowi", links: [{ label: "Regulamin", url: MBANK_TERMS }], lines: [
       "Konto firmowe w mBanku? Regulamin (rozdz. 15 pkt 1 lit. g) każe zgłosić zmianę formy rozliczania się z urzędem skarbowym.",
       "Zaloguj się do mBanku na komputerze i przełącz się na profil firmowy. Potem Pomoc > Załatw swoje sprawy > Zmień dane.", SCHEMAT_MBANK],
       mock: mock("mBank (profil firmowy) > Pomoc", { kind: "title", label: "Załatw swoje sprawy" }, { kind: "button", label: "Zmień dane", mark: true }) },
@@ -32,7 +32,7 @@ export function mbankBooksPages(year: number): GuidePage[] {
       mock: mock("Zmień dane firmy", { kind: "title", label: "Dane firmy" },
         { kind: "field", label: "Rodzaj prowadzonej księgowości", value: "Ryczałt ewidencjonowany", mark: true },
         { kind: "button", label: "Zapisz" }) },
-    { title: "Nie ma tego pola?", copies: [{ label: "Wiadomość do mBanku", value: note }], lines: [
+    { title: "Nie ma tego pola?", copies: [{ label: "Wiadomość", value: note }], lines: [
       "Napisz na czacie (w aplikacji mBanku albo w serwisie: ikona czatu) i wklej wiadomość poniżej.",
       `Albo zadzwoń na mLinię dla firm: ${MLINIA}. Bank nie przyjmuje takich spraw e-mailem.`, SCHEMAT_MBANK],
       mock: mock("mBank > Czat", { kind: "field", label: "Wiadomość", value: note }, { kind: "button", label: "Wyślij", mark: true }) },
@@ -42,21 +42,21 @@ export function mbankBooksPages(year: number): GuidePage[] {
 export function ryczaltGuide(next: number, due: IsoDate): Guide {
   const day = `01-01-${next}`;
   return {
-    label: "Krok po kroku",
+    label: "Instrukcja",
     pages: [
       { title: "Kiedy", lines: [
         `Między 1 stycznia a ${plDate(due)}. Najlepiej w styczniu, zanim wystawisz fakturę za styczeń.`,
         `Nie wcześniej: CEIDG nie przyjmie daty zmiany z przyszłości, więc w grudniu wniosku z datą ${day} nie wyślesz.`,
         "Zajmie to ok. 10 minut. Potrzebny jest mObywatel albo bank (logowanie) i Profil Zaufany (podpis).",
         "Wygodniej na komputerze: kod QR zeskanujesz telefonem." ] },
-      { title: "Otwórz wniosek", shot: "ceidg-start", links: [{ label: "Zmień dane firmy w CEIDG", url: CEIDG_CHANGE }],
+      { title: "Otwórz wniosek", shot: "ceidg-start", links: [{ label: "CEIDG", url: CEIDG_CHANGE }],
         lines: ["Otwórz stronę „Zmień dane firmy w CEIDG” na biznes.gov.pl i kliknij ROZPOCZNIJ (w czerwonej ramce)."] },
       { title: "Zaloguj się", shot: "ceidg-login",
         lines: ["Na komputerze wybierz „Aplikacja mObywatel” i zeskanuj kod QR w mObywatelu na telefonie.",
           "Na telefonie wygodniej: „Bankowość elektroniczna” i Twój bank."] },
       { title: "Wybierz firmę", lines: ["Wybierz swoją firmę (profil przedsiębiorcy) i kliknij Dalej.", SCHEMAT],
         mock: mock("Wybierz profil", { kind: "choice", label: "Twoja firma (NIP)", on: true, mark: true }, { kind: "button", label: "Dalej" }) },
-      { title: "Rodzaj wniosku i data", copies: [{ label: "Data powstania zmiany", value: day }],
+      { title: "Rodzaj wniosku i data", copies: [{ label: "Data", value: day }],
         lines: ["Rodzaj wniosku: „Wniosek o zmianę wpisu w CEIDG”.",
           `Data powstania zmiany: ${day}, dzień, od którego płacisz ryczałt. Tej daty nie da się potem poprawić.`, SCHEMAT],
         mock: mock("Wniosek o zmianę wpisu w CEIDG", { kind: "choice", label: "Wniosek o zmianę wpisu w CEIDG", on: true },

@@ -46,7 +46,7 @@ class _DocsScreenState extends State<DocsScreen> {
     DocFilter.all: 'Wszystkie',
     DocFilter.unpaid: 'Nieopłacone',
     DocFilter.ksef: 'KSeF',
-    DocFilter.noKsef: 'Bez KSeF',
+    DocFilter.noKsef: '✗ KSeF',
   };
 
   @override
@@ -76,11 +76,11 @@ class _DocsScreenState extends State<DocsScreen> {
                 ),
               ),
               icon: const Icon(Icons.add),
-              label: const Text('Nowa faktura'),
+              label: const Text('Faktura'),
             )
           : null,
       body: widget.docs.isEmpty
-          ? const Center(child: Text('Brak faktur w tym roku.'))
+          ? const Center(child: Text('0 faktur'))
           : Padding(
               padding: const EdgeInsets.all(AppSpacing.sm),
               child: Column(
@@ -101,9 +101,7 @@ class _DocsScreenState extends State<DocsScreen> {
                         onPressed: () => setState(() => _bySum = !_bySum),
                         iconAlignment: IconAlignment.end,
                         icon: const Icon(Icons.swap_vert),
-                        label: Text(
-                          _bySum ? 'Wartość netto' : 'Data wystawienia',
-                        ),
+                        label: Text(_bySum ? 'Netto' : 'Data'),
                       ),
                     ],
                   ),
@@ -128,7 +126,7 @@ class _DocsScreenState extends State<DocsScreen> {
                   ),
                   Expanded(
                     child: shown.isEmpty
-                        ? const Center(child: Text('Brak dokumentów'))
+                        ? const Center(child: Text('0 dokumentów'))
                         : ListView(
                             padding: const EdgeInsets.only(bottom: 80),
                             children: _bySum
@@ -244,7 +242,7 @@ class DocDetails extends StatelessWidget {
             [
               d.date,
               if (d.country != 'PL') d.country,
-              if (d.ksef != null) 'KSeF ${d.ksef}' else 'bez KSeF',
+              if (d.ksef != null) 'KSeF ${d.ksef}' else '✗ KSeF',
               ?d.category,
               if (d.status != null) _paid(d),
             ].join(' · '),
@@ -267,7 +265,7 @@ class DocDetails extends StatelessWidget {
                   ),
                 ),
               icon: const Icon(Icons.copy_all),
-              label: const Text('Wystaw podobną'),
+              label: const Text('Powiel'),
             ),
           ],
         ],

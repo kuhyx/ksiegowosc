@@ -10,6 +10,14 @@ import 'package:ksiegowosc_app/ui/web_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+/// One thing to type or to see on a page: an icon and one word (or a number).
+typedef How = (IconData icon, String text);
+
+const IconData _type = Icons.edit; // what to type in
+const IconData _same = Icons.drag_handle; // „=”: what the page shows must match
+const IconData _see = Icons.visibility; // what to look at
+const IconData _login = Icons.login;
+
 /// One official page: its name, its address, and what to do there.
 class Official {
   const new(
@@ -24,8 +32,8 @@ class Official {
   final String name;
   final String url;
 
-  /// What to type in and what to compare, in one or two sentences.
-  final String how;
+  /// What to type in and what to compare, in order.
+  final List<How> how;
 
   /// The site sends a phone away: the phone asks for it as a PC would.
   final bool desktop;
@@ -46,95 +54,99 @@ class OfficialGroup {
 }
 
 const mikrorachunek = Official(
-  'Generator mikrorachunku podatkowego (podatki.gov.pl)',
+  'Mikrorachunek',
   'https://podatki.gov.pl/generator-mikrorachunku-podatkowego',
-  'Wpisz swój NIP. Numer, który pokaże, musi być taki sam jak „Konto” '
-      'przelewu podatkowego. PIT i VAT idą na ten sam mikrorachunek.',
+  [(_type, 'NIP'), (_same, '= Konto'), (Icons.merge, 'PIT/VAT')],
   fill: fillMikrorachunek,
   fillHost: 'podatki-arch.mf.gov.pl', // podatki.gov.pl sends you there (301)
 );
 
-const eUrzad = Official(
-  'e-Urząd Skarbowy: Rozliczenia',
-  'https://urzadskarbowy.gov.pl',
-  'Zaloguj się (profil zaufany, mObywatel albo bank). W zakładce '
-      '„Rozliczenia” widać każdą wpłatę PIT i VAT, gdy urząd ją zaksięguje: '
-      'po przelewie najwcześniej po 2 dniach roboczych.',
-);
+const eUrzad = Official('e-Urząd', 'https://urzadskarbowy.gov.pl', [
+  (_login, 'Zaloguj'),
+  (_see, 'Rozliczenia'),
+  (Icons.schedule, '≥2 robocze'),
+]);
 
-const nrs = Official(
-  'Wyszukiwarka numeru rachunku składkowego (eskladka.pl, ZUS)',
-  'https://eskladka.pl/Home',
-  'Wybierz NIP i wpisz swój NIP, jako drugi wybierz PESEL albo imię i '
-      'nazwisko, naciśnij SPRAWDŹ. Numer, który pokaże, musi być taki sam '
-      'jak „Konto” przelewu do ZUS. Cyfry 3–13 to zawsze 60000002026.',
-  fill: fillNrs,
-);
+const nrs = Official('eSkładka', 'https://eskladka.pl/Home', [
+  (_type, 'NIP'),
+  (_type, 'PESEL'),
+  (Icons.touch_app, 'SPRAWDŹ'),
+  (_same, '= Konto'),
+  (Icons.pin, '3–13: 60000002026'),
+], fill: fillNrs);
 
-const eZus = Official(
-  'eZUS: Składki i salda',
-  'https://www.zus.pl/ezus/logowanie',
-  'Zaloguj się. W „Składki i salda” widać, ile ZUS zaksięgował za każdy '
-      'miesiąc i czy jest zaległość; tam też jest Twój numer rachunku.',
-);
+const eZus = Official('eZUS', 'https://www.zus.pl/ezus/logowanie', [
+  (_login, 'Zaloguj'),
+  (_see, 'Salda'),
+  (Icons.account_balance, 'Numer'),
+]);
 
 const jpkStatus = Official(
-  'Status JPK_V7 i UPO (Klient JPK_WEB, MF)',
+  'JPK_V7',
   'https://e-mikrofirma.mf.gov.pl/jpk-client/status',
-  'Wpisz numer referencyjny (32 znaki; w UPO to „Identyfikator '
-      'dokumentu”). Status 200 znaczy: plik złożony. Inny niż 200: plik nie '
-      'jest złożony. Próby z bramki testowej MF tu nie są.',
+  [
+    (_type, 'UPO'),
+    (Icons.pin, '32 znaki'),
+    (Icons.check_circle, '200 złożony'),
+    (Icons.cancel, '≠200 niezłożony'),
+    (Icons.block, 'Testowe'),
+  ],
   desktop: true,
   fill: fillJpk,
 );
 
 const eDeklaracje = Official(
-  'Status e-Deklaracji (PIT roczny)',
+  'e-Deklaracje',
   'https://klient-eformularz.mf.gov.pl/declaration-client/status',
-  'Wpisz numer referencyjny zeznania. Status 200 znaczy: złożone. Złożone '
-      'zeznania widać też w e-Urzędzie Skarbowym.',
+  [
+    (_type, 'Referencyjny'),
+    (Icons.check_circle, '200 złożone'),
+    (Icons.account_balance, 'e-Urząd'),
+  ],
 );
 
-const ksefApp = Official(
-  'KSeF: Aplikacja Podatnika',
-  'https://ap.ksef.mf.gov.pl/',
-  'Zaloguj się jako firma. Na liście faktur sprzedaży jest każda faktura '
-      'wysłana do prawdziwego KSeF, z numerem KSeF jak w aplikacji.',
-);
+const ksefApp = Official('KSeF', 'https://ap.ksef.mf.gov.pl/', [
+  (_login, 'Firma'),
+  (_see, 'Sprzedaż'),
+  (_same, '= KSeF'),
+]);
 
-const ksefTestApp = Official(
-  'KSeF testowy: Aplikacja Podatnika',
-  'https://ap-test.ksef.mf.gov.pl/',
-  'Tu są próby z serwera testowego (wymyślone dane), nie prawdziwe faktury.',
-);
+const ksefTestApp = Official('Testowy', 'https://ap-test.ksef.mf.gov.pl/', [
+  (Icons.science, 'Wymyślone'),
+]);
 
-const whiteList = Official(
-  'Wykaz podatników VAT (biała lista)',
-  'https://wykazpodatnikowvat.mf.gov.pl/',
-  'Wpisz swój NIP. Konto firmowe, na które klient płaci, musi tu być; '
-      'jeśli go nie ma, zgłoś je w CEIDG.',
-);
+const whiteList = Official('Wykaz', 'https://wykazpodatnikowvat.mf.gov.pl/', [
+  (_type, 'NIP'),
+  (_same, '= Konto'),
+  (Icons.add_circle_outline, 'CEIDG'),
+]);
 
 const ceidg = Official(
-  'CEIDG: wyszukiwarka firm (biznes.gov.pl)',
+  'CEIDG',
   'https://www.biznes.gov.pl/pl/wyszukiwarka-firm/',
-  'Wpisz swój NIP. Sprawdź nazwę, adres, PKD i to, że firma jest aktywna.',
+  [
+    (_type, 'NIP'),
+    (Icons.check_circle, 'Nazwa'),
+    (Icons.check_circle, 'Adres'),
+    (Icons.check_circle, 'PKD'),
+    (Icons.check_circle, 'Aktywna'),
+  ],
   fill: fillCeidg,
 );
 
-const ksefInfo = Official(
-  'KSeF: informacje MF',
-  'https://ksef.podatki.gov.pl/',
-  'Terminy, instrukcje i komunikaty o przerwach w KSeF.',
-);
+const ksefInfo = Official('Informacje', 'https://ksef.podatki.gov.pl/', [
+  (Icons.event, 'Terminy'),
+  (Icons.menu_book, 'Instrukcje'),
+  (Icons.cloud_off, 'Przerwy'),
+]);
 
 /// All the pages, by what you pay or send.
 const officialGroups = [
-  OfficialGroup('PIT i VAT: przelewy', [mikrorachunek, eUrzad]),
-  OfficialGroup('ZUS: przelewy', [nrs, eZus]),
-  OfficialGroup('Deklaracje: JPK_V7 i PIT', [jpkStatus, eDeklaracje, eUrzad]),
-  OfficialGroup('Faktury: KSeF', [ksefApp, ksefTestApp, ksefInfo]),
-  OfficialGroup('Firma: konto i wpis', [whiteList, ceidg]),
+  OfficialGroup('PIT/VAT', [mikrorachunek, eUrzad]),
+  OfficialGroup('ZUS', [nrs, eZus]),
+  OfficialGroup('Deklaracje', [jpkStatus, eDeklaracje, eUrzad]),
+  OfficialGroup('Faktury', [ksefApp, ksefTestApp, ksefInfo]),
+  OfficialGroup('Firma', [whiteList, ceidg]),
 ];
 
 /// Where to check [t]: the account number first, then the payment.

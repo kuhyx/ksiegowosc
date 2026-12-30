@@ -1,4 +1,4 @@
-// "Krok po kroku" for sending our PIT-36 (pit36-file.ts): Twój e-PIT in e-Urząd Skarbowy, each sum to copy.
+// "Instrukcja" for sending our PIT-36 (pit36-file.ts): Twój e-PIT in e-Urząd Skarbowy, each sum to copy.
 // The MF (podatki.gov.pl "PIT-36 za 2025 rok"): in Twój e-PIT you type the firm's revenue and costs
 // yourself and PIT/B is added by itself; the PIT-11 sums and the advances paid come filled in by the KAS. The wizard
 // is behind a login, so its screens are drawn (SCHEMAT), and the sums are named by what they are, not by box
@@ -51,8 +51,8 @@ export function sendGuide(d: DryRun, opts: { pdf?: string; office?: string; acco
     r.balance < 0 ? { label: "Nadpłata (zwrot)", value: zl(-r.balance) } : { label: "Do zapłaty", value: zl(r.balance) }];
   const jobs = d.jobs.flatMap((j): StepCopy[] => [{ label: `${j.payer}: przychód`, value: zl(j.pay) }, { label: `${j.payer}: koszty`, value: zl(j.costs) },
     { label: `${j.payer}: składki społeczne`, value: zl(j.socialZus) }, { label: `${j.payer}: zaliczka pobrana`, value: zl(j.advance) }]);
-  return { label: "Krok po kroku", pages: [
-    { title: "Zaloguj się do e-Urzędu Skarbowego", shot: "eus-start", links: [{ label: "Otwórz e-Urząd Skarbowy", url: EUS }], lines: [
+  return { label: "Instrukcja", pages: [
+    { title: "Zaloguj się do e-Urzędu Skarbowego", shot: "eus-start", links: [{ label: "e-Urząd", url: EUS }], lines: [
       `Od 15 lutego do ${due}. Wysyłasz sam.`,
       "Zaloguj się przez login.gov.pl: mObywatel, profil zaufany albo bank.",
       "Na stronie głównej e-Urzędu wybierz kafelek „Twój e-PIT”."] },
@@ -89,8 +89,8 @@ export function sendGuide(d: DryRun, opts: { pdf?: string; office?: string; acco
       "Potem w aplikacji dotknij „Wysłałem PIT-36”: aplikacja zapisze dzień i przestanie przypominać."],
       mock: mock("Twój e-PIT", { kind: "button", label: "Wyślij", mark: true }, { kind: "text", label: "UPO: pobierz" }) },
     r.balance > 0
-      ? { title: "Zapłać", copies: [{ label: "Kwota", value: zl(r.balance) }, ...(micro ? [{ label: "Mikrorachunek podatkowy", value: micro }] : []),
-        { label: "Symbol formularza", value: "PIT36" }, { label: "Okres", value: `${String(year).slice(2)}R` }], lines: [
+      ? { title: "Zapłać", copies: [{ label: "Kwota", value: zl(r.balance) }, ...(micro ? [{ label: "Mikrorachunek", value: micro }] : []),
+        { label: "Symbol", value: "PIT36" }, { label: "Okres", value: `${String(year).slice(2)}R` }], lines: [
         `Dopłata ${zl(r.balance)} do ${due}, przelewem na mikrorachunek podatkowy (ten sam, co dla PIT-5).`,
         "Jako przelew podatkowy (w banku: „Przelew do US”): symbol PIT36, okres roczny."] }
       : { title: r.balance < 0 ? "Zwrot" : "Nic do zapłaty", lines: r.balance < 0 ? [

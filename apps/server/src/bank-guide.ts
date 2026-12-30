@@ -1,4 +1,4 @@
-// "Krok po kroku" for the first two steps of the move to a firm account (bank-switch-route.ts). mBank: an
+// "Instrukcja" for the first two steps of the move to a firm account (bank-switch-route.ts). mBank: an
 // mBiznes konto Standard. A customer who already has a private account there takes the "Tak, jestem" path of mBank's
 // form, then the usual login. With the promotion "Rozwijaj firmę z płatnościami od mBanku – edycja 2" while the
 // firm may join it (its rules: applied for 1.12.2026–31.03.2027, a firm at most 12 months old from its CEIDG start
@@ -38,7 +38,7 @@ function pricePage(o: BankGuideFacts): GuidePage {
     "Konto: 0 zł w miesiącu z przelewem do ZUS, inaczej 19 zł. Przelewy do ZUS i US: 0 zł.",
     "Inne przelewy przez internet: 1,5 zł. Karta: 5 zł miesięcznie (także nieużywana).",
     "Zajrzyj na stronę mBanku: może jest nowa promocja dla firm."] };
-  return { title: "Promocja do " + plDate(until), links: [{ label: "Regulamin promocji (PDF)", url: PROMO_RULES }], lines: [
+  return { title: "Promocja do " + plDate(until), links: [{ label: "Regulamin", url: PROMO_RULES }], lines: [
     `Firma działa od ${plDate(o.firmStart!)}, więc łapie się na promocję „Rozwijaj firmę z płatnościami od mBanku – edycja 2”.`,
     "Przez 24 miesiące: konto za 0 zł bez warunków, przelewy przez internet (także SEPA) za 0 zł, pierwsza karta za 0 zł.",
     "Potem konto za 0 zł w miesiącu z przelewem do ZUS albo z wpływami od 1000 zł, inaczej 19 zł.",
@@ -49,10 +49,10 @@ function pricePage(o: BankGuideFacts): GuidePage {
 /** Step 1: open the mBiznes konto Standard (here: the path for someone who is an mBank customer), then give the app its number. */
 export function mbankGuide(o: BankGuideFacts = {}): Guide {
   return {
-    label: "Krok po kroku",
+    label: "Instrukcja",
     pages: [
       pricePage(o),
-      { title: "Otwórz wniosek", shot: "mbank-start", links: [{ label: "Wniosek o konto firmowe (mBank)", url: MBANK_FORM }], lines: [
+      { title: "Otwórz wniosek", shot: "mbank-start", links: [{ label: "Wniosek", url: MBANK_FORM }], lines: [
         "Otwórz wniosek przyciskiem poniżej. Jeśli masz już konto w mBanku, na pytanie „Czy jesteś już w mBanku?” zaznacz „Tak, jestem”.",
         "Kliknij wtedy „zaloguj się” (w czerwonej ramce), zaloguj się i potwierdź w aplikacji mBanku.",
         "Wygodniej na komputerze: wniosek ma kilka stron."] },
@@ -70,10 +70,10 @@ export function mbankGuide(o: BankGuideFacts = {}): Guide {
         "Konto działa po kilku minutach.", SCHEMAT],
         mock: mbankMock(undefined, { kind: "section", label: "Podsumowanie" }, { kind: "check", label: "Zapoznałem się z umową i cennikiem", on: true },
           { kind: "button", label: "Potwierdź w aplikacji", mark: true }) },
-      { title: "Numer konta", mock: mock("Aplikacja > Zmiana konta firmowego", { kind: "field", label: "Numer nowego konta (26 cyfr)", value: "61 1140 2004 …" },
-        { kind: "button", label: "Wpisz numer nowego konta", mark: true }), lines: [
+      { title: "Numer konta", mock: mock("Aplikacja > Przenosiny", { kind: "field", label: "Konto", value: "61 1140 2004 …" },
+        { kind: "button", label: "Wpisz", mark: true }), lines: [
         "Konto firmowe widać w tym samym logowaniu: w aplikacji przełącz się na profil firmowy.",
-        "Skopiuj numer konta (26 cyfr), wróć tutaj i dotknij „Wpisz numer nowego konta”.",
+        "Skopiuj numer konta (26 cyfr), wróć tutaj i dotknij „Wpisz”.",
         "Aplikacja sprawdzi numer i przygotuje resztę: CEIDG, wiadomość do klienta, biuro."] },
     ],
   };
@@ -83,23 +83,23 @@ export function mbankGuide(o: BankGuideFacts = {}): Guide {
 export function ceidgAccountGuide(account?: string, today?: IsoDate): Guide {
   const day = today ? `${today.slice(8, 10)}-${today.slice(5, 7)}-${today.slice(0, 4)}` : "";
   return {
-    label: "Krok po kroku",
+    label: "Instrukcja",
     pages: [
       { title: "Kiedy", lines: [
         "Do 7 dni od otwarcia konta. Zajmie to ok. 10 minut.",
         "Potrzebny jest mObywatel albo bank (logowanie) i Profil Zaufany (podpis).",
         "Wygodniej na komputerze: kod QR zeskanujesz telefonem."] },
-      { title: "Otwórz wniosek", shot: "ceidg-start", links: [{ label: "Zmień dane firmy w CEIDG", url: CEIDG_CHANGE }],
+      { title: "Otwórz wniosek", shot: "ceidg-start", links: [{ label: "CEIDG", url: CEIDG_CHANGE }],
         lines: ["Otwórz stronę „Zmień dane firmy w CEIDG” na biznes.gov.pl i kliknij ROZPOCZNIJ (w czerwonej ramce)."] },
       { title: "Zaloguj się", shot: "ceidg-login", lines: [
         "Na komputerze wybierz „Aplikacja mObywatel” i zeskanuj kod QR w mObywatelu na telefonie.",
         "Możesz też wybrać „Bankowość elektroniczna” i mBank."] },
-      { title: "Rodzaj wniosku i data", ...(day ? { copies: [{ label: "Data powstania zmiany", value: day }] } : {}), lines: [
+      { title: "Rodzaj wniosku i data", ...(day ? { copies: [{ label: "Data", value: day }] } : {}), lines: [
         "Wybierz firmę, potem „Wniosek o zmianę wpisu w CEIDG”.",
         "Data powstania zmiany: dzień otwarcia konta (albo dzisiejszy). Nie może być z przyszłości.", SCHEMAT_CEIDG],
         mock: mock("Wniosek o zmianę wpisu w CEIDG", { kind: "choice", label: "Wniosek o zmianę wpisu w CEIDG", on: true },
           { kind: "field", label: "Data powstania zmiany", value: day, mark: true }, { kind: "button", label: "Dalej" }) },
-      { title: "Rachunek firmowy", ...(account ? { copies: [{ label: "Numer rachunku (same cyfry)", value: account }] } : {}), lines: [
+      { title: "Rachunek firmowy", ...(account ? { copies: [{ label: "Rachunek", value: account }] } : {}), lines: [
         "Zaznacz zmianę rachunków bankowych. W polu 22.1 „Rachunek firmowy” dodaj nowe konto.",
         "Kraj: Polska. Numer rachunku: same cyfry, bez spacji i bez PL. Waluta: PLN. SWIFT zostaw pusty.",
         "Zaznacz „Rachunek, na który dokonywany będzie zwrot podatku”.",
@@ -112,7 +112,7 @@ export function ceidgAccountGuide(account?: string, today?: IsoDate): Guide {
         "Sam podpis nie wystarczy: niewysłany wniosek nic nie zmienia.", SCHEMAT_CEIDG],
         mock: mock("Podsumowanie", { kind: "button", label: "Podpisz Profilem Zaufanym" }, { kind: "button", label: "Wyślij", mark: true }) },
       { title: "Potem", mock: mock("Wykaz podatników VAT (biała lista)", { kind: "text", label: "Konto widoczne po 1–3 dniach" },
-        { kind: "check", label: "Konto w CEIDG (biała lista VAT)", on: true, mark: true }), lines: [
+        { kind: "check", label: "CEIDG", on: true, mark: true }), lines: [
         "CEIDG przekaże numer urzędowi skarbowemu. Biała lista pokaże go po 1–3 dniach.",
         "Aplikacja sprawdza listę sama i odhaczy ten krok."] },
     ],

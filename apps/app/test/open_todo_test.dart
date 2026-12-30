@@ -85,7 +85,7 @@ void main() {
     expect(todo.value, isNull);
     await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
-    expect(find.text('Do zrobienia'), findsOne);
+    expect(find.widgetWithText(AppBar, 'Terminy'), findsOne);
     expect(tab(t), 1);
     // Only once: the list loads again after the steps.
     expect(find.byType(StepsScreen), findsNothing);
@@ -109,7 +109,7 @@ void main() {
     await t.pumpWidget(const SizedBox());
     final step = await open(t, 'step Zrobiony');
     expect((tab(t), step.value), (3, null));
-    expect(find.text('Dotknij kroku: zobaczysz, co zrobić.'), findsOne);
+    expect(find.text('Dotknij'), findsOne);
   });
 
   testWidgets('nothing asked for opens Start', (t) async {

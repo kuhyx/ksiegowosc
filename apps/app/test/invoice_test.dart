@@ -89,7 +89,7 @@ void main() {
     expect(find.text('1 Main St, N1 1AA London, GB'), findsOneWidget);
     expect(find.widgetWithText(TextField, '10.12.2026'), findsNWidgets(2));
     expect(
-      find.textContaining('Termin zapłaty: 24.12.2026 (14 dni)'),
+      find.textContaining('Termin: 24.12.2026'),
       findsOneWidget,
     );
     expect(
@@ -97,30 +97,30 @@ void main() {
       findsOneWidget,
     );
     expect(find.widgetWithText(TextField, '1 500,00'), findsOneWidget);
-    expect(find.text('Wartość netto 3 000,00 zł'), findsOneWidget);
-    expect(find.text('Odwrotne obciążenie / Reverse charge'), findsOneWidget);
+    expect(find.text('Netto 3 000,00 zł'), findsOneWidget);
+    expect(find.text('Samonaliczenie'), findsOneWidget);
     final focused = t.widget<TextField>(
-      find.widgetWithText(TextField, 'Data wystawienia'),
+      find.widgetWithText(TextField, 'Wystawiona'),
     );
     expect(focused.autofocus, isTrue);
 
-    await t.enterText(find.widgetWithText(TextField, 'Data wystawienia'), 'x');
+    await t.enterText(find.widgetWithText(TextField, 'Wystawiona'), 'x');
     await t.pumpAndSettle();
-    expect(find.textContaining('Termin zapłaty: —'), findsOneWidget);
+    expect(find.textContaining('Termin: —'), findsOneWidget);
 
-    await t.enterText(find.widgetWithText(TextField, 'Cena netto'), '100');
+    await t.enterText(find.widgetWithText(TextField, 'Netto'), '100');
     await t.tap(find.byType(AppMenuField<String>));
     await t.pumpAndSettle();
     await t.tap(find.text('23%').last);
     await t.pumpAndSettle();
     expect(find.text('VAT 46,00 zł'), findsOneWidget);
-    expect(find.text('Suma brutto 246,00 zł'), findsOneWidget);
-    expect(find.text('Odwrotne obciążenie / Reverse charge'), findsNothing);
+    expect(find.text('Brutto 246,00 zł'), findsOneWidget);
+    expect(find.text('Samonaliczenie'), findsNothing);
 
     await t.tap(find.text('Towar'));
     await t.pumpAndSettle();
     final send = t.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Wyślij do KSeF'),
+      find.widgetWithText(FilledButton, 'Wyślij'),
     );
     expect(send.onPressed, isNull);
   });
@@ -145,8 +145,8 @@ void main() {
       find.widgetWithText(TextField, 'Example Client Ltd'),
       findsOneWidget,
     );
-    expect(find.text('Suma brutto 0,00 zł'), findsOneWidget);
-    expect(find.textContaining('(14 dni) · Waluta: PLN'), findsOneWidget);
+    expect(find.text('Brutto 0,00 zł'), findsOneWidget);
+    expect(find.textContaining('· PLN'), findsOneWidget);
   });
 
   testWidgets("one sale's page, and Wystaw podobną from it", (t) async {
@@ -159,17 +159,21 @@ void main() {
       ),
     );
     expect(find.text('Faktura 1/11/2026'), findsOneWidget);
-    expect(find.text('Termin zapłaty: 14.12.2026 · ZAPŁACONO'), findsOneWidget);
+    expect(find.text('Termin: 14.12.2026'), findsOneWidget);
     expect(
-      find.text('Data wystawienia: 30.11.2026\nData sprzedaży: 29.11.2026'),
+      find.byWidgetPredicate(
+        (w) => w is Icon && w.semanticLabel == 'Zapłacono',
+      ),
       findsOneWidget,
     );
+    expect(find.text('Wystawiona: 30.11.2026'), findsOneWidget);
+    expect(find.text('Sprzedaż: 29.11.2026'), findsOneWidget);
     expect(find.text('Consulting services'), findsOneWidget);
-    await t.tap(find.text('Wystaw podobną'));
+    await t.tap(find.text('Powiel'));
     expect(asked, 1);
 
     await show(t, InvoiceScreen(doc: sale(), onSimilar: () {}));
-    expect(find.text('Termin zapłaty: —'), findsOneWidget);
+    expect(find.text('Termin: —'), findsOneWidget);
     expect(find.text('GB'), findsOneWidget);
   });
 
@@ -186,9 +190,9 @@ void main() {
     );
     await t.tap(find.textContaining('1/11/2026'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Wystaw podobną'));
+    await t.tap(find.text('Powiel'));
     await t.pumpAndSettle();
-    expect(find.text('Nowa faktura'), findsWidgets);
+    expect(find.widgetWithText(AppBar, 'Faktura'), findsOneWidget);
     expect(
       find.widgetWithText(TextField, 'Consulting services'),
       findsOneWidget,

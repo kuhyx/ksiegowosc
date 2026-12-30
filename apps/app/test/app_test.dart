@@ -39,37 +39,37 @@ void main() {
       ],
     ]);
 
-    await t.tap(find.text('Utwórz passkey na tym komputerze'));
+    await t.tap(find.text('Utwórz'));
     await t.pumpAndSettle();
     expect(k.calls, ['create c-/api/auth/register/options']);
     expect(s.posts['/api/auth/register/verify'], {
       'response': {'id': 'k1', 'type': 'public-key'},
     });
-    expect(find.text('Wystaw fakturę'), findsOneWidget);
+    expect(find.text('Faktura'), findsOneWidget);
     expect(calls.last, [
       'key',
       {'key': 'phone-key'},
     ]);
-    expect(find.text('Podatki i ZUS'), findsOneWidget);
+    expect(find.text('Razem'), findsOneWidget);
     expect(find.text('ZUS za listopad 2026'), findsOneWidget);
-    expect(find.text('Opłać do 18.12.2026'), findsOneWidget);
-    expect(find.text('Konto firmowe'), findsOneWidget);
+    expect(find.text('Termin: 18.12.2026'), findsOneWidget);
+    expect(find.text('Konto'), findsOneWidget);
     expect(find.textContaining('70\u00a0000,00 zł'), findsOneWidget);
-    expect(find.textContaining('stan na 2026-12-08'), findsOneWidget);
+    expect(find.textContaining('stan: 2026-12-08'), findsOneWidget);
     await t.tap(find.text('Terminy'));
     await t.pumpAndSettle();
-    expect(find.text('Do zrobienia'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Terminy'), findsOneWidget);
     expect(find.textContaining('432,54 zł'), findsOneWidget);
     expect(find.textContaining('2 dni temu'), findsOneWidget);
     await t.tap(find.textContaining('2 dni temu'));
     await t.pumpAndSettle();
     // The row's steps, under its own name.
-    expect(find.text('ZUS 2026-11'), findsOneWidget);
+    expect(find.text('ZUS 11/2026'), findsOneWidget);
     expect(find.text('Pobierz plik JPK za listopad 2026'), findsOneWidget);
     await t.pageBack();
     await t.pumpAndSettle();
 
-    await t.tap(find.byTooltip('PIT-36 (podgląd)'));
+    await t.tap(find.byTooltip('PIT-36'));
     await t.pumpAndSettle();
     expect(find.text('PIT-36 (podgląd)'), findsOneWidget);
     expect(find.text('1 000,00 zł'), findsOneWidget);
@@ -80,7 +80,7 @@ void main() {
     await t.pageBack();
     await t.pumpAndSettle();
 
-    await t.tap(find.byTooltip('Dodaj urządzenie'));
+    await t.tap(find.byTooltip('Urządzenie'));
     await t.pumpAndSettle();
     expect(find.text('ABCD-EFGH'), findsOneWidget);
     await t.tap(find.text('OK'));
@@ -88,8 +88,8 @@ void main() {
 
     await t.tap(find.byTooltip('Wyloguj'));
     await t.pumpAndSettle();
-    expect(find.text('Zaloguj passkeyem'), findsOneWidget);
-    await t.tap(find.text('Zaloguj passkeyem'));
+    expect(find.text('Zaloguj'), findsOneWidget);
+    await t.tap(find.text('Zaloguj'));
     await t.pumpAndSettle();
     expect(k.calls.last, 'get c-/api/auth/login/options');
     expect(find.text('Start'), findsWidgets);
@@ -119,14 +119,14 @@ void main() {
     // The tab shows what is left of leaving the provider (no heading, the done
     // step hidden), then the timeline; only what is wrong shows above (in
     // Polish), no intro, nothing opened.
-    expect(find.text('ZUS 2026-11: 1000 zł → 1500 zł (+50%)'), findsOneWidget);
+    expect(find.text('ZUS 11/2026: 1000 zł → 1500 zł (+50%)'), findsOneWidget);
     expect(find.textContaining('2026-10: RÓŻNICA'), findsOneWidget);
     expect(find.text('Odejście od biura'), findsNothing);
     expect(find.text('3 czyste miesiące z rzędu'), findsNothing);
-    await t.tap(find.text('Pokaż zrobione (1)'));
+    await t.tap(find.text('Zrobione (1)'));
     await t.pumpAndSettle();
     expect(find.text('3 czyste miesiące z rzędu'), findsOneWidget);
-    await t.tap(find.text('Ukryj zrobione'));
+    await t.tap(find.text('Ukryj'));
     await t.pumpAndSettle();
     expect(find.text('3 czyste miesiące z rzędu'), findsNothing);
     expect(find.text('E-mail do biura · do 5.01'), findsOneWidget);
@@ -146,7 +146,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('Konto firmy zostaje po odejściu z biura'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Zmiana konta firmowego'));
+    await t.tap(find.text('Przenosiny'));
     await t.pumpAndSettle();
     expect(find.text('Kody PKD'), findsOneWidget);
     await t.pageBack();
@@ -181,15 +181,15 @@ void main() {
     await t.tap(find.text('Statystyki'));
     await t.pumpAndSettle();
     expect(find.text('Dochód'), findsOneWidget);
-    expect(find.text('Próg 32% (skala)'), findsOneWidget);
-    await t.tap(find.text('Przychody i koszty'));
+    expect(find.text('Próg 32%'), findsOneWidget);
+    await t.tap(find.text('Miesiące'));
     await t.pumpAndSettle();
     expect(find.text('2026-11'), findsOneWidget);
     await t.pageBack();
     await t.pumpAndSettle();
     await t.tap(find.text('Przychody (4)'));
     await t.pumpAndSettle();
-    expect(find.text('Lista przychodów'), findsOneWidget);
+    expect(find.text('Przychody'), findsOneWidget);
     expect(find.text('EXAMPLE CLIENT LTD'), findsNWidgets(4));
     expect(find.text('LISTOPAD 2026'), findsOneWidget);
     for (final (n, m) in [
@@ -200,7 +200,7 @@ void main() {
     ]) {
       await t.tap(find.textContaining(n));
       await t.pumpAndSettle();
-      expect(find.text('2026-11-30 · GB · bez KSeF · $m'), findsOneWidget);
+      expect(find.text('2026-11-30 · GB · ✗ KSeF · $m'), findsOneWidget);
       await t.tapAt(const Offset(10, 10));
       await t.pumpAndSettle();
     }
@@ -219,36 +219,36 @@ void main() {
     await t.pumpAndSettle();
     await t.pageBack();
     await t.pumpAndSettle();
-    await t.tap(find.text('Koszty wg kategorii'));
+    await t.tap(find.text('Kategorie'));
     await t.pumpAndSettle();
     expect(find.text('Usługi księgowe'), findsOneWidget);
-    expect(find.text('bez kategorii'), findsOneWidget);
+    expect(find.text('brak'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsNWidgets(2));
     await t.pageBack();
     await t.pumpAndSettle();
-    await t.tap(find.text('Co się opłaca'));
+    await t.tap(find.text('Porównanie'));
     await t.pumpAndSettle();
     expect(find.text('Ryczałt (12%)'), findsOneWidget);
     await t.pageBack();
     await t.pumpAndSettle();
-    await t.tap(find.text('Dokumenty firmy'));
+    await t.tap(find.text('Dokumenty'));
     await t.pumpAndSettle();
-    expect(find.text('Brak dokumentów'), findsOneWidget);
+    expect(find.text('Pusto'), findsOneWidget);
     await t.pageBack();
     await t.pumpAndSettle();
-    await t.tap(find.byTooltip('Rok wcześniej'));
+    await t.tap(find.byTooltip('Poprzedni'));
     await t.pumpAndSettle();
     await t.tap(find.text('Koszty (0)'));
     await t.pumpAndSettle();
-    expect(find.text('Brak faktur w tym roku.'), findsOneWidget);
+    expect(find.text('0 faktur'), findsOneWidget);
     await t.pageBack();
     await t.pumpAndSettle();
-    await t.tap(find.text('Koszty wg kategorii'));
+    await t.tap(find.text('Kategorie'));
     await t.pumpAndSettle();
-    expect(find.text('Brak kosztów w tym roku.'), findsOneWidget);
+    expect(find.text('0 kosztów'), findsOneWidget);
     await t.pageBack();
     await t.pumpAndSettle();
-    await t.tap(find.byTooltip('Rok później'));
+    await t.tap(find.byTooltip('Następny'));
     await t.pumpAndSettle();
     expect(s.books, ['', '', '2025', '2026']); // Start's, then Statystyki
     await t.pageBack();
@@ -270,7 +270,7 @@ void main() {
     await t.enterText(find.byType(TextField).last, 'A VAT?');
     await t.tap(find.byTooltip('Wyślij'));
     await t.pumpAndSettle();
-    expect(find.textContaining('Agent jest wyłączony'), findsOneWidget);
+    expect(find.textContaining('Wyłączony'), findsOneWidget);
     expect((s.posts['/api/ask']! as Map)['history'], hasLength(1));
   });
 
@@ -278,13 +278,13 @@ void main() {
     final s = FakeServer()..passkeys = 1;
     await t.pumpWidget(app(s, FakePasskeys()));
     await t.pumpAndSettle();
-    expect(find.text('Utwórz passkey na tym komputerze'), findsNothing);
+    expect(find.text('Utwórz'), findsNothing);
     await t.enterText(find.byType(TextField), 'abcd-efgh');
     await t.pump();
-    await t.tap(find.text('Dodaj passkey'));
+    await t.tap(find.text('Dodaj'));
     await t.pumpAndSettle();
     expect(s.posts['/api/auth/register/options'], {'code': 'abcd-efgh'});
-    expect(find.text('Wystaw fakturę'), findsOneWidget);
+    expect(find.text('Faktura'), findsOneWidget);
   });
 
   testWidgets('a lost session sends you back to sign in', (t) async {
@@ -294,12 +294,12 @@ void main() {
       ..expireOnDue = true;
     await t.pumpWidget(app(s, FakePasskeys()));
     await t.pumpAndSettle();
-    expect(find.text('Zaloguj passkeyem'), findsOneWidget);
+    expect(find.text('Zaloguj'), findsOneWidget);
   });
 
   testWidgets('no passkeys on this build: say so', (t) async {
     await t.pumpWidget(app(FakeServer(), platformPasskeys()));
     await t.pumpAndSettle();
-    expect(find.textContaining('nie ma jeszcze passkeyów'), findsOneWidget);
+    expect(find.textContaining('Nieobsługiwane'), findsOneWidget);
   });
 }

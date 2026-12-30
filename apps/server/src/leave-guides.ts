@@ -1,4 +1,4 @@
-// The "Krok po kroku" guides of "Odejście od biura" (leave-route.ts), one for each step still to do: photos of public
+// The "Instrukcja" guides of "Odejście od biura" (leave-route.ts), one for each step still to do: photos of public
 // pages (guide-pictures.ts SHOTS: the provider's help, e-Urząd Skarbowy, eZUS, KSeF) and schematic screens for what is
 // behind a login. The names of the provider's menus come from the private provider.json ("menus").
 import { type IsoDate, type Period, addMonths, periodOf } from "@ksiegowosc/domain";
@@ -30,7 +30,7 @@ export const lastDay = (p: Period) => new Date(Date.UTC(Number(p.slice(0, 4)), N
 export const term = (cmd: string, end: string) => mock("Terminal na komputerze", { kind: "text", label: `$ ${cmd}` }, { kind: "text", label: end, mark: true });
 
 export function monthsGuide(): Guide {
-  return { label: "Krok po kroku", pages: [
+  return { label: "Instrukcja", pages: [
     { title: "Co sprawdza aplikacja", lines: [
       "Codziennie aplikacja bierze kopię danych z biura i liczy każdy zamknięty miesiąc po swojemu.",
       "Porównuje FA(3) każdej faktury, JPK, PIT-5, ZUS, DRA i KPiR z tym, co zrobiło biuro.",
@@ -50,14 +50,14 @@ export function monthsGuide(): Guide {
 
 export function cancelGuide(f: LeaveFacts): Guide {
   const m = periodOf(f.today);
-  return { label: "Krok po kroku", pages: [
+  return { label: "Instrukcja", pages: [
     { title: "Najpierw", lines: [
       "Kroki 1–5 muszą być zrobione: wtedy aplikacja liczy wszystko jak biuro, a firma ma własne konto.",
       `PIT-36 za ${f.firstYear} (krok 2) wysyłasz sam, nie biuro: aplikacja wypełni go z ksiąg, gdy przyjdzie PIT-11.`,
       "Aplikacja musi wysyłać faktury do prawdziwego KSeF: na komputerze „ksiegowosc go-live ksef” (pyta dwa razy i bierze token KSeF).",
       "Aplikacja nie wysyła jeszcze prawdziwego JPK (tylko na bramkę testową) ani PIT rocznego. Bez tego po odejściu od biura JPK_V7M wyślesz sam w e-Urzędzie Skarbowym."],
-      copies: [{ label: "Polecenie: prawdziwy KSeF", value: "ksiegowosc go-live ksef" }], mock: term("ksiegowosc go-live ksef", "KSeF: prawdziwy") },
-    { title: "Kiedy wypowiedzieć", links: [{ label: "Pomoc biura: okres wypowiedzenia", url: HELP_CANCEL }],
+      copies: [{ label: "Polecenie", value: "ksiegowosc go-live ksef" }], mock: term("ksiegowosc go-live ksef", "KSeF: prawdziwy") },
+    { title: "Kiedy wypowiedzieć", links: [{ label: "Wypowiedzenie", url: HELP_CANCEL }],
       mock: mock("Kalendarz", { kind: "text", label: `${monthName(m)}: wypowiedzenie, ostatni miesiąc biura` },
         { kind: "text", label: `do ${plDate(lastDay(addMonths(m, 1)))}: dostęp do biura`, mark: true }), lines: [
       "Wypowiedzenie trwa miesiąc i kończy się z końcem miesiąca.",
@@ -67,12 +67,12 @@ export function cancelGuide(f: LeaveFacts): Guide {
     { title: "Pobierz wszystko", lines: [
       "Po zamknięciu konta biura dane znikają. Zanim minie dostęp, weź ostatnią kopię i archiwum na komputerze.",
       "Jeśli biuro pozwala wydrukować dokumenty miesiąca, zapisz też te PDF-y do archiwum."],
-      copies: [{ label: "Polecenie: kopia i archiwum", value: "bun tools/provider-export/src/cli.ts export && bun tools/provider-export/src/cli.ts archive" }],
+      copies: [{ label: "Polecenie", value: "bun tools/provider-export/src/cli.ts export && bun tools/provider-export/src/cli.ts archive" }],
       mock: term("bun tools/provider-export/src/cli.ts export && … archive", "archiwum gotowe") },
-    { title: "Złóż wypowiedzenie", shot: "provider-cancel", links: [{ label: "Otwórz biuro", url: PROVIDER_APP }], lines: [
+    { title: "Złóż wypowiedzenie", shot: "provider-cancel", links: [{ label: "Biuro", url: PROVIDER_APP }], lines: [
       "Zaloguj się na stronie biura.",
       "W ustawieniach konta znajdź swoje usługi i wybierz rezygnację."] },
-    { title: "Ustawienia w biurze", lines: [SCHEMAT("biurze"), "Potem wróć tutaj i dotknij „Złożyłem wypowiedzenie”."],
+    { title: "Ustawienia w biurze", lines: [SCHEMAT("biurze"), "Potem wróć tutaj i dotknij „Złożone”."],
       mock: mock(menu("cancelPath", "Biuro > Ustawienia"), { kind: "title", label: menu("cancelTitle", "Usługi") },
         { kind: "button", label: menu("cancelChange", "Zmień") }, { kind: "button", label: menu("cancelButton", "Zrezygnuj"), mark: true }) },
   ] };
@@ -80,9 +80,9 @@ export function cancelGuide(f: LeaveFacts): Guide {
 
 /** What is left once the office is gone, a guide for each part. */
 export function cleanupGuides(): Record<"upl1" | "pel" | "ksef" | "officeBank" | "cleaned", Guide> {
-  const guide = (...pages: Guide["pages"]): Guide => ({ label: "Krok po kroku", pages });
+  const guide = (...pages: Guide["pages"]): Guide => ({ label: "Instrukcja", pages });
   return { upl1: guide(
-    { title: "Pełnomocnictwo w urzędzie skarbowym", shot: "eus-start", links: [{ label: "e-Urząd Skarbowy", url: EUS }], lines: [
+    { title: "Pełnomocnictwo w urzędzie skarbowym", shot: "eus-start", links: [{ label: "e-Urząd", url: EUS }], lines: [
       "Biuro wysyła deklaracje na podstawie pełnomocnictwa UPL-1. Po końcu umowy je odwołaj.",
       "Zaloguj się do e-Urzędu Skarbowego (mObywatel, profil zaufany albo bank)."] },
     { title: "Formularz OPL-1", lines: [
@@ -101,7 +101,7 @@ export function cleanupGuides(): Record<"upl1" | "pel" | "ksef" | "officeBank" |
         mock: mock("eZUS > Sprawy płatnika > Pełnomocnictwa", { kind: "text", label: "ZUS-PEL: biuro rachunkowe" },
           { kind: "button", label: "Odwołaj pełnomocnictwo", mark: true }) },
     ), ksef: guide(
-    { title: "Certyfikat biura w KSeF", shot: "ksef-start", links: [{ label: "Aplikacja Podatnika KSeF", url: KSEF }], lines: [
+    { title: "Certyfikat biura w KSeF", shot: "ksef-start", links: [{ label: "KSeF", url: KSEF }], lines: [
       "Biuro łączy się z KSeF własnym certyfikatem, zrobionym przez profil zaufany. Po odejściu go unieważnij.",
       "Najpierw sprawdź, że aplikacja wysyła już faktury do prawdziwego KSeF (ksiegowosc go-live status)."] },
     { title: "Unieważnij certyfikat", lines: [SCHEMAT("KSeF")],

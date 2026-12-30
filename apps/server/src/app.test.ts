@@ -61,7 +61,7 @@ test("official: the route reads the snapshot the app loads and today (no UPO, no
       get: async () => ({ ok: true, status: 200, arrayBuffer: async () => new TextEncoder().encode("%PDF-").buffer as ArrayBuffer }) },
     bankSwitch: { io: () => { throw new Error("no company.json"); } } });
   const ye = await y.request("/api/year-end", { headers: { ...LOCAL, cookie } });
-  expect([ye.status, ((await ye.json()) as any).title]).toEqual([200, "Koniec roku 2026"]);
+  expect([ye.status, ((await ye.json()) as any).title]).toEqual([200, "Rok 2026"]);
   expect((await y.request("/api/year-end", { headers: LOCAL })).status).toBe(401);
   expect((await y.request("/api/year-end/remanent/signed", { method: "POST", headers: { ...LOCAL, cookie }, body: "{}" })).status).toBe(400);
   expect((await y.request("/api/year-end/accountant", { method: "POST", headers: { ...LOCAL, cookie }, body: "{}" })).status).toBe(400);

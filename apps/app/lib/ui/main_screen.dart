@@ -99,7 +99,7 @@ class _MainScreenState extends State<MainScreen> {
       title: const Text('Start'),
       actions: [
         IconButton(
-          tooltip: 'Moja firma',
+          tooltip: 'Firma',
           onPressed: () => _open(
             FirmScreen(
               firm: widget.api.firm(),
@@ -111,7 +111,7 @@ class _MainScreenState extends State<MainScreen> {
         ),
         if (!siteApp)
           IconButton(
-            tooltip: 'Sprawdź u źródła',
+            tooltip: 'Źródła',
             onPressed: () => _open(
               OfficialScreen(
                 checks: widget.api.official(),
@@ -137,22 +137,19 @@ class _MainScreenState extends State<MainScreen> {
         if (!siteApp) ...[
           Row(
             children: [
-              // The longer label gets the wider half.
               Expanded(
-                flex: 8,
                 child: FilledButton.icon(
                   onPressed: _newInvoice,
-                  icon: const Icon(Icons.receipt_long),
-                  label: const Text('Wystaw fakturę'),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Faktura'),
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
-                flex: 7,
                 child: OutlinedButton.icon(
                   onPressed: _picker.supported ? _addCost : null,
                   icon: const Icon(Icons.add_a_photo),
-                  label: const Text('Dodaj koszt'),
+                  label: const Text('Koszt'),
                 ),
               ),
             ],
@@ -167,7 +164,8 @@ class _MainScreenState extends State<MainScreen> {
     ),
   );
 
-  /// "Konto firmowe" with the last known balance, or "brak danych".
+  /// "Konto" with the last known balance; with no bank, the command that
+  /// links one on the computer.
   Widget _account() => FutureBuilder<BankBalance?>(
     future: _cash,
     builder: (context, snap) {
@@ -181,17 +179,14 @@ class _MainScreenState extends State<MainScreen> {
         child: c == null
             ? const ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text('Konto firmowe'),
-                subtitle: Text(
-                  'brak danych: bank nie jest połączony. Gdy założysz '
-                  'konto firmowe w swoim banku, połączysz je raz, na '
-                  'komputerze: ksiegowosc bank link',
-                ),
+                leading: Icon(Icons.link_off),
+                title: Text('Niepołączone'),
+                subtitle: SelectableText('ksiegowosc bank link'),
               )
             : SmallSum(
-                label: 'Konto firmowe',
+                label: 'Konto',
                 grosze: c.balance!,
-                under: 'stan na ${c.date}',
+                under: 'stan: ${c.date}',
               ),
       );
     },
@@ -269,7 +264,7 @@ class _MainScreenState extends State<MainScreen> {
             Padding(
               padding: const EdgeInsets.all(AppSpacing.sm),
               child: Text(
-                'Ostatnie faktury',
+                'Faktury',
                 style: Theme.of(context).textTheme.titleSmall,
               ),
             ),

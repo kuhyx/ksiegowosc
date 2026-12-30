@@ -98,13 +98,10 @@ class _AuthGateState extends State<AuthGate> {
             children: [
               EmptyState(
                 icon: Icons.cloud_off,
-                title: 'Brak połączenia z serwerem',
+                title: 'Offline',
                 message: '${snap.error}',
               ),
-              FilledButton(
-                onPressed: _refresh,
-                child: const Text('Spróbuj ponownie'),
-              ),
+              FilledButton(onPressed: _refresh, child: const Text('Ponów')),
             ],
           ),
         );

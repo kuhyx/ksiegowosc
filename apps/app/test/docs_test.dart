@@ -74,13 +74,13 @@ void main() {
   testWidgets('the list: groups, marks, search, chips, sort', (t) async {
     await show(
       t,
-      DocsScreen(title: 'Lista przychodów', docs: sales, today: '2026-12-10'),
+      DocsScreen(title: 'Przychody', docs: sales, today: '2026-12-10'),
     );
     expect(find.text('LISTOPAD 2026'), findsOneWidget);
     expect(find.text('PAŹDZIERNIK 2026'), findsOneWidget);
     expect(find.text('ZAPŁACONO'), findsOneWidget);
-    expect(find.text('PO TERMINIE'), findsOneWidget);
-    expect(find.text('DO ZAPŁATY'), findsNWidgets(2));
+    expect(find.text('ZALEGŁE'), findsOneWidget);
+    expect(find.text('NIEZAPŁACONE'), findsNWidgets(2));
     expect(find.byIcon(Icons.verified_outlined), findsOneWidget);
 
     await t.tap(find.text('Nieopłacone'));
@@ -88,7 +88,7 @@ void main() {
     expect(find.text('ZAPŁACONO'), findsNothing);
     expect(find.text('PAŹDZIERNIK 2026'), findsNothing);
 
-    await t.tap(find.text('Data wystawienia')); // the sort key: now by sum
+    await t.tap(find.text('Data')); // the sort key: now by sum
     await t.pumpAndSettle();
     expect(find.text('LISTOPAD 2026'), findsNothing);
     final y = [
@@ -100,16 +100,16 @@ void main() {
     // a tap shows the invoice's details
     await t.tap(find.textContaining('3/11/2026'));
     await t.pumpAndSettle();
-    expect(find.text('2026-11-03 · bez KSeF · nieopłacona'), findsOneWidget);
+    expect(find.text('2026-11-03 · ✗ KSeF · nieopłacona'), findsOneWidget);
     expect(find.text('netto 2\u00a0000,00 zł'), findsOneWidget);
     await t.tapAt(const Offset(10, 10));
     await t.pumpAndSettle();
 
-    await t.tap(find.text('Wartość netto')); // back to by day
+    await t.tap(find.text('Netto')); // back to by day
     await t.enterText(find.byType(TextField), 'nikt');
     await t.pumpAndSettle();
     // No such party: the closest invoice stays on the screen.
-    expect(find.text('Brak dokumentów'), findsNothing);
+    expect(find.text('0 dokumentów'), findsNothing);
     expect(find.textContaining('/2026'), findsWidgets);
   });
 
@@ -118,21 +118,21 @@ void main() {
   ) async {
     await show(
       t,
-      DocsScreen(title: 'Lista przychodów', docs: sales, sales: true),
+      DocsScreen(title: 'Przychody', docs: sales, sales: true),
     );
-    await t.tap(find.text('Nowa faktura'));
+    await t.tap(find.widgetWithText(FloatingActionButton, 'Faktura'));
     await t.pumpAndSettle();
+    expect(find.widgetWithText(ListTile, 'Nieznany'), findsOneWidget);
     expect(
-      find.text('KSeF: nie wiem, który (brak połączenia)'),
+      find.widgetWithText(TextField, 'Example Client Ltd'),
       findsOneWidget,
     );
-    expect(find.widgetWithText(TextField, 'Example Client Ltd'), findsOneWidget);
   });
 
   testWidgets('costs: no paid chip, no marks', (t) async {
     await show(
       t,
-      DocsScreen(title: 'Lista kosztów', docs: [doc('K/1', '2026-11-01', 1)]),
+      DocsScreen(title: 'Koszty', docs: [doc('K/1', '2026-11-01', 1)]),
     );
     expect(find.text('Nieopłacone'), findsNothing);
     expect(find.text('KSeF'), findsOneWidget);

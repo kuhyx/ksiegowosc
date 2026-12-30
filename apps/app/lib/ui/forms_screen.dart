@@ -48,7 +48,7 @@ class _FormsScreenState extends State<FormsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Co się bardziej opłaca')),
+    appBar: AppBar(title: const Text('Porównanie')),
     body: Loader<FormsAnswer>(
       future: _answer,
       onSignedOut: widget.onSignedOut,
@@ -69,7 +69,7 @@ class _FormsScreenState extends State<FormsScreen> {
     final now = DateTime.now().year;
     final year = _year ?? a.year;
     final rate = _rate ?? a.rate;
-    final hint = _per == 'month' ? 'zł na miesiąc' : 'zł na rok';
+    final unit = _per == 'month' ? 'zł/mies.' : 'zł/rok';
     String typical(int yearly) =>
         'domyślnie ${pln(_per == 'month' ? yearly ~/ 12 : yearly)}';
     return AppCard(
@@ -118,7 +118,8 @@ class _FormsScreenState extends State<FormsScreen> {
             controller: _revenue,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
-              labelText: 'Przychód netto z faktur ($hint)',
+              labelText: 'Przychód',
+              suffixText: unit,
               hintText: typical(a.revenue),
               floatingLabelBehavior: FloatingLabelBehavior.always,
             ),
@@ -127,7 +128,8 @@ class _FormsScreenState extends State<FormsScreen> {
             controller: _costs,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
-              labelText: 'Koszty firmy netto ($hint)',
+              labelText: 'Koszty',
+              suffixText: unit,
               hintText: 'domyślnie 0 zł',
               floatingLabelBehavior: FloatingLabelBehavior.always,
             ),
@@ -136,7 +138,8 @@ class _FormsScreenState extends State<FormsScreen> {
             controller: _social,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
-              labelText: 'Składki społeczne ZUS ($hint)',
+              labelText: 'ZUS',
+              suffixText: unit,
               hintText: typical(a.social),
               floatingLabelBehavior: FloatingLabelBehavior.always,
             ),
@@ -183,7 +186,7 @@ class _Table extends StatelessWidget {
         children: [
           TableRow(
             children: [
-              cell(per == 'month' ? 'na miesiąc' : 'na rok', end: false),
+              cell(per == 'month' ? 'zł/mies.' : 'zł/rok', end: false),
               for (final (i, f) in forms.indexed)
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
@@ -202,7 +205,7 @@ class _Table extends StatelessWidget {
             ('Podatek', (FormCost f) => f.tax),
             ('Zdrowotna', (FormCost f) => f.health),
             ('Razem', (FormCost f) => f.total),
-            ('Na rękę', (FormCost f) => f.onHand),
+            ('Zostaje', (FormCost f) => f.onHand),
           ])
             TableRow(
               children: [
@@ -210,7 +213,7 @@ class _Table extends StatelessWidget {
                 for (final f in forms)
                   cell(
                     sum(g(f)),
-                    style: label == 'Na rękę'
+                    style: label == 'Zostaje'
                         ? t.bodySmall?.copyWith(fontWeight: FontWeight.bold)
                         : null,
                   ),
@@ -229,18 +232,20 @@ class _BreakEven extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final r = 'ryczałtem ${rateLabel(a.rate)}%';
+    // The yearly costs from which a form costs no more than ryczałt;
+    // a dash when no costs do it.
     String line(String name, int? g) => switch (g) {
-      null => 'Na $name nie zrównasz się z $r żadnymi kosztami.',
-      0 => 'Na $name już przy obecnych danych płacisz nie więcej niż z $r.',
-      final g =>
-        'Na $name musisz mieć ${pln(g)} kosztów rocznie '
-            '(${pln(g ~/ 12)} miesięcznie), by zrównać się z $r.',
+      null => '$name: —',
+      final g => '$name ≥ ${pln(g)}/rok · ${pln(g ~/ 12)}/mies.',
     };
-    return Text(
-      '${line('skali', a.breakEvenSkala)}\n'
-      '${line('liniowym', a.breakEvenLiniowy)}',
-      style: Theme.of(context).textTheme.bodySmall,
+    final t = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Koszty', style: t.labelMedium),
+        Text(line('Skala', a.breakEvenSkala), style: t.bodySmall),
+        Text(line('Liniowy', a.breakEvenLiniowy), style: t.bodySmall),
+      ],
     );
   }
 }

@@ -53,32 +53,26 @@ Future<FakeServer> show(
 void main() {
   testWidgets('November not booked: ZUS paid, PIT to pay, the note', (t) async {
     await show(t);
-    expect(find.text('Wystaw fakturę'), findsOneWidget);
-    expect(find.text('Dodaj koszt'), findsOneWidget);
+    expect(find.text('Faktura'), findsOneWidget);
+    expect(find.text('Koszt'), findsOneWidget);
     expect(find.text('ZUS za listopad 2026'), findsOneWidget);
-    expect(find.text('Składki zdrowotne'), findsOneWidget);
-    expect(find.text('Fundusz pracy'), findsOneWidget);
+    expect(find.text('Zdrowotna'), findsOneWidget);
+    expect(find.text('FP'), findsOneWidget);
     expect(find.text('ZAPŁACONO'), findsOneWidget);
     expect(find.text('PIT za listopad 2026'), findsOneWidget);
-    expect(find.text('Opłać do 18.12.2026'), findsOneWidget);
-    expect(
-      find.text(
-        'Listopad nie został jeszcze zaksięgowany. '
-        'Kwoty podatków mogą ulec zmianie.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Termin: 18.12.2026'), findsOneWidget);
+    expect(find.text('Listopad: wstępnie'), findsOneWidget);
     expect(find.text('Zapłać'), findsNothing);
-    expect(find.text('Ostatnie faktury'), findsOneWidget);
+    expect(find.text('Faktury'), findsOneWidget);
   });
 
   testWidgets('booked: Zapłać shows the transfer; a sum not known yet', (
     t,
   ) async {
     await show(t, taxes: 'booked');
-    expect(find.textContaining('nie został jeszcze'), findsNothing);
-    expect(find.text('jeszcze nie wiadomo'), findsOneWidget);
-    expect(find.textContaining('różni się od tej w biurze'), findsOneWidget);
+    expect(find.textContaining(': wstępnie'), findsNothing);
+    expect(find.text('nieznane'), findsOneWidget);
+    expect(find.text('≠ biuro'), findsOneWidget);
     await t.tap(find.text('Zapłać'));
     await t.pumpAndSettle();
     expect(find.text('/TI/N1/OKR/26M11/SFP/PIT5/'), findsOneWidget);
@@ -89,10 +83,7 @@ void main() {
     expect(find.text('Błąd'), findsOneWidget);
     for (final mode in ['none', 'fail']) {
       await show(t, balance: mode);
-      expect(
-        find.textContaining('brak danych: bank nie jest połączony.'),
-        findsOneWidget,
-      );
+      expect(find.text('Niepołączone'), findsOneWidget);
       expect(find.textContaining('ksiegowosc bank link'), findsOneWidget);
     }
   });
@@ -100,21 +91,18 @@ void main() {
   testWidgets('Dodaj koszt sends a file; backing out sends nothing', (t) async {
     final p = Picker();
     await show(t, picker: p);
-    await t.tap(find.text('Dodaj koszt'));
+    await t.tap(find.text('Koszt'));
     await t.pumpAndSettle();
     expect(find.byType(SnackBar), findsNothing);
     p.next = (name: 'paragon.jpg', bytes: Uint8List(3));
-    await t.tap(find.text('Dodaj koszt'));
+    await t.tap(find.text('Koszt'));
     await t.pumpAndSettle();
-    expect(
-      find.text('Zapisano na komputerze jako z-telefonu/paragon.jpg'),
-      findsOneWidget,
-    );
+    expect(find.text('Zapisano: z-telefonu/paragon.jpg'), findsOneWidget);
 
     await show(t, picker: Picker()..supported = false);
     final key = t.widget<OutlinedButton>(
       find.ancestor(
-        of: find.text('Dodaj koszt'),
+        of: find.text('Koszt'),
         matching: find.byWidgetPredicate((w) => w is OutlinedButton),
       ),
     );
@@ -123,16 +111,16 @@ void main() {
 
   testWidgets('Wystaw fakturę; an invoice, then Wystaw podobną', (t) async {
     await show(t);
-    await t.tap(find.text('Wystaw fakturę'));
+    await t.tap(find.text('Faktura'));
     await t.pumpAndSettle();
-    expect(find.text('Nowa faktura'), findsOneWidget);
+    expect(find.text('Faktura'), findsOneWidget);
     await t.pageBack();
     await t.pumpAndSettle();
 
     await t.tap(find.textContaining('1/11/2026'));
     await t.pumpAndSettle();
     expect(find.text('Faktura 1/11/2026'), findsOneWidget);
-    await t.tap(find.text('Wystaw podobną'));
+    await t.tap(find.text('Powiel'));
     await t.pumpAndSettle();
     expect(
       find.widgetWithText(TextField, 'Consulting services'),
@@ -143,18 +131,18 @@ void main() {
     await t.pageBack();
     await t.pumpAndSettle();
 
-    await t.tap(find.byTooltip('Moja firma'));
+    await t.tap(find.byTooltip('Firma'));
     await t.pumpAndSettle();
     expect(find.text('1234563218'), findsOneWidget);
     expect(find.text('Źródło: biuro (kopia 2026-12-10) i tax.json.'), findsOne);
     await t.pageBack();
     await t.pumpAndSettle();
 
-    await t.tap(find.byTooltip('Sprawdź u źródła'));
+    await t.tap(find.byTooltip('Źródła'));
     await t.pumpAndSettle();
-    expect(find.text('PIT i VAT: przelewy'), findsOneWidget);
-    expect(find.text('Sprawdzone przez aplikację'), findsOneWidget);
-    expect(find.textContaining('To normalne'), findsOneWidget);
+    expect(find.text('PIT/VAT'), findsNWidgets(2));
+    expect(find.text('Sprawdzone'), findsOneWidget);
+    expect(find.textContaining('Wykaz: — '), findsOneWidget);
     expect(find.text('JPK_V7 03/2026: UPO'), findsOneWidget);
     final ids = await t
         .widget<OfficialScreen>(find.byType(OfficialScreen))

@@ -39,29 +39,29 @@ test("proofLine counts the year's transfer proofs by kind", () => {
 
 test("December 2026 on the scale, from the CEIDG-1 only: what is left to do", () => {
   const s = yearEndOf(data({ pit11From: { 2026: "Firma X" } }), "2026-12-05" as any, facts({ form: FORM, proofs: ["zus-2026-06.pdf"] }));
-  expect(s.title).toBe("Koniec roku 2026");
+  expect(s.title).toBe("Rok 2026");
   expect(s.steps.map((x) => [x.title, x.state, x.due])).toEqual([
-    ["Spis z natury na 31 grudnia 2026", "todo", "2027-01-05"], ["Dokumenty za 2026 w biurze", "info", undefined],
-    ["Kody PKD", "done", undefined], ["Skrzynka e-Doręczeń", "info", undefined],
-    ["Forma opodatkowania w 2027: ryczałt", "todo", "2027-02-22"], ["E-mail do biura rachunkowego", "todo", "2027-01-05"],
+    ["Spis: 31.12.2026", "todo", "2027-01-05"], ["Dokumenty: 2026", "info", undefined],
+    ["PKD", "done", undefined], ["e-Doręczenia", "info", undefined],
+    ["Forma w 2027", "todo", "2027-02-22"], ["Biuro", "todo", "2027-01-05"],
     ["PIT-11 za 2026", "todo", "2027-03-01"],
   ]);
-  expect(step(s, "Spis").action!.label).toBe("Zrób spis z natury (PDF)");
+  expect(step(s, "Spis").action!.label).toBe("Przygotuj");
   const docs = step(s, "Dokumenty").lines;
   expect(docs[0]).toBe("Sprzedaż: 10 faktur, razem 100 000,00 zł; ostatnia 1/11/2026 z 2026-11-30.");
   expect(docs[1]).toStartWith("Faktury za grudzień jeszcze nie ma");
   expect(docs[2]).toBe("Koszty: 4 dokumenty, razem 400,00 zł netto, wszystkie już w biurze. Spoza KSeF lub z zagranicy: "
     + "Biuro Sp. z o.o. ×2, Cloud Ltd (IE).");
-  expect(step(s, "Kody").lines).toEqual(["We wniosku CEIDG z 2026-01-20: główny kod 62.20.B.",
+  expect(step(s, "PKD").lines).toEqual(["We wniosku CEIDG z 2026-01-20: główny kod 62.20.B.",
     "CEIDG od 2025 r. zapisuje nowe firmy kodami PKD 2025: firma założona później nie musi nic zmieniać.",
     "Sprawdzisz to w kalkulatorze PKD gofin: kod PKD 2007 daje jego odpowiednik w PKD 2025."]);
-  const ade = step(s, "Skrzynka");
+  const ade = step(s, "e-Doręczenia");
   expect(ade.lines[0]).toContain("zakładał skrzynkę u publicznego dostawcy (powiadomienia na jan@example.com)");
   expect(ade.action!.path).toBe("/api/year-end/ceidg-key");
   expect(step(s, "PIT-11").lines[0]).toStartWith("Od: Firma X.");
   // The reply to the accountant's letter takes the PKD and the box from CEIDG: asked in the CEIDG-1, or the address found.
   const office = { accountant: { email: "ksiegowa@example.com", mailed: {}, spis: {} } };
-  const mail = (f: Partial<YearEndFacts>) => step(yearEndOf(data(), "2026-12-05" as any, facts({ ...office, ...f })), "E-mail").action!.mail!.text;
+  const mail = (f: Partial<YearEndFacts>) => step(yearEndOf(data(), "2026-12-05" as any, facts({ ...office, ...f })), "Biuro").action!.mail!.text;
   expect(mail({ form: FORM })).toContain("nic nie trzeba zmieniać.\n4. e-Doręczenia: adres zamówiłem we wniosku CEIDG z 20 stycznia 2026 (publiczna usługa).\n");
   expect(mail({ form: FORM, publicAde: { at: "2026-12-05", ade: "AE:PL-2" } })).toContain("\n4. e-Doręczenia: mam adres AE:PL-2 (wpisany w CEIDG).\n");
   // CEIDG down: Gmail's mails about the box give the address and the day it was activated.
@@ -71,7 +71,7 @@ test("December 2026 on the scale, from the CEIDG-1 only: what is left to do", ()
   expect(mail({ form: FORM, mailAde: { ...gmail, active: undefined } })).toContain("\n4. e-Doręczenia: mam adres AE:PL-4 (wpisany w CEIDG).\n");
   const viaGmail = yearEndOf(data(), "2026-12-05" as any, facts({ form: FORM, mailAde: gmail }));
   expect(viaGmail.source).toContain("Gmail (e-Doręczenia), wniosek CEIDG");
-  expect(step(viaGmail, "Skrzynka").state).toBe("info");
+  expect(step(viaGmail, "e-Doręczenia").state).toBe("info");
   expect(mail({ now: { pkd: "62.20.B", pkdYear: "2025", others: [], ade: "AE:PL-3", status: "AKTYWNY" }, key: true }))
     .toContain("\n4. e-Doręczenia: mam adres AE:PL-3");
   expect(mail({ form: { ...FORM, adeAsked: false } })).not.toContain("e-Doręczenia");
@@ -86,10 +86,10 @@ test("in January, with CEIDG's answer, the spis made, ryczałt chosen and the PI
     accountant: { email: "k@example.com", mailed: {}, spis: { 2026: "2027-01-03" } } }));
   expect(step(s, "Spis").state).toBe("done"); // the day it went (accountant.json): remanent-step.test.ts has the rest
   expect(step(s, "Dokumenty").lines[0]).toBe("Sprzedaż: 0 faktur, razem 0,00 zł.");
-  const pkd = step(s, "Kody");
-  expect([pkd.state, pkd.lines[0], pkd.links![0]!.label]).toEqual(["todo", "W CEIDG (dziś): główny kod 62.01.Z, pozostałe 62.02.Z.", "Zmień dane w CEIDG"]);
-  expect(step(s, "Skrzynka")).toMatchObject({ state: "done", copies: [{ value: "AE:PL-1" }] });
-  expect(step(s, "Forma")).toMatchObject({ title: "Forma opodatkowania w 2027", state: "done" });
+  const pkd = step(s, "PKD");
+  expect([pkd.state, pkd.lines[0], pkd.links![0]!.label]).toEqual(["todo", "W CEIDG (dziś): główny kod 62.01.Z, pozostałe 62.02.Z.", "CEIDG"]);
+  expect(step(s, "e-Doręczenia")).toMatchObject({ state: "done", copies: [{ value: "AE:PL-1" }] });
+  expect(step(s, "Forma")).toMatchObject({ title: "Forma w 2027", state: "done" });
   expect(step(s, "Forma").lines[0]).toStartWith("W 2027: ryczałt 12%");
   expect(step(s, "Forma").guide!.pages.map((p) => p.title)).toEqual(["Powiedz mBankowi", "Rodzaj księgowości", "Nie ma tego pola?"]);
   expect(step(s, "PIT-11").lines).toEqual(["Wczytany: Firma X: przychód 1000.00 zł, zaliczka 120.00 zł (pit11.xml). PIT-36 (podgląd) już go liczy.",
@@ -101,24 +101,24 @@ test("PKD 2025 in CEIDG, no box, CEIDG down, the form on ryczałt or liniowy alr
   const now = { pkd: "62.20.B", pkdYear: "2025", others: [], ade: "", status: "AKTYWNY" };
   const d = { ...data({ form: { 2026: "ryczalt12" } }), account: [{ firm: { pkdCode: "6220B" } }] };
   const s = yearEndOf(d, "2026-12-01" as any, facts({ now }));
-  expect(s.steps[0]!.title).toBe("Dokumenty za 2026 w biurze");
-  expect(step(s, "Kody").lines).toEqual(["W CEIDG (dziś): główny kod 62.20.B.", "To już kody PKD 2025: nic do zmiany.",
+  expect(s.steps[0]!.title).toBe("Dokumenty: 2026");
+  expect(step(s, "PKD").lines).toEqual(["W CEIDG (dziś): główny kod 62.20.B.", "To już kody PKD 2025: nic do zmiany.",
     "Sprawdzisz to w kalkulatorze PKD gofin: kod PKD 2007 daje jego odpowiednik w PKD 2025."]);
-  expect(step(s, "Kody").links).toEqual([{ label: "Kalkulator PKD (gofin)", url: "https://kalkulatory.gofin.pl/kalkulatory/kalkulator-pkd" }]);
-  expect(step(s, "Skrzynka").state).toBe("todo");
+  expect(step(s, "PKD").links).toEqual([{ label: "Kalkulator", url: "https://kalkulatory.gofin.pl/kalkulatory/kalkulator-pkd" }]);
+  expect(step(s, "e-Doręczenia").state).toBe("todo");
   const down = yearEndOf(data({ form: { 2027: "liniowy" } }), "2026-12-01" as any, facts({ nowError: "CEIDG 500", key: true }));
   expect(down.warnings).toEqual(["CEIDG: CEIDG 500"]);
-  expect(down.steps.find((x) => x.title === "Kody PKD")).toBeUndefined();
-  expect(step(down, "Skrzynka").lines).toEqual(["CEIDG nie odpowiedział (CEIDG 500); poniżej to, co wiadomo bez niego.",
+  expect(down.steps.find((x) => x.title === "PKD")).toBeUndefined();
+  expect(step(down, "e-Doręczenia").lines).toEqual(["CEIDG nie odpowiedział (CEIDG 500); poniżej to, co wiadomo bez niego.",
     "Każda firma z CEIDG musi mieć adres do e-Doręczeń od 1 października 2026. Sprawdź na edoreczenia.gov.pl albo w mObywatelu."]);
-  expect(step(down, "Skrzynka").action).toBeUndefined();
+  expect(step(down, "e-Doręczenia").action).toBeUndefined();
   expect(step(down, "Forma").lines[0]).toStartWith("W 2027: podatek liniowy 19%");
   expect(step(down, "Forma").guide).toBeUndefined();
   expect(step(yearEndOf(data({ form: { 2027: "skala", 2026: "liniowy" } }), "2026-12-01" as any, facts()), "Forma").lines[0])
     .toStartWith("W 2027: skala");
   const bare = yearEndOf({ ...data(), account: {} }, "2026-12-01" as any, facts({ form: { ...FORM, adeAsked: false } }));
-  expect(step(bare, "Kody").lines).toHaveLength(3);
-  expect(step(bare, "Skrzynka").lines[0]).toStartWith("Każda firma");
+  expect(step(bare, "PKD").lines).toHaveLength(3);
+  expect(step(bare, "e-Doręczenia").lines[0]).toStartWith("Każda firma");
   expect(yearEndOf({ ...data(), account: [] }, "2026-12-01" as any, facts({ form: FORM })).steps).toHaveLength(6);
 });
 
@@ -152,13 +152,13 @@ test("GET /api/year-end: no store, reads a new PIT-11 first, the proofs from dis
     .toEqual(["todo", "Szkic gotowy (spis-z-natury-2026-12-31.pdf); podpiszesz go od 31 grudnia w mObywatelu.", undefined]);
   // In December the app drafts it by itself, once (above); from 31 December you sign it; a ryczałt year needs none.
   const eve = app({ today: () => "2026-12-31" as any });
-  expect(((await (await eve.h.request("/api/year-end")).json()) as any).steps[0].action.label).toBe("Podpisz w mObywatelu");
+  expect(((await (await eve.h.request("/api/year-end")).json()) as any).steps[0].action.label).toBe("Podpisz");
   await eve.h.request("/api/year-end");
   expect([eve.printed.length, existsSync(join(eve.documents, "spis-z-natury-2026-12-31.pdf"))]).toEqual([1, true]);
   // Signed but not sent yet: the step is not done and the same key sends it.
   writeFileSync(join(eve.documents, "spis-z-natury-2026-12-31-podpisany.pdf"), "%PDF");
   expect(((await (await eve.h.request("/api/year-end")).json()) as any).steps[0])
-    .toMatchObject({ state: "todo", action: { label: "Wyślij do biura", path: "/api/year-end/remanent/send" } });
+    .toMatchObject({ state: "todo", action: { label: "Wyślij", path: "/api/year-end/remanent/send" } });
   const rycz = app({ today: () => "2026-12-31" as any, load: async () => ({ ...data(), settings: { form: { 2026: "ryczalt12" } } as any }) });
   await rycz.h.request("/api/year-end");
   expect(rycz.printed).toEqual([]);

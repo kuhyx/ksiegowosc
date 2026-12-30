@@ -50,7 +50,7 @@ export function bankCallback(app: Hono, dir: string, now = () => Date.now(), fin
     }
     const p = read(pending);
     const r = acceptCallback(p, q, now());
-    if (!r) return c.html(page("No bank link is waiting here. Run <code>ksiegowosc bank link</code> on the PC."), 400);
+    if (!r) return c.html(page("Nieaktualne: <code>ksiegowosc bank link</code>"), 400);
     if (p.by === "phone" && finish) {
       rmSync(pending, { force: true });
       if (!r.code) return c.html(page(`Bank odmówił: ${esc(String(r.error))}. Spróbuj jeszcze raz w aplikacji.`));

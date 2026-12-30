@@ -48,7 +48,7 @@ class FullServer extends FakeServer {
       'what': long,
     };
     const folders = {
-      'firma': ('Dokumenty firmy', 2),
+      'firma': ('Dokumenty', 2),
       'faktury': ('Faktury sprzedaży', 6),
       'koszty': ('Faktury kosztowe', 10),
       'ksef': ('E-faktury z KSeF (XML)', 8),
@@ -245,7 +245,7 @@ void main() {
     await t.pumpAndSettle();
     await shot(t, 'Statystyki');
     expect(tallest(), 0, reason: 'Statystyki');
-    for (final key in ['Co się opłaca', 'Przychody (4)', 'Dokumenty firmy']) {
+    for (final key in ['Porównanie', 'Przychody (4)', 'Dokumenty']) {
       await t.tap(find.text(key));
       await t.pumpAndSettle();
       await shot(t, key);

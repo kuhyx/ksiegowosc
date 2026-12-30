@@ -63,7 +63,7 @@ test("keptPrinter: one Chromium for many prints, one at a time; a new one after 
   expect([a.toString(), b.toString()]).toEqual(["%PDF <p>a</p>", "%PDF <p>b</p>"]);
   await expect(pr.print("bad")).rejects.toThrow("Page.setDocumentContent: no document");
   expect((await pr.print("c")).toString()).toBe("%PDF c"); // a failed print does not stop the next
-  await expect(pr.print("die")).rejects.toThrow("Chromium zamknięty");
+  await expect(pr.print("die")).rejects.toThrow("✕ Chromium");
   await Bun.sleep(100);
   expect((await pr.print("d")).toString()).toBe("%PDF d"); // started again
   await pr.close();

@@ -46,7 +46,7 @@ class LocalCheck(context: Context, params: WorkerParameters) : Worker(context, p
     companion object {
         /** The server's note counts for this long after a check reached it. */
         const val QUIET = 20 * 60 * 60 * 1000L
-        const val TITLE = "Księgowość: komputer nie odpowiada"
+        const val TITLE = "Offline"
 
         /** Each row whose first day (from) has come, by its day: "TODAY 2026-12-20 ZUS 11/2026 1 234,56 zł". Rows are JSON
          *  [{from, due, line}], from and due yyyy-mm-dd or null; a bad row or list gives nothing. */

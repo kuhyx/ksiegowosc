@@ -35,15 +35,14 @@ void main() {
   test('the Polish of a few texts, word for word', () {
     expect(
       pl('send DRA and pay ZUS for 2026-06 (social + health)'),
-      'Wyślij DRA i zapłać ZUS za 2026-06 (społeczne i zdrowotna)',
+      'DRA 06/2026 + zł',
     );
     expect(
       pl(
         'pay PIT-5 advance for 2026-12 (none due if the PIT-36 goes in and '
         'gets paid first) (after the month closes)',
       ),
-      'Zapłać zaliczkę PIT-5 za 2026-12 (nie trzeba, gdy PIT-36 wraz z '
-      'dopłatą pójdzie wcześniej) (po zamknięciu miesiąca)',
+      'PIT-5 12/2026 (PIT-36 → 0 zł) (> miesiąc)',
     );
     expect(
       pl(
@@ -51,9 +50,7 @@ void main() {
         '(cli.ts forms 2027); the provider now runs ryczalt12 for 2027 (tax.json '
         '"form" once you leave the provider)',
       ),
-      'Skala, 19% czy ryczałt w 2027? Zmianę zgłoś w CEIDG do tego dnia; '
-      'Biuro liczy teraz ryczałt 12% na 2027 (po odejściu z biura: "form" '
-      'w tax.json)',
+      'CEIDG-1 2027: forma?; Biuro 2027: 12% (tax.json: "form")',
     );
     expect(
       pl(
@@ -61,16 +58,14 @@ void main() {
         'send the KPiR as JPK_PKPIR by the same day (art. 24a ust. 1e; '
         'jpk-year-cli.ts makes it)',
       ),
-      'Złóż PIT-36 za 2026 i dopłać resztę podatku (art. 45 ust. 1); tego '
-      'samego dnia wyślij KPiR jako JPK_PKPIR (art. 24a ust. 1e)',
+      'PIT-36 2026 + dopłata (art. 45 ust. 1); JPK_PKPIR (art. 24a ust. 1e)',
     );
     expect(
       pl(
         'the provider now runs nowa for 2027 (tax.json "form" once you leave '
         'the provider)',
       ),
-      'Biuro liczy teraz nowa na 2027 (po odejściu z biura: "form" w '
-      'tax.json)',
+      'Biuro 2027: nowa (tax.json: "form")',
     );
   });
 
@@ -79,24 +74,24 @@ void main() {
     () {
       expect(
         pl('ryczałt 2026-11 due 2026-12-21'),
-        'Ryczałt 2026-11, termin 2026-12-21',
+        'Ryczałt 11/2026 → 2026-12-21',
       );
-      expect(pl('KPiR income 2026-11'), 'KPiR przychód 2026-11');
-      expect(pl('KPiR costs 2026-11'), 'KPiR koszty 2026-11');
-      expect(pl('cannot build: x'), 'nie da się zbudować: x');
-      expect(pl('no company.json'), 'brak company.json');
+      expect(pl('KPiR income 2026-11'), 'KPiR + 11/2026');
+      expect(pl('KPiR costs 2026-11'), 'KPiR − 11/2026');
+      expect(pl('cannot build: x'), 'Błąd: x');
+      expect(pl('no company.json'), '✗ company.json');
       expect(
         [
           for (final t in ['built', 'same XML', 'XML differs', 'KSeF copy'])
             pl(t),
         ],
-        ['zbudowana', 'ten sam XML', 'XML się różni', 'kopia KSeF'],
+        ['zbudowana', '= XML', '≠ XML', '⧉ KSeF'],
       );
       expect(
         [
           for (final t in ['none', 'failed', 'no invoices this month']) pl(t),
         ],
-        ['brak', 'błąd', 'brak faktur w tym miesiącu'],
+        ['brak', 'błąd', '0 faktur'],
       );
     },
   );
@@ -110,8 +105,8 @@ void main() {
   });
 
   test('a duty title: a Polish name, or the form name as it is', () {
-    expect(dutyTitle('tax-form', null), 'Forma opodatkowania');
-    expect(dutyTitle('ZUS-forms', '2026-12'), 'Zgłoszenia ZUS 2026-12');
-    expect(dutyTitle('PIT-5', '2026-11'), 'PIT-5 2026-11');
+    expect(dutyTitle('tax-form', null), 'Forma');
+    expect(dutyTitle('ZUS-forms', '2026-12'), 'ZUA/ZWUA 12/2026');
+    expect(dutyTitle('PIT-5', '2026-11'), 'PIT-5 11/2026');
   });
 }

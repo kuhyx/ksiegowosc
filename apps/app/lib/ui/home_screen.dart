@@ -155,9 +155,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       line = await syncBackup(widget.api, _packs);
     } on ApiException catch (e) {
       // No PC: the bar above the tab row says so already.
-      if (!e.unreachable) line = 'Kopia zapasowa się nie udała: $e';
+      if (!e.unreachable) line = 'Nieskopiowano: $e';
     } on Object catch (e) {
-      line = 'Kopia zapasowa się nie udała: $e';
+      line = 'Nieskopiowano: $e';
     }
     if (line == null || !mounted) return;
     _say(line);

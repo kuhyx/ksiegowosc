@@ -56,6 +56,6 @@ test("tellJpk: a note on the PC, and first in the phone's note of the day", () =
   saveNote(note, { title: "t", body: "TODAY ZUS", urgent: true, actions: [{ label: "a", path: "/api/note/act/b" }] }, "2026-12-21");
   tell("2026-11", m);
   expect(readNote(note)).toMatchObject({ body: `${line}\nTODAY ZUS`, urgent: true, actions: [{ label: "a", path: "/api/note/act/b" }] });
-  expect(pc[0]).toEqual(["notify-send", "Księgowość: do zrobienia", line]);
+  expect(pc[0]).toEqual(["notify-send", "Księgowość", line]);
   pcNotify(() => null, () => { throw new Error("no notify-send here"); })("a", "b");
 });

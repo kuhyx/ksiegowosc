@@ -1,6 +1,7 @@
 import 'package:ksiegowosc_app/api.dart';
 import 'package:ksiegowosc_app/official.dart';
 import 'package:ksiegowosc_app/offline_sync.dart';
+import 'package:ksiegowosc_app/ui/official_screen.dart';
 import 'package:ksiegowosc_app/ui/web_screen.dart';
 import 'package:ksiegowosc_app/web_download.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,25 +28,23 @@ Future<bool> browseStep(
               keptName(b.prefix, name, bytes, now()),
               bytes,
             );
-            return r.saved == null
-                ? '${r.waits}.'
-                : 'Wysłane do Dokumentów firmy: ${r.saved}.';
+            return r.saved == null ? '${r.waits}.' : 'Wysłane: ${r.saved}.';
           },
         ),
       ),
     );
     return true;
   }
-  await openLink(context, Official(b.prefix, b.url, ''), web: true);
+  await openLink(context, Official(b.prefix, b.url, const []), web: true);
   if (!context.mounted) return false;
   final check = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(b.prefix),
-      content: const Text(
-        'Zapisz plik (PDF albo XML) w Pobranych na tym komputerze, '
-        'potem kliknij Sprawdź.',
-      ),
+      content: const HowChips([
+        (Icons.download, 'Pobrane'),
+        (Icons.description, 'PDF/XML'),
+      ]),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),

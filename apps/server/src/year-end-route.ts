@@ -101,7 +101,7 @@ function documentsStep(d: YearEndData, year: number, today: IsoDate, f: YearEndF
   }
   const december = today.startsWith(`${year}-12`) && !sales.some((s) => s.issueDate.startsWith(`${year}-12`));
   return {
-    title: `Dokumenty za ${year} w biurze`, state: "info",
+    title: `Dokumenty: ${year}`, state: "info",
     lines: [
       `Sprzedaż: ${plural(sales.length, ["faktura", "faktury", "faktur"])}, razem ${zl(sales.reduce((a, s) => a + s.net, 0))}${last ? `; ostatnia ${last.number} z ${last.issueDate}` : ""}.`,
       ...(december ? ["Faktury za grudzień jeszcze nie ma w biurze: wystaw ją, a kopia z biura ją pokaże."] : []),
@@ -128,31 +128,31 @@ function pkdStep(f: YearEndFacts): Step | null {
       : "CEIDG od 2025 r. zapisuje nowe firmy kodami PKD 2025: firma założona później nie musi nic zmieniać.",
     "Sprawdzisz to w kalkulatorze PKD gofin: kod PKD 2007 daje jego odpowiednik w PKD 2025.",
   ];
-  return { title: "Kody PKD", state: old ? "todo" : "done", lines, copies: [{ label: "Kod PKD", value: pkd }],
-    links: [...(old ? [{ label: "Zmień dane w CEIDG", url: CEIDG_CHANGE }] : []), { label: "Kalkulator PKD (gofin)", url: GOFIN_PKD }] };
+  return { title: "PKD", state: old ? "todo" : "done", lines, copies: [{ label: "PKD", value: pkd }],
+    links: [...(old ? [{ label: "CEIDG", url: CEIDG_CHANGE }] : []), { label: "Kalkulator", url: GOFIN_PKD }] };
 }
 
 export function formStep(d: YearEndData, year: number): Step {
   const next = year + 1, due = deadline(`${next}-02-20`), was = formOf(d.settings, year), will = formOf(d.settings, next);
   if (will !== was) {
     const ryczalt = will === "ryczalt12";
-    return { title: `Forma opodatkowania w ${next}`, state: "done",
+    return { title: `Forma w ${next}`, state: "done",
       lines: [`W ${next}: ${ryczalt ? "ryczałt 12%" : will === "liniowy" ? "podatek liniowy 19%" : "skala"} (Biuro lub tax.json). Aplikacja liczy już ${next} tak.`,
-        ...(ryczalt ? ["Konto firmowe w mBanku? Powiedz mBankowi o ryczałcie: Krok po kroku pokaże gdzie."] : [])],
-      ...(ryczalt ? { guide: { label: "Krok po kroku", pages: mbankBooksPages(next) } } : {}) };
+        ...(ryczalt ? ["Konto firmowe w mBanku? Powiedz mBankowi o ryczałcie: Instrukcja pokaże gdzie."] : [])],
+      ...(ryczalt ? { guide: { label: "Instrukcja", pages: mbankBooksPages(next) } } : {}) };
   }
   return {
-    title: `Forma opodatkowania w ${next}: ryczałt`, state: "todo", from: `${next}-01-01`, due,
+    title: `Forma w ${next}`, state: "todo", from: `${next}-01-01`, due,
     lines: [
       `Ryczałt od ${next} wybierasz oświadczeniem w CEIDG (art. 9 ust. 1 i 1c ustawy o ryczałcie): wniosek o zmianę wpisu, `
-        + "pole 16, ryczałt od przychodów ewidencjonowanych. Krok po kroku pokaże, co kliknąć.",
+        + "pole 16, ryczałt od przychodów ewidencjonowanych. Instrukcja pokaże, co kliknąć.",
       `Termin: 20. dzień miesiąca po pierwszym przychodzie roku. Faktura za styczeń (31 stycznia) daje ${plDate(due)}; najlepiej zrób to w styczniu.`,
       `Nie wcześniej niż 1 stycznia ${next}: CEIDG nie przyjmie daty zmiany z przyszłości. Od 1 stycznia przypomni Ci o tym notatka dnia.`,
       "Stawka dla usług IT: 12% przychodu. Koszty przestają się liczyć, a składka zdrowotna zależy od przychodu roku (progi 60 000 i 300 000 zł).",
       `Potem napisz do biura, że ${next} rozliczasz ryczałtem 12%. Aplikacja przejdzie na ryczałt sama, gdy biuro pokaże nową formę.`,
       "Zostajesz na skali? Nic nie robisz.",
     ],
-    links: [{ label: "Zmień dane w CEIDG", url: CEIDG_CHANGE }],
+    links: [{ label: "CEIDG", url: CEIDG_CHANGE }],
     guide: ryczaltGuide(next, due),
   };
 }
@@ -165,7 +165,7 @@ export function yearEndOf(d: YearEndData, today: IsoDate, f: YearEndFacts): Step
       ...(f.form?.adeAsked ? { adeAsked: f.form.date } : {}) }, f.accountant ?? { email: null, mailed: {}, spis: {} }), pit11Step(d.settings, year), ...(f.pit36 ?? [])]
     .filter((s): s is Step => s !== null);
   return {
-    title: `Koniec roku ${year}`,
+    title: `Rok ${year}`,
     intro: `Co zamyka rok ${year} w firmie: zrobione ma zielony znak, do zrobienia ma termin. Nic nie jest wysyłane bez Ciebie.`,
     steps, warnings: [...(f.nowError ? [`CEIDG: ${f.nowError}`] : []), ...(f.unsent ? [f.unsent] : [])],
     source: `księgi z biura (kopia ${basename(d.snapshot)}), tax.json, ${f.now ? "API CEIDG" : `${f.publicAde?.ade ? "wyszukiwarka firm CEIDG, " : f.mailAde?.ade ? "Gmail (e-Doręczenia), " : ""}wniosek CEIDG z biura`}`,
@@ -208,7 +208,7 @@ export function yearEndRoute(app: Hono, x: YearEndDeps): void {
     ade = adeOf(f);
     return c.json(yearEndOf(d, today, f));
   });
-  app.post("/api/year-end/ade/check", (c) => !x.adeCheck || !ade ? c.json({ error: "Nie znam adresu skrzynki: otwórz najpierw Koniec roku." }, 400)
+  app.post("/api/year-end/ade/check", (c) => !x.adeCheck || !ade ? c.json({ error: "Nie znam adresu skrzynki: otwórz najpierw Rozliczenie." }, 400)
     : c.json(x.adeCheck.start(ade)));
   app.post("/api/year-end/remanent", async (c) => {
     const d = await x.load(), year = yearEndYear(x.today());

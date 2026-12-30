@@ -49,13 +49,13 @@ class _Pit36PdfButtonState extends State<Pit36PdfButton> {
     final open = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('PIT-36 na druku MF'),
+        title: const Text('PIT-36'),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('W Dokumentach firmy: ${file.name}.'),
+              Text('Zapisano: ${file.name}'),
               for (final n in notes)
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.sm),
@@ -71,7 +71,7 @@ class _Pit36PdfButtonState extends State<Pit36PdfButton> {
           ),
           FilledButton(
             onPressed: () => Navigator.of(c).pop(true),
-            child: const Text('Pokaż PDF'),
+            child: const Text('Otwórz'),
           ),
         ],
       ),
@@ -92,7 +92,7 @@ class _Pit36PdfButtonState extends State<Pit36PdfButton> {
           child: AppProgress.small(),
         )
       : IconButton(
-          tooltip: 'Formularz PDF',
+          tooltip: 'Formularz',
           icon: const Icon(Icons.picture_as_pdf),
           onPressed: _make,
         );

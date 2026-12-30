@@ -186,12 +186,12 @@ Future<List<String>> _flush(Api api, Outbox box) async {
               '${i.data['name']}',
               Uint8List.fromList(b),
             );
-            said.add('Wysłano na komputer: $name');
+            said.add('Wysłano: $name');
           }
           await box.remove(i);
         case OutKind.ask:
           final t = await _sendAsk(api, box, i);
-          if (t != null) said.add('Agent odpowiedział na pytanie: „${t.q}”');
+          if (t != null) said.add('Odpowiedź: „${t.q}”');
         case OutKind.answer || OutKind.invoice:
           continue;
       }
@@ -244,10 +244,7 @@ Future<({String? saved, String waits})> sendOrKeep(
     final box = api.outbox;
     if (!e.unreachable || box == null) rethrow;
     await box.add(OutKind.file, name, {'name': name}, bytes: bytes);
-    return (
-      saved: null,
-      waits: '$name czeka na telefonie i pójdzie sam, gdy komputer odpowie',
-    );
+    return (saved: null, waits: 'Czeka: $name');
   }
 }
 
@@ -271,6 +268,5 @@ Future<String?> keepInvoice(
   final box = api.outbox;
   if (error is! ApiException || !error.unreachable || box == null) return null;
   await box.add(OutKind.invoice, 'Faktura: ${draft['name']}', {'draft': draft});
-  return 'Komputer nie odpowiada. Faktura czeka na telefonie: wyślij ją z '
-      '„Czeka na komputer”, gdy komputer odpowie.';
+  return 'Niewysłane: ${draft['name']}';
 }

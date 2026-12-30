@@ -97,7 +97,7 @@ void main() {
       }),
       null,
     ).values.single;
-    expect(event.title, 'Termin: JPK_V7M 2026-11');
+    expect(event.title, 'Termin: JPK_V7M 11/2026');
     // universal-todo-lock skips a task with a line that starts like this.
     expect(event.description, startsWith('Czeka na plik JPK z biura.'));
     expect(event.description, contains('2026-12-28'));
@@ -117,7 +117,7 @@ void main() {
     ).values.single.description;
     expect(
       text('JPK_V7M', '2027-01-25', '2026-12'),
-      startsWith('x\nZajmie 10 min.\nOd 1.01.2027. Termin: 2027-01-25. Plik'),
+      startsWith('x\nZajmie 10 min.\nOd 1.01.2027. Termin: 2027-01-25. → '),
     );
     expect(
       text('ZUS-forms', '2027-03-08', '2027-03'),
@@ -169,9 +169,9 @@ void main() {
       }
     }
     expect(event('PIT-36').steps.map((s) => s.title), [
-      'Początek i przychody, zapisz zmiany',
-      'Zaliczki i odliczenia, zapisz zmiany',
-      'Sprawdź i wyślij',
+      'Przychody',
+      'Zaliczki',
+      'Wyślij',
     ]);
   });
 
@@ -190,30 +190,26 @@ void main() {
     expect(zus.title, 'Zapłać: ZUS 12/2026 1\u00a0234,56 zł');
     expect(
       zus.description,
-      'Składki\nZajmie 5 min.\nTermin: 2027-01-20. Plik, strona i przelew: '
-      'Aplikacja > Terminy, dotknij tej pozycji.',
+      'Składki\nZajmie 5 min.\nTermin: 2027-01-20. → Terminy',
     );
     final jpk = events['due JPK_V7M 2026-12']!;
-    expect(jpk.title, 'Wyślij: JPK_V7M 2026-12');
+    expect(jpk.title, 'Wyślij: JPK_V7M 12/2026');
     expect(
       jpk.description,
       startsWith(
-        'Wyślij JPK_V7M za 2026-12 (bez podatku do zapłaty)\n'
+        'JPK_V7M 12/2026 · 0 zł\n'
         'Zajmie 10 min.\n',
       ),
     );
-    expect(
-      events['due tax-form 2027-02-20']!.title,
-      'Termin: Forma opodatkowania',
-    );
+    expect(events['due tax-form 2027-02-20']!.title, 'Termin: Forma');
     expect(
       events['step Spis z natury']!.description,
-      'x\nZajmie 10 min.\nLinia\nAplikacja > Kontrola.',
+      'x\nZajmie 10 min.\nLinia\n→ Kontrola',
     );
     // An older server gives no time: none is made up.
     expect(
       events['step Konto firmowe']!.description,
-      'x\nLinia\nAplikacja > Kontrola.',
+      'x\nLinia\n→ Kontrola',
     );
     // One whole day each. A step: the first you can act on, not 31.12-5.01;
     // from, no due day: that one; due day only: that day; due before from: the
@@ -247,7 +243,7 @@ void main() {
       rows,
       Steps.fromJson({'title': 'Kontrola', 'steps': steps}),
     ).keys;
-    const form = 'Forma opodatkowania w 2027: ryczałt';
+    const form = 'Forma w 2027: ryczałt';
     expect(
       keys([
         step(form, from: '2027-01-01', due: '2027-02-22'),
@@ -271,7 +267,7 @@ void main() {
     // Done, a step has no days: its duty does not come back.
     expect(
       keys([
-        step('Forma opodatkowania w 2027', state: 'done', when: null),
+        step('Forma w 2027', state: 'done', when: null),
         step('PIT-11 za 2026', state: 'done', when: null),
         step('PIT-36 za 2026', state: 'done', when: null),
       ]),
@@ -281,7 +277,7 @@ void main() {
     // day stays.
     expect(
       keys([
-        step('Forma opodatkowania w 2026', state: 'done', when: null),
+        step('Forma w 2026', state: 'done', when: null),
         step('PIT-11 za 2026', when: null),
         step('PIT-36L za 2026', state: 'done', when: null),
         step('PIT-36 za 2025', state: 'done', when: null),
@@ -385,7 +381,7 @@ void main() {
           .keep(DueList.fromJson(dues), Steps.fromJson(steps));
       expect(taken, hasLength(2));
       expect(taken.first, taken.last);
-      expect(taken.first, contains('Wyślij: JPK_V7M 2026-11'));
+      expect(taken.first, contains('Wyślij: JPK_V7M 11/2026'));
     });
 
     test('no plan: the dues alone; a broken list: done, not kept', () async {

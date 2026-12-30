@@ -20,10 +20,10 @@ test("bankSwitchOf: nothing yet, every later step waits for the number", () => {
   const s = bankSwitchOf({}, "");
   expect(s.intro).toBe("Przenosiny pieniędzy firmy na Twoje konto w mBanku: zrobione 0 z 5. Aplikacja sprawdza każdy krok sama.");
   expect(s.steps.map((x) => x.state)).toEqual(["todo", "todo", "todo", "todo", "todo", "info"]);
-  expect(s.steps[0]!.action).toMatchObject({ label: "Wpisz numer nowego konta", path: "/api/bank-switch" });
+  expect(s.steps[0]!.action).toMatchObject({ label: "Wpisz", path: "/api/bank-switch" });
   expect(s.steps[1]!.lines[0]).toBe("Najpierw krok 1: konto i jego numer.");
   expect(s.steps[2]!.action).toBeUndefined();
-  expect(s.steps[3]!.title).toBe("Aplikacja czyta nowy bank");
+  expect(s.steps[3]!.title).toBe("Odczyt");
   expect(s.steps[4]!.lines.at(-2)).toBe("Ten krok odhacza się sam, gdy najnowsza faktura pokaże nowe konto.");
   expect(s.steps[0]!.guide!.pages[0]!.title).toBe("Opłaty");
   expect(s.steps[1]!.guide!.pages.map((p) => p.title)).toContain("Rachunek firmowy");
@@ -40,9 +40,9 @@ test("bankSwitchOf: before ryczałt the account waits for it, from 1 January; on
 test("bankSwitchOf: the account known, the list down; then all done", () => {
   const half = bankSwitchOf({ account: MB, bankName: "mBank S.A.", lastInvoice: { number: "1/11/2026", named: false } }, "Hello");
   expect(half.steps[0]!.lines).toEqual(["Twoje konto: 73 1140 2004 0000 3002 0135 0000 (mBank S.A.)."]);
-  expect(half.steps[0]!.action!.label).toBe("Zmień numer konta");
+  expect(half.steps[0]!.action!.label).toBe("Zmień");
   expect(half.steps[1]!.lines.at(-1)).toBe("Wykaz nie odpowiedział teraz: spróbuj za chwilę.");
-  expect(half.steps[2]!.copies).toEqual([{ label: "Wiadomość do klienta (po angielsku)", value: "Hello" }]);
+  expect(half.steps[2]!.copies).toEqual([{ label: "Wiadomość", value: "Hello" }]);
   expect(half.steps[2]!.action!.path).toBe("/api/bank-switch/told");
   expect(half.steps[3]!.copies![0]!.value).toBe("ksiegowosc bank unlink mBank && ksiegowosc bank link");
   expect(half.steps[4]!.lines).toContain("Najnowsza faktura (1/11/2026) podaje jeszcze stare konto.");

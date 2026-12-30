@@ -1,7 +1,7 @@
 // The step "PIT-36 za YYYY" (Koniec roku, and step 2 of Odejście od biura): our PIT-36 is the one you file.
 // It waits for December's books and the PIT-11 of another payer (pit36-guide.ts pit36Missing);
 // once both are in, the app fills PIT-36 with PIT/B on the MF's forms by itself (PIT-36-YYYY.pdf in Dokumenty firmy,
-// made again when a sum moves) and the step's "Krok po kroku" gives each sum to type in Twój e-PIT.
+// made again when a sum moves) and the step's "Instrukcja" gives each sum to type in Twój e-PIT.
 // Koniec roku has it in three parts of a quarter of an hour (pit36Parts): Twój e-PIT keeps a "kopia robocza" of a return
 // you have not sent. POST /api/pit36/part/<year>/<1|2> notes the day of a part in pit36-parts.json (config).
 // POST /api/pit36/filed/<year>: "Wysłałem PIT-36" notes the day in pit36-filed.json (config), and, for the firm's
@@ -38,7 +38,7 @@ export interface Pit36Facts {
 
 export function pit36Step(x: Pit36Facts): Step {
   const { year, dry: d } = x, r = d.result, title = `PIT-36 za ${year}`;
-  const open = { label: "Zobacz PIT-36 (podgląd)", path: "/api/pit36", title: "PIT-36 (podgląd)" };
+  const open = { label: "Podgląd", path: "/api/pit36", title: "PIT-36 (podgląd)" };
   if (x.filed) return { title, state: "done", lines: [filedLine(year, x.filed)], open };
   const from = `${year + 1}-02-15` as IsoDate, due = deadline(`${year + 1}-04-30`), missing = pit36Missing(d, x.settings, x.today);
   const result = r.balance > 0 ? `dopłata ${zl(r.balance)}` : r.balance < 0 ? `zwrot ${zl(-r.balance)}` : "nic do dopłaty ani zwrotu";
@@ -48,24 +48,24 @@ export function pit36Step(x: Pit36Facts): Step {
       "Wtedy aplikacja zrobi PIT-36 z PIT/B, przypomni o nim i pokaże każdą kwotę do wpisania w Twoim e-PIT.",
       `Na dziś: ${result}. To się jeszcze zmieni.`] };
   }
-  return { title, state: "todo", from, due, open, links: [{ label: "Otwórz e-Urząd Skarbowy", url: EUS }],
+  return { title, state: "todo", from, due, open, links: [{ label: "e-Urząd", url: EUS }],
     action: { label: "Wysłałem PIT-36", path: `/api/pit36/filed/${year}` },
     guide: sendGuide(d, { pdf: x.pdf, office: x.settings.taxOfficeName, account: x.account }),
     lines: [`Gotowy do wysłania: ${result}.`,
       `Wypełniony z ksiąg (${d.firstPeriod} do ${d.closedTo})${d.jobs.length ? ` i z PIT-11 (${d.jobs.map((j) => j.payer).join(", ")})` : ""}.`,
-      `Wyślij go w Twoim e-PIT (e-Urząd Skarbowy)${x.today < `${year + 1}-02-15` ? ", który działa od 15 lutego" : ""}: Krok po kroku ma każdą kwotę do skopiowania.`,
+      `Wyślij go w Twoim e-PIT (e-Urząd Skarbowy)${x.today < `${year + 1}-02-15` ? ", który działa od 15 lutego" : ""}: Instrukcja ma każdą kwotę do skopiowania.`,
       ...(x.pdf ? [`Na drukach MF: Dokumenty firmy > ${x.pdf}.`] : [])] };
 }
 
 /** The parts: a name, what to do, and the page of the whole guide each starts at. */
 const CUT = [
-  { name: "początek i przychody", first: "", what: "Zaloguj się, wybierz PIT-36 i wpisz przychód i koszty firmy. Potem zapisz zmiany, nie wysyłaj jeszcze." },
-  { name: "zaliczki i odliczenia", first: "Zaliczki z firmy", what: "Otwórz zapisaną kopię roboczą, wpisz zaliczki i odliczenia i znów zapisz zmiany." },
-  { name: "sprawdź i wyślij", first: "Sprawdź wynik", what: "Otwórz zapisaną kopię roboczą, porównaj wynik, wyślij i pobierz UPO." },
+  { name: "Przychody", first: "", what: "Zaloguj się, wybierz PIT-36 i wpisz przychód i koszty firmy. Potem zapisz zmiany, nie wysyłaj jeszcze." },
+  { name: "Zaliczki", first: "Zaliczki z firmy", what: "Otwórz zapisaną kopię roboczą, wpisz zaliczki i odliczenia i znów zapisz zmiany." },
+  { name: "Wyślij", first: "Sprawdź wynik", what: "Otwórz zapisaną kopię roboczą, porównaj wynik, wyślij i pobierz UPO." },
 ];
-const LATER: GuidePage = { title: "Zapisz na później", lines: ["Zapisz zmiany: Twój e-PIT trzyma kopię roboczą zeznania. Nie wysyłaj go jeszcze.",
+const LATER: GuidePage = { title: "Przerwa", lines: ["Zapisz zmiany: Twój e-PIT trzyma kopię roboczą zeznania. Nie wysyłaj go jeszcze.",
   "Wróć tutaj i dotknij „Zrobione”. Masz jeszcze czas? Zrób od razu następną część."] };
-const BACK: GuidePage = { title: "Otwórz kopię roboczą", shot: "eus-start", links: [{ label: "Otwórz e-Urząd Skarbowy", url: EUS }],
+const BACK: GuidePage = { title: "Kopia", shot: "eus-start", links: [{ label: "e-Urząd", url: EUS }],
   lines: ["Zaloguj się do e-Urzędu Skarbowego, wybierz „Twój e-PIT” i otwórz zapisany PIT-36."] };
 
 /** The step of pit36Step cut into parts of a quarter of an hour, each with its own tick. Sending is the last one, and
@@ -74,7 +74,7 @@ export function pit36Parts(whole: Step, year: number, did: Record<string, IsoDat
   if (whole.state === "done") return [whole];
   const pages = whole.guide?.pages, at = CUT.map((c) => Math.max(0, pages?.findIndex((p) => p.title === c.first) ?? 0));
   return CUT.map(({ name, what }, i) => {
-    const n = i + 1, last = n === CUT.length, title = `${whole.title}, część ${n} z ${CUT.length}: ${name}`, day = did[n];
+    const n = i + 1, last = n === CUT.length, title = `${whole.title}, ${n}/${CUT.length}: ${name}`, day = did[n];
     if (day && !last) return { title, state: "done", lines: [`Zrobione ${plDate(day)}.`] };
     return { ...whole, title, minutes: 15, lines: [what, ...whole.lines],
       ...(pages ? { guide: { label: whole.guide!.label, pages: [...(i ? [BACK] : []), ...pages.slice(at[i], at[n]), ...(last ? [] : [LATER])] } } : {}),

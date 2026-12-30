@@ -20,19 +20,16 @@ class OfficialScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Sprawdź u źródła')),
+    appBar: AppBar(title: const Text('Źródła')),
     body: ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
-        Text(
-          'Strony urzędów, nie nasze. Tam sprawdzisz sam, że pieniądze i '
-          'pliki doszły tam, gdzie trzeba. Wpisuj NIP tylko na tych '
-          'stronach (adres musi kończyć się na gov.pl, zus.pl albo '
-          'eskladka.pl). Na telefonie strona otwiera się w aplikacji: pasek '
-          'u góry pokazuje jej prawdziwy adres, a X wraca tutaj. Tam, gdzie '
-          'się da, aplikacja sama wpisze Twój NIP, PESEL albo numer JPK.',
-          style: Theme.of(context).textTheme.bodySmall,
-        ),
+        // The only addresses to type your ids into.
+        const HowChips([
+          (Icons.verified_user, '*.gov.pl'),
+          (Icons.verified_user, '*.zus.pl'),
+          (Icons.verified_user, 'eskladka.pl'),
+        ]),
         if (checks != null) ChecksCard(checks!),
         for (final g in officialGroups) ...[
           Padding(
@@ -67,13 +64,10 @@ class ChecksCard extends StatelessWidget {
       builder: (context, snap) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Sprawdzone przez aplikację',
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
+          Text('Sprawdzone', style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: AppSpacing.xs),
           if (snap.hasError)
-            Text('Nie udało się sprawdzić: ${snap.error}')
+            Text('Błąd: ${snap.error}')
           else if (snap.data == null)
             const LinearProgressIndicator()
           else
@@ -91,13 +85,45 @@ class ChecksCard extends StatelessWidget {
                           : null,
                     ),
                     const SizedBox(width: AppSpacing.sm),
-                    Expanded(child: Text(l.text)),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(l.text),
+                          if (l.todo case final todo?) HowChips([todo]),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
         ],
       ),
     ),
+  );
+}
+
+/// What to type and what to see, as a row of icons with one word each.
+class HowChips extends StatelessWidget {
+  const new(this.how, {super.key});
+
+  final List<How> how;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: AppSpacing.md,
+    runSpacing: AppSpacing.xs,
+    children: [
+      for (final (icon, text) in how)
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 18),
+            const SizedBox(width: AppSpacing.xs),
+            Flexible(child: Text(text)),
+          ],
+        ),
+    ],
   );
 }
 
@@ -117,14 +143,14 @@ class OfficialTile extends StatelessWidget {
       ok = await open(context, o, ids: ids);
     } on Object catch (_) {}
     if (!ok && bars.mounted) {
-      showError(bars, 'Nie otwarto. Wpisz adres sam: ${o.url}');
+      showError(bars, 'Przepisz: ${o.url}');
     }
   }
 
   Future<void> _copy(BuildContext context) async {
     await Clipboard.setData(ClipboardData(text: o.url));
     if (context.mounted) {
-      showToast(context, 'Skopiowano adres: ${o.url}');
+      showToast(context, 'Skopiowano: ${o.url}');
     }
   }
 
@@ -138,14 +164,14 @@ class OfficialTile extends StatelessWidget {
         children: [
           Text(o.name, style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: AppSpacing.xs),
-          Text(o.how),
+          HowChips(o.how),
           SelectableText(o.url, style: small),
           Wrap(
             alignment: WrapAlignment.end,
             children: [
               TextButton.icon(
                 icon: const Icon(Icons.copy),
-                label: const Text('Kopiuj adres'),
+                label: const Text('Kopiuj'),
                 onPressed: () => _copy(context),
               ),
               OutlinedButton.icon(
@@ -176,9 +202,11 @@ Future<void> showSent(
       if (link != null)
         TextButton.icon(
           icon: const Icon(Icons.open_in_new),
-          label: const Text('Sprawdź w KSeF'),
-          onPressed: () =>
-              OfficialTile(Official('KSeF', link, ''), open: open)._open(c),
+          label: const Text('KSeF'),
+          onPressed: () => OfficialTile(
+            Official('KSeF', link, const []),
+            open: open,
+          )._open(c),
         ),
       TextButton(onPressed: () => Navigator.pop(c), child: const Text('OK')),
     ],

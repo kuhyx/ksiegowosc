@@ -106,12 +106,9 @@ void main() {
         t.widget<MaterialApp>(find.byType(MaterialApp)).title,
         'DEBUG ONLY',
       );
-      expect(
-        find.textContaining('DEBUG ONLY: tylko do testów'),
-        findsOneWidget,
-      );
-      expect(find.text('Zaloguj passkeyem'), findsNothing);
-      await t.tap(find.text('Zaloguj do wersji demo'));
+      expect(find.text('Zmyślone'), findsOneWidget);
+      expect(find.text('Zaloguj'), findsNothing);
+      await t.tap(find.text('Demo'));
       await t.pumpAndSettle();
       expect(s.signedIn, isTrue);
       expect(find.byType(HomeTabs), findsOneWidget);

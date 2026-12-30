@@ -35,6 +35,6 @@ class PlatformFileSaver implements FileSaver {
     a
       ..click()
       ..remove();
-    return 'Pobrano: ${savedName(f)} (folder Pobrane)';
+    return 'Pobrane: ${savedName(f)}';
   }
 }

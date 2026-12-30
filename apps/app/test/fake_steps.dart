@@ -207,9 +207,9 @@ http.Response? stepsRoute(http.Request req, {required bool signedIn}) {
             'title': 'Konto firmy zostaje po odejściu z biura',
             'state': 'todo',
             'open': {
-              'label': 'Zmiana konta firmowego',
+              'label': 'Przenosiny',
               'path': '/api/bank-switch',
-              'title': 'Zmiana konta firmowego',
+              'title': 'Przenosiny',
             },
           },
         ],
@@ -234,9 +234,9 @@ http.Response? stepsRoute(http.Request req, {required bool signedIn}) {
             'title': 'Konto firmy zostaje po odejściu z biura',
             'state': 'todo',
             'open': {
-              'label': 'Zmiana konta firmowego',
+              'label': 'Przenosiny',
               'path': '/api/bank-switch',
-              'title': 'Zmiana konta firmowego',
+              'title': 'Przenosiny',
             },
           },
           {
