@@ -5,6 +5,7 @@ import { join } from "node:path";
 import type { IsoDate, Purchase, Sale } from "@ksiegowosc/domain";
 import { rateBefore } from "./nbp";
 import { readSnapshot } from "./provider";
+import { costNumbers } from "./cost-numbers";
 import { purchaseFromProvider, saleFromProvider } from "./to-domain";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -109,12 +110,12 @@ export async function loadBooks(
 ): Promise<{ sales: Sale[]; buys: Purchase[] }> {
   const sales = readJson(dir, "invoices.json").map(saleFromProvider);
   const costs = readJson(dir, "costs.json").filter((c) => c.issue_date >= firmStart);
-  const rates: Record<string, string> = {};
+  const rates: Record<string, string> = {}, numbers = costNumbers(dir, costs);
   for (const c of costs) {
     // The last work day before the invoice day (art. 11a ust. 1).
     if (c.currency !== "PLN") rates[c.number] = (await rateBefore(c.currency, c.issue_date, f, cacheFile)).rate;
   }
-  return { sales, buys: costs.map((c) => purchaseFromProvider(c, rates)) };
+  return { sales, buys: costs.map((c) => purchaseFromProvider(c, rates, numbers)) };
 }
 
 /** The provider's JPK rows with the months you sent yourself: it does not hear of your UPO, only the accountant does.

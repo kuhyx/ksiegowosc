@@ -1,4 +1,5 @@
 // The cli.ts commands that read the newest snapshot: due, pay, pit36, pit28, pit36l, dra, remind, check.
+import { saveCostNumbers } from "./cost-numbers";
 import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { addMonths, formatPln } from "@ksiegowosc/domain";
@@ -97,7 +98,9 @@ export async function remind(c: Cli, arg?: string): Promise<void> {
   const { log, err } = c.d, names = existsSync(c.data) ? readdirSync(c.data) : [];
   if (isStale(names, c.d.now().getTime())) {
     try {
-      await c.d.exportAll(c.d.client(), join(c.data, c.stamp()), () => {});
+      const out = join(c.data, c.stamp());
+      await c.d.exportAll(c.d.client(), out, () => {});
+      await saveCostNumbers(out, readToken(join(c.d.home, ".config/ksiegowosc/ksef-read-token")), () => c.settings().firmStart, c.d.now(), log);
     } catch (e) {
       err(`The provider not reachable (${(e as Error).message}); the note uses the last snapshot`);
     }

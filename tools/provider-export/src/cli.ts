@@ -13,6 +13,8 @@
 //   bun tools/provider-export/src/cli.ts check [YYYY-MM] [ok]  alerts and the checklist for a closed month (check.ts)
 //   bun tools/provider-export/src/cli.ts forms [YEAR] [COSTS]  skala, 19% or ryczałt at the contract's rates (contract.ts)
 //   bun tools/provider-export/src/cli.ts archive [dir] | archive-manual [min]  full copy of the provider account (archive.ts)
+import { saveCostNumbers } from "./cost-numbers";
+import { readToken } from "@ksiegowosc/xml/ksef-live";
 import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Cli, type CliDeps, cliDefaults } from "./cli-deps";
@@ -45,6 +47,7 @@ export async function run(argv: string[], over: Partial<CliDeps> = {}): Promise<
     case "export": {
       const out = arg ?? join(c.data, c.stamp());
       await d.exportAll(d.client(), out, (m) => log(m));
+      await saveCostNumbers(out, readToken(join(d.home, ".config/ksiegowosc/ksef-read-token")), () => c.settings().firmStart, d.now(), log);
       log(`saved to ${out} (mode 700; client data, never commit it)`);
       return 0;
     }

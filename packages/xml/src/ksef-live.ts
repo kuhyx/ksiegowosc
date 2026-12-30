@@ -155,3 +155,9 @@ export async function liveSales(nip: string, token: string, from: string, to: st
   const c = new KsefClient(fetchFn, KSEF_LIVE_API, assertKsefLiveHost);
   return listInvoices(c, await tokenLogin(c, nip, token, o), from, to, "Subject1");
 }
+
+/** The invoices we are the buyer of (Subject2), the same way: read-only, from the real KSeF. */
+export async function liveCosts(nip: string, token: string, from: string, to: string, fetchFn: Fetch = fetch, o: PollOpts = {}): Promise<InvoiceMetadata[]> {
+  const c = new KsefClient(fetchFn, KSEF_LIVE_API, assertKsefLiveHost);
+  return listInvoices(c, await tokenLogin(c, nip, token, o), from, to, "Subject2");
+}

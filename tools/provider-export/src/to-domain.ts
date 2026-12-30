@@ -45,7 +45,7 @@ export function purchaseFromProvider(c: any, rates: Record<string, string>, ksef
   const seller = party(c.vendorName, "PL", c.vendorTaxNo);
   const base = { number: c.number, issueDate: c.issue_date, receivedOn: c.received_date ?? c.issue_date, seller };
   const k = ksef[c.number];
-  const ksefState: KsefState = c.source === "ksef"
+  const ksefState: KsefState = c.source === "ksef" || k
     ? { mode: "ksef", number: k ?? `unknown-${c.number}`, assignedOn: k ? ksefDate(k) : c.issue_date }
     : { mode: "outside" };
   if (c.currency === "PLN") {
