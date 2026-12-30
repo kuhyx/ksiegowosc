@@ -59,7 +59,8 @@ export function restore(c: BackupConfig, file: string, now = new Date()): { file
   try {
     const plain = sh(["age", "-d", "-i", c.identity, file]);
     sh(["tar", "--zstd", "-xf", "-", "-C", d], plain);
-    const got = hashTree(d, c.sources), live = hashTree(c.home, c.sources);
+    // All that is in the pack: a new PC does not have the list of the old one's extra sources (backup.json) yet.
+    const got = hashTree(d, ["."]), live = hashTree(c.home, Object.keys(got));
     let same = 0, replaced = 0;
     for (const [rel, sum] of Object.entries(got)) {
       const to = join(c.home, rel);

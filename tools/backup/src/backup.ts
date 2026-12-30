@@ -25,7 +25,7 @@ export function defaultConfig(home: string): BackupConfig {
   const extra = existsSync(join(cfg, "backup.json")) ? JSON.parse(readFileSync(join(cfg, "backup.json"), "utf8")) : {};
   return {
     home,
-    sources: [".local/share/ksiegowosc", ".config/ksiegowosc", "src/ksiegowosc/data"],
+    sources: [".local/share/ksiegowosc", ".config/ksiegowosc", "src/ksiegowosc/data", ...(extra.sources ?? [])],
     exclude: [".config/ksiegowosc/backup-age-key.txt"],
     dirs: [join(home, "data/ksiegowosc-backups"), ...(extra.dirs ?? [])],
     rclone: extra.rclone ?? [],

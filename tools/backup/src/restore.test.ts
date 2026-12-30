@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type BackupConfig, backup, restoreTest } from "./backup";
+import { type BackupConfig, backup, defaultConfig, restoreTest } from "./backup";
 import { gdrive } from "./offsite";
 import { findClient, knownClientFiles, linkGoogle, loggedIn, parseRestoreLine, restoreLine } from "./remote-setup";
 import { findPack, isEmpty, keyLooksLike, restore, saveKey, withLocalPack } from "./restore";
@@ -44,6 +44,26 @@ test.skipIf(!haveTools)("a new PC: paste the key, the pack puts every file back;
   expect(restoreTest(b, pack)).toEqual({ files: 3, missing: [], changed: [] });
   expect(restore(b, pack)).toMatchObject({ same: 3, replaced: 0, aside: undefined });
   expect(findPack(b, [], [a.dirs[0]!])?.local).toBe(pack);
+});
+
+test.skipIf(!haveTools)("a file of another app, named in backup.json, goes in the pack and comes back on a PC that has no such list yet", () => {
+  const old = mkdtempSync(join(tmpdir(), "rs-more-")), cfgDir = join(old, ".config/ksiegowosc");
+  mkdirSync(cfgDir, { recursive: true });
+  mkdirSync(join(old, ".local/share/other-app"), { recursive: true });
+  writeFileSync(join(old, ".local/share/other-app/plan.json"), '{"goal":1}');
+  writeFileSync(join(old, ".local/share/other-app/big.bin"), "not named, so not packed");
+  writeFileSync(join(cfgDir, "backup.json"), JSON.stringify({ sources: [".local/share/other-app/plan.json"] }));
+  const a = defaultConfig(old);
+  Bun.spawnSync(["age-keygen", "-o", a.identity], { stderr: "pipe" });
+  writeFileSync(a.recipients, `${/public key: (age1\w+)/.exec(readFileSync(a.identity, "utf8"))![1]!}\n`);
+  const pack = join(a.dirs[0]!, backup(a, new Date("2026-12-30T01:00:00Z")));
+
+  const home = mkdtempSync(join(tmpdir(), "rs-more-new-"));
+  mkdirSync(join(home, ".config/ksiegowosc"), { recursive: true });
+  writeFileSync(defaultConfig(home).identity, readFileSync(a.identity));
+  expect(restore(defaultConfig(home), pack)).toMatchObject({ files: 3, replaced: 0 }); // plan.json, backup.json, recipients
+  expect(readFileSync(join(home, ".local/share/other-app/plan.json"), "utf8")).toBe('{"goal":1}');
+  expect(existsSync(join(home, ".local/share/other-app/big.bin"))).toBe(false);
 });
 
 test("the restore line carries the key and the Google client; a bare key works too", () => {

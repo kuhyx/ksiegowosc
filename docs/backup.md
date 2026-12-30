@@ -15,6 +15,8 @@
 - It packs `~/.local/share/ksiegowosc`: the provider data and the test files.
 - It packs `~/.config/ksiegowosc` too.
 - It packs `data/` of the repo, where we keep the law texts.
+- It packs each file that `sources` names in `~/.config/ksiegowosc/backup.json`.
+- So the few files of some other app can go in too: write each path from your home.
 - It leaves out the key, since that key can read the packs.
 - It writes each pack to `~/data/ksiegowosc-backups` first, as a `.partial` file.
 - Then it drops the `.partial` end.
@@ -112,7 +114,7 @@ ksiegowosc backup offsite
 - The packs of one year fill a small part of it.
 - Each pack stays locked, so Google can not read it.
 - A plug-in disk works too: add its folder as `{"dirs": ["/mnt/disk/ksiegowosc"]}`.
-- The tool keeps both lists in `~/.config/ksiegowosc/backup.json`.
+- The tool reads each of these lists from `~/.config/ksiegowosc/backup.json`.
 
 ## The phone keeps a copy too
 
