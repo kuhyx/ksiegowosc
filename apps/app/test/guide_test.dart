@@ -131,10 +131,7 @@ void main() {
     await t.tap(find.text('Dalej'));
     await t.pumpAndSettle();
     expect(find.text('Krok 2 z 4'), findsOne);
-    expect(
-      find.text('Zdjęcia strony nie ma teraz. Kroki poniżej wystarczą.'),
-      findsOne,
-    );
+    expect(find.text('Brak'), findsOne);
 
     await t.tap(find.text('Dalej'));
     await t.pumpAndSettle();

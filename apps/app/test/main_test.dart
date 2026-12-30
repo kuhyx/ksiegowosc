@@ -47,6 +47,9 @@ void main() {
       );
     });
     http.runWithClient(entry.main, () => fake);
+    // runApp's warm-up frame keeps the clock of the tests run before this one
+    // in the same program.
+    t.binding.resetEpoch();
     await t.pumpAndSettle();
     expect(seen.single.host, 'books.example.com');
     expect(seen.single.path, '/api/auth/status');

@@ -1,0 +1,2 @@
+# The board's build wrapper reads this line: one test program holds all files.
+# buildlock: one-bundle-coverage

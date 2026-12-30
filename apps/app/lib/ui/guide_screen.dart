@@ -29,20 +29,22 @@ class GuideScreen extends StatefulWidget {
   State<GuideScreen> createState() => _GuideScreenState();
 }
 
-/// The guide photos asked for, kept while the app runs, so a page shows its
-/// photo at once; a failed one is dropped, to be asked for again.
-final _shots = <String, Future<Uint8List>>{};
+/// The guide photos asked for, kept as long as their [Api] (the app has one),
+/// so a page shows its photo at once; a failed one is dropped, to be asked for
+/// again.
+final _shots = Expando<Map<String, Future<Uint8List>>>();
 
 /// The photo [name] (GET /api/guides/`name`), asked for once.
 Future<Uint8List> _shotOf(Api api, String name) {
-  final had = _shots[name];
+  final kept = _shots[api] ??= {};
+  final had = kept[name];
   if (had != null) return had;
-  final got = _shots[name] = api.bytes('/api/guides/$name');
+  final got = kept[name] = api.bytes('/api/guides/$name');
   unawaited(
     got.then<void>(
       (_) {},
       onError: (Object _) {
-        _shots.remove(name)?.ignore();
+        kept.remove(name)?.ignore();
       },
     ),
   );
@@ -94,7 +96,7 @@ class _GuideScreenState extends State<GuideScreen> {
       ),
       AsyncSnapshot(hasError: true) => const ListTile(
         leading: Icon(Icons.image_not_supported),
-        title: Text('Zdjęcia strony nie ma teraz. Kroki poniżej wystarczą.'),
+        title: Text('Brak'),
       ),
       _ => const Padding(
         padding: EdgeInsets.all(AppSpacing.lg),
