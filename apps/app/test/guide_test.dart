@@ -147,9 +147,9 @@ void main() {
       ),
       findsOne,
     );
-    expect(find.byIcon(Icons.radio_button_checked), findsOne);
-    expect(find.byIcon(Icons.check_box), findsOne);
-    expect(find.byIcon(Icons.check_box_outline_blank), findsOne);
+    // One of a few and yes or no are both a box with a tick.
+    expect(find.byIcon(Icons.check_box), findsExactly(2));
+    expect(find.byIcon(Icons.check_box_outline_blank), findsExactly(2));
     await t.tap(find.text('Wyślij')); // a picture: it does nothing
     await t.tap(find.text('Data: 01-01-2027'));
     await t.pump();

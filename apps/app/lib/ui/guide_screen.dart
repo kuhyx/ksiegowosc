@@ -197,7 +197,7 @@ Widget mockFor(GuidePage p, String screen) => switch (p.look) {
 };
 
 /// A schematic screen: a framed card with its title and parts drawn as plain
-/// fields, round and square boxes and buttons; the one to tap is ringed red.
+/// fields, boxes with a tick and buttons; the one to tap is ringed red.
 class MockScreen extends StatelessWidget {
   const new({required this.title, required this.parts, super.key});
 
@@ -215,9 +215,7 @@ class MockScreen extends StatelessWidget {
       ),
       MockKind.choice => Row(
         children: [
-          Icon(
-            p.on ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-          ),
+          Icon(p.on ? Icons.check_box : Icons.check_box_outline_blank),
           const SizedBox(width: AppSpacing.xs),
           Expanded(child: Text(p.label)),
         ],
