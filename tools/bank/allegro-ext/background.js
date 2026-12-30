@@ -16,10 +16,12 @@ async function due() {
 
 chrome.runtime.onInstalled.addListener(due);
 chrome.runtime.onStartup.addListener(due);
+chrome.windows.onCreated.addListener(due); // helium-resident keeps the browser running with no window: ask at the next one
 chrome.alarms.clear("week"); // the weekly alarm of version 0.2
 chrome.alarms.create("check", { periodInMinutes: 6 * 60 }); // every 6 hours: a day since the last try?
 chrome.alarms.onAlarm.addListener(async (a) => {
   if (a.name !== "allegro") return due();
+  if (!(await chrome.windows.getAll({ windowTypes: ["normal"] })).length) return; // no window, no tab: "No current window"
   const { left } = await chrome.storage.local.get("left"); // yesterday's tab, if no one looked at it
   const old = left === undefined ? undefined : await chrome.tabs.get(left).catch(() => undefined);
   if (old?.url?.endsWith("#ksiegowosc")) chrome.tabs.remove(left); // tab ids start over with the browser: only ours

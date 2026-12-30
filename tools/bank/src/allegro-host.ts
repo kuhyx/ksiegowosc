@@ -63,7 +63,7 @@ if (import.meta.main) await Bun.write(Bun.stdout, answer(homedir(), await readMe
 
 /** What allegro-hidden.ts needs from the PC; tests pass fakes. */
 export type Hidden = {
-  open: () => boolean; // The browser runs: its extension reads the page itself
+  open: () => boolean; // The browser has a window: its extension reads the page itself
   last: () => number; // ms of the last import (orders.json written), 0 if none
   launch: () => { stop: () => void | Promise<void> }; // the browser with your profile on a screen no one sees, on Kupione
   sleep: (ms: number) => Promise<void>;
@@ -71,7 +71,7 @@ export type Hidden = {
 };
 
 /**
- * allegro-hidden.ts (ksiegowosc-remind's morning run): when the browser is shut and no import came in 20 h, it starts
+ * allegro-hidden.ts (ksiegowosc-remind's morning run): when the browser is shut (or runs with no window) and no import came in 20 h, it starts
  * on a hidden screen (xvfb-run) with your profile and login, opened on Kupione; its extension reads the page, and
  * it shuts once the orders are in (about a minute) or after 5 minutes (a login or Allegro's check: the morning
  * note asks after 30 days).

@@ -115,6 +115,7 @@ ksiegowosc bank allegro list.txt   # adds the orders of the page you copied
 - If not, it tries again a day later; the morning note still asks after 30 days.
 - With the browser shut, the morning run of `ksiegowosc-remind` reads the page.
 - The tool `tools/bank/src/allegro-hidden.ts` does it after 20 hours with no new orders.
+- A Helium that `helium-resident` keeps running with no window counts as shut: it ends first, and starts again after.
 - It starts the browser with your profile on a screen no one sees (`xvfb-run`).
 - The browser opens on the page, and the extension reads it.
 - Once the orders are in, it shuts the browser, in about a minute.
