@@ -13,6 +13,7 @@ class Loader<T> extends StatelessWidget {
     this.builder,
     this.whole,
     this.fit = false,
+    this.room = true,
     super.key,
   });
 
@@ -23,6 +24,9 @@ class Loader<T> extends StatelessWidget {
   /// The whole body instead of [builder]'s list (a screen with its own list).
   final Widget Function(BuildContext context, T data)? whole;
   final bool fit;
+
+  /// The list ends with [AppPage.room], so the page's buttons cover no row.
+  final bool room;
 
   @override
   Widget build(BuildContext context) => FutureBuilder<T>(
@@ -49,7 +53,8 @@ class Loader<T> extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 960),
           child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: const EdgeInsets.all(AppSpacing.md)
+                .add(room ? AppPage.room : EdgeInsets.zero),
             children: children,
           ),
         ),

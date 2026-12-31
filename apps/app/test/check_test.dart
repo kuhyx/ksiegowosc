@@ -5,6 +5,7 @@ import 'package:ksiegowosc_app/ui/check_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_api.dart';
+import 'pages.dart';
 
 void main() {
   testWidgets('Kontrola: no warnings, pulled to reload, signed out', (t) async {
@@ -41,25 +42,26 @@ void main() {
     expect(out, 1);
   });
 
-  testWidgets('Kontrola: a bar with the arrow back only over a screen', (
-    t,
-  ) async {
+  testWidgets('Kontrola: no bar; a back button only where the system has '
+      'none', (t) async {
     final page = CheckScreen(
       api: fakeApi((_) async => fail(500)),
       onSignedOut: () {},
     );
     await show(t, page);
     expect(find.byType(AppBar), findsNothing);
+    expect(find.byType(BackButton), findsNothing);
     // In an embedding app the app is a route over the choice of the side.
     t
         .state<NavigatorState>(find.byType(Navigator))
         .push(MaterialPageRoute<void>(builder: (_) => page));
     await t.pumpAndSettle();
-    expect(find.widgetWithText(AppBar, 'Kontrola'), findsOne);
+    expect(appPage('Kontrola'), findsOne);
+    expect(find.byType(AppBar), findsNothing);
     await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
-    expect(find.byType(AppBar), findsNothing);
-  });
+    expect(find.byType(BackButton), findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
   testWidgets('Kontrola: the timeline, from today to the last day', (t) async {
     final api = fakeApi(

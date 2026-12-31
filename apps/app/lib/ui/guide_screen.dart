@@ -106,8 +106,10 @@ class _GuideScreenState extends State<GuideScreen> {
   );
 
   Widget _page(GuidePage p) => ListView(
-    padding: const EdgeInsets.all(AppSpacing.md),
+    padding: const EdgeInsets.all(AppSpacing.md).add(AppPage.room),
     children: [
+      // The step this guide belongs to.
+      Text(widget.title, style: Theme.of(context).textTheme.bodySmall),
       Text(p.title, style: Theme.of(context).textTheme.titleLarge),
       const SizedBox(height: AppSpacing.sm),
       if (p.shot case final s?)
@@ -149,8 +151,8 @@ class _GuideScreenState extends State<GuideScreen> {
   @override
   Widget build(BuildContext context) {
     final n = widget.guide.pages.length;
-    return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
+    return AppPage(
+      name: widget.title,
       // Built page by page: a photo is asked for only when its page shows.
       body: PageView.builder(
         controller: _pages,

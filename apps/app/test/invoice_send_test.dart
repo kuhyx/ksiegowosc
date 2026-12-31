@@ -156,7 +156,7 @@ void main() {
     await t.tap(find.text('Podgląd'));
     await t.pumpAndSettle();
     expect(find.byType(Image), findsOneWidget);
-    await t.pageBack();
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
 
     await send(t, 'Anuluj');
@@ -171,12 +171,7 @@ void main() {
       'unitNet': 150000,
       'vat': 'np',
     });
-    expect(
-      find.text(
-        'Próba: 1/12/2026 · KSeF K-1',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Próba: 1/12/2026 · KSeF K-1'), findsOneWidget);
     await t.tap(find.text('OK'));
     await t.pumpAndSettle();
   });
@@ -186,10 +181,7 @@ void main() {
     expect(find.text('PRAWDZIWY · 2027-01-02'), findsOneWidget);
     expect(find.textContaining('go-live off ksef'), findsOneWidget);
     await send(t, 'Wyślij');
-    expect(
-      find.textContaining('Wysłano: 1/12/2026'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Wysłano: 1/12/2026'), findsOneWidget);
     expect(find.textContaining('Brak: PDF'), findsOneWidget);
   });
 
@@ -197,15 +189,12 @@ void main() {
     t,
   ) async {
     await show(t, api(live: null, sendFails: true, previewFails: true));
-    expect(
-      find.text('Nieznany'),
-      findsOneWidget,
-    );
+    expect(find.text('Nieznany'), findsOneWidget);
 
     await t.tap(find.text('Podgląd'));
     await t.pumpAndSettle();
     expect(find.textContaining('Brak Chromium.'), findsOneWidget);
-    await t.pageBack();
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
 
     await send(t, 'Wyślij');
@@ -216,9 +205,8 @@ void main() {
   testWidgets('keys off while a field is wrong or there is no past sale', (
     t,
   ) async {
-    FilledButton key() => t.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Wyślij'),
-    );
+    FilledButton key() =>
+        t.widget<FilledButton>(find.widgetWithText(FilledButton, 'Wyślij'));
     await show(t, api());
     for (final (field, bad) in [
       ('Ilość', '0'),

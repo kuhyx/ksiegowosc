@@ -7,6 +7,8 @@ import 'package:ksiegowosc_app/ui/docs_screen.dart';
 import 'package:ksiegowosc_app/ui/invoice_draft_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'pages.dart';
+
 InvoiceCopy copy({String unit = 'szt.', String vat = 'np', String? street}) =>
     InvoiceCopy.fromJson({
       'client': {
@@ -88,10 +90,7 @@ void main() {
     );
     expect(find.text('1 Main St, N1 1AA London, GB'), findsOneWidget);
     expect(find.widgetWithText(TextField, '10.12.2026'), findsNWidgets(2));
-    expect(
-      find.textContaining('Termin: 24.12.2026'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Termin: 24.12.2026'), findsOneWidget);
     expect(
       find.widgetWithText(TextField, 'Consulting services'),
       findsOneWidget,
@@ -192,7 +191,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('Powiel'));
     await t.pumpAndSettle();
-    expect(find.widgetWithText(AppBar, 'Faktura'), findsOneWidget);
+    expect(appPage('Faktura'), findsOneWidget);
     expect(
       find.widgetWithText(TextField, 'Consulting services'),
       findsOneWidget,

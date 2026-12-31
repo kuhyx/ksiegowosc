@@ -278,10 +278,7 @@ void main() {
       await box.add(OutKind.file, 'lost.pdf', {'name': 'lost.pdf'});
       await box.add(OutKind.ask, 'Czy?', {'q': 'Czy?'});
       await box.add(OutKind.invoice, 'Faktura', {'draft': <String, Object?>{}});
-      expect(await flush(api), [
-        'Wysłano: a (2).pdf',
-        'Odpowiedź: „Czy?”',
-      ]);
+      expect(await flush(api), ['Wysłano: a (2).pdf', 'Odpowiedź: „Czy?”']);
       final left = await box.items();
       expect([for (final i in left) i.kind], [OutKind.answer, OutKind.invoice]);
       expect(left.first.data['a'], 'Tak');

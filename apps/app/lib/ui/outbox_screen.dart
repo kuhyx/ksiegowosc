@@ -78,17 +78,15 @@ class _OutboxScreenState extends State<OutboxScreen> {
   };
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('Kolejka'),
-      actions: [
-        IconButton(
-          tooltip: 'Wyślij',
-          onPressed: _busy ? null : () => _run(_flush),
-          icon: const Icon(Icons.send),
-        ),
-      ],
-    ),
+  Widget build(BuildContext context) => AppPage(
+    name: 'Kolejka',
+    actions: [
+      IconButton(
+        tooltip: 'Wyślij',
+        onPressed: _busy ? null : () => _run(_flush),
+        icon: const Icon(Icons.send),
+      ),
+    ],
     body: FutureBuilder<List<OutItem>>(
       future: _items,
       builder: (context, snap) {
@@ -97,6 +95,7 @@ class _OutboxScreenState extends State<OutboxScreen> {
           return const Center(child: AppProgress());
         }
         return ListView(
+          padding: AppPage.room,
           children: [
             if (_busy) const LinearProgressIndicator(),
             if (items.isEmpty)

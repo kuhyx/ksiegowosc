@@ -151,17 +151,8 @@ class _AskScreenState extends State<AskScreen> {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Zapytaj'),
-        actions: [
-          IconButton(
-            tooltip: 'Wyczyść',
-            onPressed: _busy ? null : () => setState(_turns.clear),
-            icon: const Icon(Icons.delete_sweep),
-          ),
-        ],
-      ),
+    return AppPage(
+      name: 'Zapytaj',
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 960),
@@ -244,6 +235,11 @@ class _AskScreenState extends State<AskScreen> {
                 padding: const EdgeInsets.all(AppSpacing.sm),
                 child: Row(
                   children: [
+                    IconButton(
+                      tooltip: 'Wyczyść',
+                      onPressed: _busy ? null : () => setState(_turns.clear),
+                      icon: const Icon(Icons.delete_sweep),
+                    ),
                     Expanded(
                       child: TextField(
                         controller: _q,

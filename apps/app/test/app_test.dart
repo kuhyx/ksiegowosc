@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'fake_server.dart';
 import 'fake_steps.dart' show planAsks;
+import 'pages.dart';
 
 void main() {
   testWidgets('first passkey, the due list, a code, sign out, sign in', (
@@ -58,7 +59,7 @@ void main() {
     expect(find.textContaining('stan: 2026-12-08'), findsOneWidget);
     await t.tap(find.text('Terminy'));
     await t.pumpAndSettle();
-    expect(find.widgetWithText(AppBar, 'Terminy'), findsOneWidget);
+    expect(appPage('Terminy'), findsOneWidget);
     expect(find.textContaining('432,54 zł'), findsOneWidget);
     expect(find.textContaining('2 dni temu'), findsOneWidget);
     await t.tap(find.textContaining('2 dni temu'));
@@ -66,18 +67,18 @@ void main() {
     // The row's steps, under its own name.
     expect(find.text('ZUS 11/2026'), findsOneWidget);
     expect(find.text('Pobierz plik JPK za listopad 2026'), findsOneWidget);
-    await t.pageBack();
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
 
     await t.tap(find.byTooltip('PIT-36'));
     await t.pumpAndSettle();
-    expect(find.text('PIT-36 (podgląd)'), findsOneWidget);
+    expect(appPage('PIT-36 (podgląd)'), findsOneWidget);
     expect(find.text('1 000,00 zł'), findsOneWidget);
     expect(
       find.text('Brak jeszcze PIT-11 za 2026 od drugiego płatnika.'),
       findsOneWidget,
     );
-    await t.pageBack();
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
 
     await t.tap(find.byTooltip('Urządzenie'));
@@ -142,14 +143,14 @@ void main() {
     await t.tap(find.text('Zobacz PIT-36 (podgląd)'));
     await t.pumpAndSettle();
     expect(find.text('Zwrot z urzędu skarbowego'), findsOneWidget);
-    await t.pageBack();
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
     await t.tap(find.text('Konto firmy zostaje po odejściu z biura'));
     await t.pumpAndSettle();
     await t.tap(find.text('Przenosiny'));
     await t.pumpAndSettle();
     expect(find.text('Kody PKD'), findsOneWidget);
-    await t.pageBack();
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
     expect(find.text('E-mail do biura · do 5.01'), findsOneWidget);
     // Pulled down, the list loads again.
@@ -185,11 +186,11 @@ void main() {
     await t.tap(find.text('Miesiące'));
     await t.pumpAndSettle();
     expect(find.text('2026-11'), findsOneWidget);
-    await t.pageBack();
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
     await t.tap(find.text('Przychody (4)'));
     await t.pumpAndSettle();
-    expect(find.text('Przychody'), findsOneWidget);
+    expect(appPage('Przychody'), findsOneWidget);
     expect(find.text('EXAMPLE CLIENT LTD'), findsNWidgets(4));
     expect(find.text('LISTOPAD 2026'), findsOneWidget);
     for (final (n, m) in [
@@ -204,7 +205,7 @@ void main() {
       await t.tapAt(const Offset(10, 10));
       await t.pumpAndSettle();
     }
-    await t.pageBack();
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
     await t.tap(find.text('Koszty (1)'));
     await t.pumpAndSettle();
@@ -217,41 +218,41 @@ void main() {
     expect(find.text('VAT 46,00 zł'), findsOneWidget);
     await t.tapAt(const Offset(10, 10));
     await t.pumpAndSettle();
-    await t.pageBack();
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
     await t.tap(find.text('Kategorie'));
     await t.pumpAndSettle();
     expect(find.text('Usługi księgowe'), findsOneWidget);
     expect(find.text('brak'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsNWidgets(2));
-    await t.pageBack();
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
     await t.tap(find.text('Porównanie'));
     await t.pumpAndSettle();
     expect(find.text('Ryczałt (12%)'), findsOneWidget);
-    await t.pageBack();
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
     await t.tap(find.text('Dokumenty'));
     await t.pumpAndSettle();
     expect(find.text('Pusto'), findsOneWidget);
-    await t.pageBack();
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
     await t.tap(find.byTooltip('Poprzedni'));
     await t.pumpAndSettle();
     await t.tap(find.text('Koszty (0)'));
     await t.pumpAndSettle();
     expect(find.text('0 faktur'), findsOneWidget);
-    await t.pageBack();
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
     await t.tap(find.text('Kategorie'));
     await t.pumpAndSettle();
     expect(find.text('0 kosztów'), findsOneWidget);
-    await t.pageBack();
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
     await t.tap(find.byTooltip('Następny'));
     await t.pumpAndSettle();
     expect(s.books, ['', '', '2025', '2026']); // Start's, then Statystyki
-    await t.pageBack();
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
 
     await t.tap(find.text('Zapytaj'));

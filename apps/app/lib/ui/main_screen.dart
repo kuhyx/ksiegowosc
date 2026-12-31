@@ -94,44 +94,12 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('Start'),
-      actions: [
-        IconButton(
-          tooltip: 'Firma',
-          onPressed: () => _open(
-            FirmScreen(
-              firm: widget.api.firm(),
-              onSignedOut: widget.onSignedOut,
-              actions: firmSteps(widget.api, widget.onSignedOut),
-            ),
-          ),
-          icon: const Icon(Icons.business),
-        ),
-        if (!siteApp)
-          IconButton(
-            tooltip: 'Źródła',
-            onPressed: () => _open(
-              OfficialScreen(
-                checks: widget.api.official(),
-                ids: widget.api.officialIds,
-              ),
-            ),
-            icon: const Icon(Icons.verified_user),
-          ),
-        TextButton.icon(
-          onPressed: () => _open(
-            StartScreen(api: widget.api, onSignedOut: widget.onSignedOut),
-          ),
-          icon: const Icon(Icons.bar_chart),
-          label: const Text('Statystyki'),
-        ),
-      ],
-    ),
+  Widget build(BuildContext context) => AppPage(
+    name: 'Start',
     body: Loader<TaxMonth>(
       future: _taxes,
       onSignedOut: widget.onSignedOut,
+      room: false,
       builder: (context, m) => [
         // In the page there is no KSeF, camera or bank: "Moje dane" adds both.
         if (!siteApp) ...[
@@ -160,8 +128,46 @@ class _MainScreenState extends State<MainScreen> {
         ],
         TaxesCard(month: m),
         _latest(),
+        _keys(),
       ],
     ),
+  );
+
+  /// The page's own buttons, at its end: Start fits the screen, so nothing
+  /// may lie over it.
+  Widget _keys() => Row(
+    children: [
+      IconButton(
+        tooltip: 'Firma',
+        onPressed: () => _open(
+          FirmScreen(
+            firm: widget.api.firm(),
+            onSignedOut: widget.onSignedOut,
+            actions: firmSteps(widget.api, widget.onSignedOut),
+          ),
+        ),
+        icon: const Icon(Icons.business),
+      ),
+      if (!siteApp)
+        IconButton(
+          tooltip: 'Źródła',
+          onPressed: () => _open(
+            OfficialScreen(
+              checks: widget.api.official(),
+              ids: widget.api.officialIds,
+            ),
+          ),
+          icon: const Icon(Icons.verified_user),
+        ),
+      const Spacer(),
+      TextButton.icon(
+        onPressed: () => _open(
+          StartScreen(api: widget.api, onSignedOut: widget.onSignedOut),
+        ),
+        icon: const Icon(Icons.bar_chart),
+        label: const Text('Statystyki'),
+      ),
+    ],
   );
 
   /// "Konto" with the last known balance; with no bank, the command that

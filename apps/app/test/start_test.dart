@@ -11,6 +11,7 @@ import 'package:ksiegowosc_app/ui/official_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_server.dart';
+import 'pages.dart';
 
 class Picker implements FilePicker {
   Picked? next;
@@ -113,8 +114,8 @@ void main() {
     await show(t);
     await t.tap(find.text('Faktura'));
     await t.pumpAndSettle();
-    expect(find.text('Faktura'), findsOneWidget);
-    await t.pageBack();
+    expect(appPage('Faktura'), findsOneWidget);
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
 
     await t.tap(find.textContaining('1/11/2026'));
@@ -126,16 +127,16 @@ void main() {
       find.widgetWithText(TextField, 'Consulting services'),
       findsOneWidget,
     );
-    await t.pageBack();
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
-    await t.pageBack();
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
 
     await t.tap(find.byTooltip('Firma'));
     await t.pumpAndSettle();
     expect(find.text('1234563218'), findsOneWidget);
     expect(find.text('Źródło: biuro (kopia 2026-12-10) i tax.json.'), findsOne);
-    await t.pageBack();
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
 
     await t.tap(find.byTooltip('Źródła'));
@@ -151,7 +152,7 @@ void main() {
       (ids.goodNip, ids.goodPesel, ids.goodRef),
       ('1234563218', null, 'a' * 32),
     );
-    await t.pageBack();
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
 
     await t.tap(find.text('Statystyki'));

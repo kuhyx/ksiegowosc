@@ -96,15 +96,11 @@ void main() {
     expect(inTable('zł/mies.'), findsOneWidget);
     expect(find.text('zł/mies.'), findsNWidgets(4));
     expect(
-      find.text(
-        'Skala ≥ 75\u00a0909,00 zł/rok · 6\u00a0325,75 zł/mies.',
-      ),
+      find.text('Skala ≥ 75\u00a0909,00 zł/rok · 6\u00a0325,75 zł/mies.'),
       findsOneWidget,
     );
     expect(
-      find.text(
-        'Liniowy ≥ 71\u00a0339,00 zł/rok · 5\u00a0944,91 zł/mies.',
-      ),
+      find.text('Liniowy ≥ 71\u00a0339,00 zł/rok · 5\u00a0944,91 zł/mies.'),
       findsOneWidget,
     );
     expect(find.text('Koszty nie zmniejszają ryczałtu.'), findsOneWidget);

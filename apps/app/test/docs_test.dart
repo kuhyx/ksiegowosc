@@ -116,10 +116,7 @@ void main() {
   testWidgets('sales: "Nowa faktura" opens the form for the newest client', (
     t,
   ) async {
-    await show(
-      t,
-      DocsScreen(title: 'Przychody', docs: sales, sales: true),
-    );
+    await show(t, DocsScreen(title: 'Przychody', docs: sales, sales: true));
     await t.tap(find.widgetWithText(FloatingActionButton, 'Faktura'));
     await t.pumpAndSettle();
     expect(find.widgetWithText(ListTile, 'Nieznany'), findsOneWidget);

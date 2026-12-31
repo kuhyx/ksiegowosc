@@ -69,8 +69,8 @@ class _FilesScreenState extends State<FilesScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Dokumenty')),
+  Widget build(BuildContext context) => AppPage(
+    name: 'Dokumenty',
     floatingActionButton: _picker.supported
         ? FloatingActionButton.extended(
             onPressed: _send,
@@ -241,7 +241,7 @@ class _FileViewState extends State<FileView> {
       body = _bytes(
         f.path(),
         (b) => SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.all(AppSpacing.md).add(AppPage.room),
           child: SelectableText(utf8.decode(b, allowMalformed: true)),
         ),
       );
@@ -254,22 +254,29 @@ class _FileViewState extends State<FileView> {
         message: '',
       );
     }
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(f.base),
-        actions: [
-          if (_saver.supported)
-            AppTip(
-              word: 'Zapisz',
-              demo: AppDemo.download,
-              child: IconButton(
-                onPressed: _save,
-                icon: const Icon(Icons.download),
-              ),
-            ),
-        ],
-      ),
+    // The file's name and its download lie under it, in reach of a thumb.
+    return AppPage(
+      name: f.base,
       body: body,
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          child: Row(
+            children: [
+              Expanded(child: Text(f.base)),
+              if (_saver.supported)
+                AppTip(
+                  word: 'Zapisz',
+                  demo: AppDemo.download,
+                  child: IconButton(
+                    onPressed: _save,
+                    icon: const Icon(Icons.download),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

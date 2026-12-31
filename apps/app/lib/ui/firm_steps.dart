@@ -1,4 +1,4 @@
-/// The step lists that Moja firma's app bar opens.
+/// The step lists that Moja firma's buttons open.
 library;
 
 import 'package:ksiegowosc_app/api.dart';
@@ -6,7 +6,7 @@ import 'package:ksiegowosc_app/site_app.dart';
 import 'package:ksiegowosc_app/ui/steps_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Moja firma's app bar: the year-end list and the move to your own firm
+/// Moja firma's buttons: the year-end list and the move to your own firm
 /// account.
 List<Widget> firmSteps(Api api, VoidCallback onSignedOut) => [
   Builder(

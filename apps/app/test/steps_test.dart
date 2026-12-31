@@ -431,15 +431,15 @@ void main() {
     await t.tap(find.byTooltip('Przenosiny'));
     await t.pumpAndSettle();
     expect(find.text('Przenosiny'), findsOne);
-    await t.pageBack();
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
     await t.tap(find.byTooltip('Zamknięcie'));
     await t.pumpAndSettle();
     expect(find.text('Zamknięcie'), findsOne);
     expect(find.text('Spis z natury na 31 grudnia 2026'), findsOne);
-    await t.pageBack();
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
-    await t.pageBack();
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
 
     await t.tap(find.text('Terminy'));

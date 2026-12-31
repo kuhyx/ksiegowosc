@@ -1,11 +1,11 @@
+import 'package:design_system/design_system.dart';
 import 'package:ksiegowosc_app/api.dart';
 import 'package:ksiegowosc_app/ui/steps_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Kontrola, on one screen with no bar on top: what is left of leaving
+/// Kontrola, on one screen: what is left of leaving
 /// the provider step by step (the done ones hidden), then a timeline of what
-/// to do and from when (GET /api/plan). An app that embeds this one opens it
-/// as a screen of its own: only there a bar holds the arrow back.
+/// to do and from when (GET /api/plan).
 /// Only what is wrong shows above them: last month's jumps, a month that
 /// differs from the provider. Pull the list down to load it again.
 class CheckScreen extends StatelessWidget {
@@ -32,10 +32,8 @@ class CheckScreen extends StatelessWidget {
   final ValueNotifier<String?>? todo;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: ModalRoute.canPopOf(context) ?? false
-        ? AppBar(title: const Text('Kontrola'))
-        : null,
+  Widget build(BuildContext context) => AppPage(
+    name: 'Kontrola',
     body: SafeArea(
       child: StepsScreen(
         api: api,

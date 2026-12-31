@@ -113,44 +113,42 @@ class _DueScreenState extends State<DueScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('Terminy'),
-      actions: [
-        if (!siteApp)
-          IconButton(
-            tooltip: 'PIT-36',
-            onPressed: () => openPit36(context, widget.api, widget.onSignedOut),
-            icon: const Icon(Icons.request_quote),
-          ),
+  Widget build(BuildContext context) => AppPage(
+    name: 'Terminy',
+    actions: [
+      if (!siteApp)
         IconButton(
-          tooltip: 'Rozliczenie',
-          onPressed: () => openSteps(
-            context,
-            widget.api,
-            '/api/year-end',
-            'Rozliczenie',
-            widget.onSignedOut,
-          ),
-          icon: const Icon(Icons.event_available),
+          tooltip: 'PIT-36',
+          onPressed: () => openPit36(context, widget.api, widget.onSignedOut),
+          icon: const Icon(Icons.request_quote),
         ),
-        if (!siteApp)
-          AppTip(
-            word: 'Urządzenie',
-            demo: AppDemo.add,
-            child: IconButton(
-              onPressed: _deviceCode,
-              icon: const Icon(Icons.add_to_home_screen),
-            ),
+      IconButton(
+        tooltip: 'Rozliczenie',
+        onPressed: () => openSteps(
+          context,
+          widget.api,
+          '/api/year-end',
+          'Rozliczenie',
+          widget.onSignedOut,
+        ),
+        icon: const Icon(Icons.event_available),
+      ),
+      if (!siteApp)
+        AppTip(
+          word: 'Urządzenie',
+          demo: AppDemo.add,
+          child: IconButton(
+            onPressed: _deviceCode,
+            icon: const Icon(Icons.add_to_home_screen),
           ),
-        if (!siteApp)
-          IconButton(
-            tooltip: 'Wyloguj',
-            onPressed: _logout,
-            icon: const Icon(Icons.logout),
-          ),
-      ],
-    ),
+        ),
+      if (!siteApp)
+        IconButton(
+          tooltip: 'Wyloguj',
+          onPressed: _logout,
+          icon: const Icon(Icons.logout),
+        ),
+    ],
     body: FutureBuilder<DueList>(
       future: _list,
       builder: (context, snap) {
@@ -176,7 +174,7 @@ class _DueScreenState extends State<DueScreen> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 960),
             child: ListView(
-              padding: const EdgeInsets.all(AppSpacing.sm),
+              padding: const EdgeInsets.all(AppSpacing.sm).add(AppPage.room),
               children: [
                 SwitchListTile(
                   title: const Text('Zrobione'),

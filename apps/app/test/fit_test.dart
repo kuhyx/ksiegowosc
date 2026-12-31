@@ -250,7 +250,7 @@ void main() {
       await t.pumpAndSettle();
       await shot(t, key);
       expect(tallest(), 0, reason: key);
-      await t.pageBack();
+      await t.binding.handlePopRoute();
       await t.pumpAndSettle();
     }
   });

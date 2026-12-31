@@ -207,25 +207,25 @@ void main() {
       '/api/files/firma/umowa.pdf/page/1',
       '/api/files/firma/umowa.pdf/page/2', // fetched ahead, then kept
     ]);
-    await t.pageBack();
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
 
     await t.tap(find.text('logo.png'));
     await t.pumpAndSettle();
     expect(find.byType(Image), findsOneWidget);
-    await t.pageBack();
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
 
     await t.tap(find.text('notka.txt'));
     await t.pumpAndSettle();
     expect(find.text('Zażółć'), findsOneWidget);
-    await t.pageBack();
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
 
     await t.tap(find.text('dane.bin'));
     await t.pumpAndSettle();
     expect(find.byIcon(Icons.visibility_off), findsOneWidget);
-    await t.pageBack();
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
 
     await t.tap(find.text('stary.png'));

@@ -207,10 +207,7 @@ void main() {
       'x\nZajmie 10 min.\nLinia\n→ Kontrola',
     );
     // An older server gives no time: none is made up.
-    expect(
-      events['step Konto firmowe']!.description,
-      'x\nLinia\n→ Kontrola',
-    );
+    expect(events['step Konto firmowe']!.description, 'x\nLinia\n→ Kontrola');
     // One whole day each. A step: the first you can act on, not 31.12-5.01;
     // from, no due day: that one; due day only: that day; due before from: the
     // first day.

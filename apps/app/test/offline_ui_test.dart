@@ -19,6 +19,7 @@ import 'package:phone_claude/testing.dart';
 
 import 'fake_api.dart';
 import 'fake_store.dart';
+import 'pages.dart';
 import 'ui_test.dart' show OnePackStore;
 
 class Gone implements Exception {
@@ -102,7 +103,7 @@ void main() {
     expect(find.byTooltip('Ponów'), findsNothing);
     await t.tap(find.text('1 czeka'));
     await t.pumpAndSettle();
-    expect(find.text('Kolejka'), findsOneWidget);
+    expect(appPage('Kolejka'), findsOneWidget);
     expect(find.text('a.pdf'), findsOneWidget);
   });
 

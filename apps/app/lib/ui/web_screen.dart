@@ -181,44 +181,38 @@ class _WebScreenState extends State<WebScreen> {
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final safe = _at.scheme == 'https';
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (popped, _) => popped ? null : _back(),
-      child: Scaffold(
-        appBar: AppBar(
-          leading: Center(
-            child: IconButton(
+  /// Zamknij, Wstecz, where you are, Odśwież and Przeglądarka, and how far
+  /// the page has loaded.
+  Widget _keys(bool safe) => SafeArea(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (_progress > 0 && _progress < 100)
+          LinearProgressIndicator(value: _progress / 100, minHeight: 2),
+        Row(
+          children: [
+            IconButton(
               tooltip: 'Zamknij',
               icon: const Icon(Icons.close),
               onPressed: () => Navigator.pop(context),
             ),
-          ),
-          titleSpacing: 0,
-          title: Row(
-            children: [
-              Icon(
-                safe ? Icons.lock : Icons.lock_open,
-                size: 16,
-                color: safe ? null : context.statusColors.warning,
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: Text(
-                  _at.host,
-                  key: const ValueKey('host'),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-          actions: [
             IconButton(
               tooltip: 'Wstecz',
               icon: const Icon(Icons.arrow_back),
               onPressed: _back,
+            ),
+            Icon(
+              safe ? Icons.lock : Icons.lock_open,
+              size: 16,
+              color: safe ? null : context.statusColors.warning,
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            Expanded(
+              child: Text(
+                _at.host,
+                key: const ValueKey('host'),
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
             IconButton(
               tooltip: 'Odśwież',
@@ -231,13 +225,21 @@ class _WebScreenState extends State<WebScreen> {
               onPressed: _outside,
             ),
           ],
-          bottom: _progress > 0 && _progress < 100
-              ? PreferredSize(
-                  preferredSize: const Size.fromHeight(2),
-                  child: LinearProgressIndicator(value: _progress / 100),
-                )
-              : null,
         ),
+      ],
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final safe = _at.scheme == 'https';
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (popped, _) => popped ? null : _back(),
+      // Its keys lie under the site, so nothing covers the page.
+      child: AppPage(
+        name: _at.host,
+        bottomNavigationBar: _keys(safe),
         body: Column(
           children: [
             if (_error != null)

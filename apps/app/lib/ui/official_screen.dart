@@ -19,10 +19,10 @@ class OfficialScreen extends StatelessWidget {
   final Future<List<CheckLine>>? checks;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Źródła')),
+  Widget build(BuildContext context) => AppPage(
+    name: 'Źródła',
     body: ListView(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.md).add(AppPage.room),
       children: [
         // The only addresses to type your ids into.
         const HowChips([

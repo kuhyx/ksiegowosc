@@ -68,7 +68,7 @@ class StepsScreen extends StatefulWidget {
   /// Saves a step's file (file_save.dart); tests pass their own.
   final FileSaver? saver;
 
-  /// False: just the list, inside another screen (the Kontrola tab).
+  /// False: just the list, inside another page (the Kontrola tab).
   final bool bar;
 
   /// Kontrola's list (GET /api/plan), made to fit one screen: no intro or
@@ -332,12 +332,8 @@ class _StepsScreenState extends State<StepsScreen> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(BuildContext context) => widget.bar
-      ? Scaffold(
-          appBar: AppBar(title: Text(widget.title)),
-          body: _list(),
-        )
-      : _list();
+  Widget build(BuildContext context) =>
+      widget.bar ? AppPage(name: widget.title, body: _list()) : _list();
 
   /// Step [i] of [s] as a card.
   Widget _card(Steps s, int i, {required bool open}) => StepCard(
@@ -417,7 +413,13 @@ class _StepsScreenState extends State<StepsScreen> with WidgetsBindingObserver {
             // Not a lazy list: the timeline scrolls to the step asked for.
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              // Pushed on its own, AppPage's back button may lie over the end.
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm)
+                  .add(
+                    ModalRoute.canPopOf(context) ?? false
+                        ? AppPage.room
+                        : EdgeInsets.zero,
+                  ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -449,6 +451,15 @@ class _StepsScreenState extends State<StepsScreen> with WidgetsBindingObserver {
     future: _steps,
     onSignedOut: widget.onSignedOut,
     builder: (context, s) => [
+      // Which steps these are (a tax day's own name).
+      if (widget.bar)
+        Padding(
+          padding: const EdgeInsets.all(AppSpacing.sm),
+          child: Text(
+            widget.title,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+        ),
       Padding(
         padding: const EdgeInsets.all(AppSpacing.sm),
         child: Text(s.intro, style: Theme.of(context).textTheme.bodyLarge),

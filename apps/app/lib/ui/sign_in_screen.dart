@@ -134,8 +134,8 @@ class _SignInScreenState extends State<SignInScreen> {
         ],
       );
     }
-    return Scaffold(
-      appBar: AppBar(title: const Text('Księgowość')),
+    return AppPage(
+      name: 'Księgowość',
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),

@@ -111,10 +111,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    expect(
-      find.text('Niewysłane: Bad state: offline'),
-      findsOne,
-    );
+    expect(find.text('Niewysłane: Bad state: offline'), findsOne);
 
     ch.onMessageReceived(JavaScriptMessage(message: msg({'error': 'gone'})));
     await t.pumpAndSettle();
@@ -181,10 +178,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    expect(
-      find.text('Wysłane: z-telefonu/PIT-11 x.pdf.'),
-      findsOne,
-    );
+    expect(find.text('Wysłane: z-telefonu/PIT-11 x.pdf.'), findsOne);
     expect(s.posts['/api/year-end/pit11'], isNull);
     await t.tap(find.byTooltip('Zamknij'));
     await t.pumpAndSettle();

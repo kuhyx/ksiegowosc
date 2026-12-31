@@ -24,12 +24,13 @@ class FirmScreen extends StatelessWidget {
   final VoidCallback onSignedOut;
   final String title;
 
-  /// Buttons in the app bar (Moja firma: Koniec roku, Zmiana konta).
+  /// The page's buttons (Moja firma: Koniec roku, Zmiana konta).
   final List<Widget> actions;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title), actions: actions),
+  Widget build(BuildContext context) => AppPage(
+    name: title,
+    actions: actions,
     body: Loader<Firm>(
       future: firm,
       onSignedOut: onSignedOut,

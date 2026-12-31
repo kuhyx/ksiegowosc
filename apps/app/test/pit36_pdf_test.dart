@@ -46,10 +46,9 @@ http.Response _json(Object j, [int status = 200]) => http.Response(
 
 Future<void> _show(WidgetTester t, Api api, VoidCallback out) => t.pumpWidget(
   MaterialApp(
-    home: Scaffold(
-      appBar: AppBar(
-        actions: [Pit36PdfButton(api: api, onSignedOut: out)],
-      ),
+    home: AppPage(
+      actions: [Pit36PdfButton(api: api, onSignedOut: out)],
+      body: const SizedBox.shrink(),
     ),
   ),
 );
@@ -75,10 +74,7 @@ void main() {
     wait.complete();
     await t.pumpAndSettle();
     expect(find.text('PIT-36'), findsOneWidget);
-    expect(
-      find.text('Zapisano: PIT-36-2026-podglad.pdf'),
-      findsOneWidget,
-    );
+    expect(find.text('Zapisano: PIT-36-2026-podglad.pdf'), findsOneWidget);
     expect(find.text('• Na formularzu PIT-36(32).'), findsOneWidget);
     await t.tap(find.text('Zamknij'));
     await t.pumpAndSettle();

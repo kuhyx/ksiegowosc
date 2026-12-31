@@ -123,8 +123,8 @@ class _InvoiceDraftScreenState extends State<InvoiceDraftScreen> {
     final png = api.invoicePreview(draft)..ignore();
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => Scaffold(
-          appBar: AppBar(title: const Text('Podgląd')),
+        builder: (_) => AppPage(
+          name: 'Podgląd',
           body: FutureBuilder<Uint8List>(
             future: png,
             builder: (_, s) => s.hasData
@@ -216,10 +216,10 @@ class _InvoiceDraftScreenState extends State<InvoiceDraftScreen> {
     const gap = SizedBox(height: AppSpacing.sm);
     final api = widget.api;
     final draft = _draft;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Faktura')),
+    return AppPage(
+      name: 'Faktura',
       body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.all(AppSpacing.md).add(AppPage.room),
         children: [
           TextField(
             controller: _buyer,
@@ -366,11 +366,12 @@ class InvoiceScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = doc.copy;
     final t = Theme.of(context).textTheme;
-    return Scaffold(
-      appBar: AppBar(title: Text('Faktura ${doc.number}')),
+    return AppPage(
+      name: 'Faktura ${doc.number}',
       body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: const EdgeInsets.all(AppSpacing.md).add(AppPage.room),
         children: [
+          Text('Faktura ${doc.number}', style: t.titleMedium),
           if (onSimilar != null)
             FilledButton.icon(
               onPressed: onSimilar,

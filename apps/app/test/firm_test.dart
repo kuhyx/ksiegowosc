@@ -4,6 +4,8 @@ import 'package:ksiegowosc_app/firm.dart';
 import 'package:ksiegowosc_app/ui/firm_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'pages.dart';
+
 void main() {
   final json = <String, Object?>{
     'sections': [
@@ -59,7 +61,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    expect(find.widgetWithText(AppBar, 'Firma'), findsOne);
+    expect(appPage('Firma'), findsOne);
     expect(
       find.text('NIP w company.json różni się od NIP w biurze.'),
       findsOne,

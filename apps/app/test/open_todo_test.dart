@@ -10,6 +10,7 @@ import 'package:ksiegowosc_app/ui/steps_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_api.dart';
+import 'pages.dart';
 
 const Map<String, Object> _due = {
   'today': '2026-12-28',
@@ -83,9 +84,9 @@ void main() {
     final todo = await open(t, key);
     expect(find.text('Dla tax-form.'), findsOne);
     expect(todo.value, isNull);
-    await t.tap(find.byType(BackButton));
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
-    expect(find.widgetWithText(AppBar, 'Terminy'), findsOne);
+    expect(appPage('Terminy'), findsOne);
     expect(tab(t), 1);
     // Only once: the list loads again after the steps.
     expect(find.byType(StepsScreen), findsNothing);

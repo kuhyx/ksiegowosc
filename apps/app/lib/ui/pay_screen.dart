@@ -30,27 +30,25 @@ class _PayScreenState extends State<PayScreen> {
   int _open = 0;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('Przelewy'),
-      actions: [
-        if (!siteApp)
-          IconButton(
-            tooltip: 'Źródła',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const OfficialScreen()),
-            ),
-            icon: const Icon(Icons.verified_user),
-          ),
+  Widget build(BuildContext context) => AppPage(
+    name: 'Przelewy',
+    actions: [
+      if (!siteApp)
         IconButton(
-          tooltip: 'Odśwież',
-          onPressed: () => setState(() {
-            _list = widget.api.pay();
-          }),
-          icon: const Icon(Icons.refresh),
+          tooltip: 'Źródła',
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const OfficialScreen()),
+          ),
+          icon: const Icon(Icons.verified_user),
         ),
-      ],
-    ),
+      IconButton(
+        tooltip: 'Odśwież',
+        onPressed: () => setState(() {
+          _list = widget.api.pay();
+        }),
+        icon: const Icon(Icons.refresh),
+      ),
+    ],
     body: Loader<PayList>(
       future: _list,
       onSignedOut: widget.onSignedOut,

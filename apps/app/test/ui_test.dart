@@ -16,6 +16,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'fake_api.dart';
 import 'fake_steps.dart';
+import 'pages.dart';
 
 const pack = '20261207T013000Z.tar.zst.age';
 
@@ -173,8 +174,8 @@ void main() {
     );
     await t.tap(find.byTooltip('Źródła'));
     await t.pumpAndSettle();
-    expect(find.text('Źródła'), findsOneWidget);
-    await t.pageBack();
+    expect(appPage('Źródła'), findsOneWidget);
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
 
     final copied = <Object?>[];
@@ -281,7 +282,7 @@ void main() {
     expect(asked.last, '/api/due/steps?kind=PIT-5&date=2026-12-10');
     expect(find.text('Pobierz plik JPK za listopad 2026'), findsOneWidget);
     answer = list;
-    await t.pageBack();
+    await t.binding.handlePopRoute();
     await t.pumpAndSettle();
     expect(asked.last, '/api/due?days=90&all=1');
 

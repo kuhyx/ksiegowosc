@@ -47,8 +47,8 @@ class _FormsScreenState extends State<FormsScreen> {
   });
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Porównanie')),
+  Widget build(BuildContext context) => AppPage(
+    name: 'Porównanie',
     body: Loader<FormsAnswer>(
       future: _answer,
       onSignedOut: widget.onSignedOut,

@@ -65,8 +65,8 @@ class _DocsScreenState extends State<DocsScreen> {
         ],
       ),
     );
-    return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
+    return AppPage(
+      name: widget.title,
       floatingActionButton: widget.sales
           ? FloatingActionButton.extended(
               onPressed: () => Navigator.of(context).push(
@@ -128,7 +128,8 @@ class _DocsScreenState extends State<DocsScreen> {
                     child: shown.isEmpty
                         ? const Center(child: Text('0 dokumentów'))
                         : ListView(
-                            padding: const EdgeInsets.only(bottom: 80),
+                            padding: const EdgeInsets.only(bottom: 80)
+                                .add(AppPage.room),
                             children: _bySum
                                 ? [
                                     rows(

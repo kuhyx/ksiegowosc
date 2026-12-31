@@ -1,4 +1,5 @@
 import 'package:design_system/design_system.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:ksiegowosc_app/api.dart';
 import 'package:ksiegowosc_app/bank_link.dart';
 import 'package:ksiegowosc_app/books.dart';
@@ -62,8 +63,8 @@ class _StartScreenState extends State<StartScreen> {
   );
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Statystyki'), actions: [_years()]),
+  Widget build(BuildContext context) => AppPage(
+    name: 'Statystyki',
     body: Loader<BooksAnswer>(
       future: _books,
       onSignedOut: widget.onSignedOut,
@@ -103,6 +104,8 @@ class _StartScreenState extends State<StartScreen> {
             ),
           ),
         ),
+        // The web has no back of its own: AppPage's button lies down here.
+        if (kIsWeb) SizedBox(height: AppPage.room.bottom),
       ],
     ),
   );
@@ -156,6 +159,7 @@ class _StartScreenState extends State<StartScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Center(child: _years()),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -202,10 +206,17 @@ class MonthsScreen extends StatelessWidget {
   final List<BookMonth> months;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text('Miesiące $year')),
+  Widget build(BuildContext context) => AppPage(
+    name: 'Miesiące $year',
     body: ListView(
+      padding: AppPage.room,
       children: [
+        ListTile(
+          title: Text(
+            'Miesiące $year',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+        ),
         for (final m in months)
           if (m.income != 0 || m.costs != 0)
             ListTile(
@@ -234,27 +245,31 @@ class KindsScreen extends StatelessWidget {
     for (final k in kinds) {
       all += k.net;
     }
-    return Scaffold(
-      appBar: AppBar(title: Text('Kategorie $year')),
-      body: kinds.isEmpty
-          ? const Center(child: Text('0 kosztów'))
-          : ListView(
-              children: [
-                for (final k in kinds)
-                  ListTile(
-                    title: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(k.category.isEmpty ? 'brak' : k.category),
-                        LinearProgressIndicator(
-                          value: all > 0 ? k.net / all : 0,
-                        ),
-                      ],
-                    ),
-                    trailing: Text(pln(k.net)),
-                  ),
-              ],
+    return AppPage(
+      name: 'Kategorie $year',
+      body: ListView(
+        padding: AppPage.room,
+        children: [
+          ListTile(
+            title: Text(
+              'Kategorie $year',
+              style: Theme.of(context).textTheme.titleLarge,
             ),
+          ),
+          if (kinds.isEmpty) const Center(child: Text('0 kosztów')),
+          for (final k in kinds)
+            ListTile(
+              title: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(k.category.isEmpty ? 'brak' : k.category),
+                  LinearProgressIndicator(value: all > 0 ? k.net / all : 0),
+                ],
+              ),
+              trailing: Text(pln(k.net)),
+            ),
+        ],
+      ),
     );
   }
 }
