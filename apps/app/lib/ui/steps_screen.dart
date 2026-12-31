@@ -203,15 +203,15 @@ class _StepsScreenState extends State<StepsScreen> with WidgetsBindingObserver {
     );
   }
 
-  Future<EsignChoice?> _askEsign(StepEsign e, bool phone) =>
-      showEsign(context, e, phone: phone);
+  FilePicker get _picker => widget.picker ?? FilePicker();
 
   /// mObywatel's way (esign_dialog.dart) till you send the signed PDF (its
-  /// base64), check the PC's Downloads or back out.
-  Future<String?> _esign(StepEsign e) async {
-    final picker = widget.picker ?? FilePicker();
+  /// base64), check the PC's Downloads or back out; [now]: that one alone.
+  Future<String?> _esign(StepEsign e, EsignChoice? now) async {
+    final phone = _picker.supported;
     while (true) {
-      switch (mounted ? await _askEsign(e, picker.supported) : null) {
+      if (!mounted) return null;
+      switch (now ?? await showEsign(context, e, phone: phone)) {
         case EsignChoice.open:
           final ok = await widget.api
               .bytes(e.file)
@@ -220,8 +220,9 @@ class _StepsScreenState extends State<StepsScreen> with WidgetsBindingObserver {
             _say('✗ mObywatel');
           }
         case EsignChoice.send:
-          final p = await picker.pick();
+          final p = await _picker.pick();
           if (p != null) return base64Encode(p.bytes);
+          if (now != null) return null;
         case EsignChoice.check:
           if (mounted) {
             setState(() {
@@ -235,10 +236,10 @@ class _StepsScreenState extends State<StepsScreen> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _do(StepAction a) async {
+  Future<void> _do(StepAction a, [EsignChoice? now]) async {
     String? value;
     if (a.esign case final e?) {
-      value = await _esign(e);
+      value = await _esign(e, now);
       if (value == null) return;
     } else if (a.browse case final b?) {
       final web = widget.web ?? kIsWeb;
@@ -352,6 +353,9 @@ class _StepsScreenState extends State<StepsScreen> with WidgetsBindingObserver {
     onOpen: _open,
     onFile: _file,
     onPdf: _pdf,
+    onSigned: (a) =>
+        _do(a, _picker.supported ? EsignChoice.send : EsignChoice.check),
+    phone: _picker.supported,
     pay: (t) => TransferCard(
       t: t,
       today: widget.today().toIso8601String().substring(0, 10),

@@ -33,7 +33,7 @@
 - You sign it from 31 December: it states what the firm held that day.
 - You sign it one way: in `mObywatel` (docs/spis-one-tap.md).
 - On the PC you sign it with `podpis zaufany` on `moj.gov.pl`.
-- The key `Podpisz w mObywatelu` shows the steps.
+- The key `Podpisz` shows the steps.
 - The phone sends the signed file back (`POST /api/year-end/remanent/signed`).
 - On the PC, `Sprawdź` finds the signed file in `~/Downloads`.
 - The server keeps it as `spis-z-natury-YYYY-12-31-podpisany.pdf` next to the first one.
@@ -105,7 +105,7 @@
 - Past the sign in, the app draws the screen, with the word `Schemat`.
 - `apps/server/src/ryczalt-guide.ts` holds the steps.
 - `apps/app/lib/ui/guide_screen.dart` shows them.
-- The step `E-mail do biura rachunkowego` writes the accountant a mail.
+- The step `Biuro` writes the accountant a mail.
 - It goes through the points of the year end, one by one.
 - It says where the books of the year are, and lists each bill with its code, day and sum.
 - It marks the costs from firms out of Poland.

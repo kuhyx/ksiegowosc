@@ -2,7 +2,7 @@
 // from the phone (base64, at most 5 MB); it must hold a PAdES signature, then it is kept as
 // that same signed file, spis-z-natury-YYYY-12-31-podpisany.pdf in "Dokumenty firmy". A spis on 31 December is signed
 // from that day on, not before. Session only. The signed spis then goes to the accountant at once from your Gmail
-// (remanent-send.ts sendSigned), and the answer says so; if it cannot go, it says why, and "Wyślij do biura" in
+// (remanent-send.ts sendSigned), and the answer says so; if it cannot go, it says why, and "Wyślij" in
 // the step tries again. On the PC, the spis signed with podpis zaufany is picked up from Downloads (remanent-send.ts
 // autoSend).
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -20,7 +20,7 @@ async function andSend(x: RemanentSignDeps, year: number, said: string): Promise
   try {
     return `${said} ${await sendSigned({ ...x, config: x.config }, year)}`;
   } catch (e) {
-    return `${said} Nie wysłany do biura: ${(e as Error).message} „Wyślij do biura” w tym kroku spróbuje jeszcze raz.`;
+    return `${said} Nie wysłany do biura: ${(e as Error).message} „Wyślij” w tym kroku spróbuje jeszcze raz.`;
   }
 }
 
@@ -29,7 +29,7 @@ export function remanentSignRoute(app: Hono, x: RemanentSignDeps): void {
     const b64 = String(((await c.req.json().catch(() => ({}))) as { pdf?: unknown }).pdf ?? "");
     const pdf = Buffer.from(b64, "base64");
     if (b64.length > 5_000_000 * 4 / 3 + 4) return c.json({ error: "Plik ma ponad 5 MB." }, 400);
-    if (!hasPades(pdf)) return c.json({ error: "Ten plik nie ma podpisu elektronicznego: wybierz PDF podpisany w mObywatelu." }, 400);
+    if (!hasPades(pdf)) return c.json({ error: "Ten plik nie ma całego podpisu elektronicznego: wybierz PDF z mObywatela, z „_podpisany” na końcu nazwy." }, 400);
     const year = yearEndYear(x.today());
     if (x.today() < `${year}-12-31`) return c.json({ error: `Spis na 31.12.${year} podpiszesz od 31 grudnia.` }, 400);
     mkdirSync(x.documents, { recursive: true });

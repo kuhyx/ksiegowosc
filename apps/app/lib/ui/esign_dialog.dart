@@ -6,11 +6,15 @@ import 'package:material_ui/material_ui.dart';
 
 /// The steps of a signature in mObywatel: the app saves the file to
 /// Downloads; there pick Usługi, Podpis osobisty, that file, sign and save;
-/// back here send it, and the app mails it to the office from your Gmail.
+/// back here send the signed one (mObywatel adds _podpisany to its name), and
+/// the app mails it to the office from your Gmail.
 List<List<How>> _inApp(String file) => [
   [(Icons.download, file), (Icons.folder, 'Pobrane')],
   [(Icons.apps, 'Usługi'), (Icons.draw, 'Osobisty')],
-  [(Icons.send, 'Biuro'), (Icons.mail, 'Gmail')],
+  [
+    (Icons.send, file.replaceFirst('.pdf', '_podpisany.pdf')),
+    (Icons.mail, 'Biuro'),
+  ],
 ];
 
 /// The same with podpis zaufany, on the PC.

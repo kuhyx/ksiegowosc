@@ -248,15 +248,21 @@ void main() {
         return can;
       },
     );
-    Future<void> tap(String text) async {
-      await t.tap(find.text(text));
+    // [last]: the dialog's key, over the card's own.
+    Future<void> tap(String text, {bool last = false}) async {
+      await t.tap(last ? find.text(text).last : find.text(text));
       await t.pumpAndSettle();
     }
 
     await tap('Podpis spisu');
     await tap('Podpisz w mObywatelu');
     // The file to sign, and the folder mObywatel finds it in.
-    for (final chip in ['spis.pdf', 'Pobrane', 'Osobisty']) {
+    for (final chip in [
+      'spis.pdf',
+      'Pobrane',
+      'Osobisty',
+      'spis_podpisany.pdf',
+    ]) {
       expect(
         find.descendant(
           of: find.byType(AlertDialog),
@@ -278,12 +284,31 @@ void main() {
     can = true;
     await tap('mObywatel'); // the dialog stays till you send
     expect(opened, hasLength(2));
+    await tap('Wyślij', last: true); // backed out of the chooser
+    expect(s.posts['/api/year-end/remanent/signed'], isNull);
+    picker.next = (name: 'podpisany.pdf', bytes: Uint8List.fromList([1, 2]));
+    await tap('Wyślij', last: true);
+    expect(s.posts['/api/year-end/remanent/signed'], {'pdf': 'AQI='});
+    expect(find.text('Podpisany w mObywatelu: spis.pdf.'), findsOne);
+  });
+
+  testWidgets('Koniec roku: „Wyślij” on the card sends the signed PDF', (
+    t,
+  ) async {
+    final picker = _Picker();
+    final (s, _, _) = await screen(t, picker: picker);
+    Future<void> tap(String text) async {
+      await t.tap(find.text(text));
+      await t.pumpAndSettle();
+    }
+
+    await tap('Podpis spisu');
     await tap('Wyślij'); // backed out of the chooser
+    expect(find.byType(AlertDialog), findsNothing);
     expect(s.posts['/api/year-end/remanent/signed'], isNull);
     picker.next = (name: 'podpisany.pdf', bytes: Uint8List.fromList([1, 2]));
     await tap('Wyślij');
     expect(s.posts['/api/year-end/remanent/signed'], {'pdf': 'AQI='});
-    expect(find.text('Podpisany w mObywatelu: spis.pdf.'), findsOne);
   });
 
   testWidgets('Koniec roku: a spis that will not load does not open '
@@ -335,10 +360,10 @@ void main() {
     await t.pumpAndSettle();
     expect(opened, ['https://moj.gov.pl/podpis']);
     final lists = s.gotten.where((p) => p == '/api/year-end').length;
-    await t.tap(find.text('Sprawdź'));
+    await t.tap(find.text('Sprawdź').last); // the dialog's, over the card's
     await t.pumpAndSettle();
     expect(s.gotten.where((p) => p == '/api/year-end'), hasLength(lists + 1));
-    expect(find.text('Sprawdź'), findsNothing);
+    expect(find.byType(AlertDialog), findsNothing);
   });
 
   testWidgets('Koniec roku: the e-mail to the accountant, with the PDF; '

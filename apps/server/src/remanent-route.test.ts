@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { Hono } from "hono";
 import { type RemanentSignDeps, remanentSignRoute } from "./remanent-route";
 
-const PADES = Buffer.from("%PDF-1.7 /ByteRange [0 1 2 3] /Contents <ab>").toString("base64");
+const PADES = Buffer.from("%PDF-1.7 /ByteRange [0 42 46 0] /Contents <ab>").toString("base64");
 
 function app(today: string, more: Partial<RemanentSignDeps> = {}) {
   const documents = join(mkdtempSync(join(tmpdir(), "rem-")), "docs"), printed: string[] = [];
@@ -25,7 +25,7 @@ test("signed: a PDF signed in mObywatel (PAdES) from 31 December becomes the sig
   expect(await (await early.signed({ pdf: PADES })).json()).toEqual({ error: "Spis na 31.12.2026 podpiszesz od 31 grudnia." });
   const a = app("2026-12-31");
   expect(await (await a.signed({ pdf: Buffer.from("%PDF-1.7 plain").toString("base64") })).json())
-    .toEqual({ error: "Ten plik nie ma podpisu elektronicznego: wybierz PDF podpisany w mObywatelu." });
+    .toEqual({ error: "Ten plik nie ma całego podpisu elektronicznego: wybierz PDF z mObywatela, z „_podpisany” na końcu nazwy." });
   for (const bad of [{}, "not json"]) expect((await a.signed(bad)).status).toBe(400);
   expect(await (await a.signed({ pdf: "A".repeat(6_700_000) })).json()).toEqual({ error: "Plik ma ponad 5 MB." });
   expect(await (await a.signed({ pdf: PADES })).json()).toEqual({ said: "Podpisany w mObywatelu: spis-z-natury-2026-12-31-podpisany.pdf w Dokumentach firmy." });
@@ -48,5 +48,5 @@ test("signed in mObywatel, on the phone alone: it goes to the accountant at once
   writeFileSync(join(off, "accountant.json"), JSON.stringify({ email: "k@example.com" }));
   const b = app("2026-12-31", { config: off, send: async () => { throw new Error("Gmail nie przyjął (logowanie): 535."); } });
   expect(await (await b.signed({ pdf: PADES })).json()).toEqual({ said: "Podpisany w mObywatelu: spis-z-natury-2026-12-31-podpisany.pdf w Dokumentach firmy. "
-    + "Nie wysłany do biura: Gmail nie przyjął (logowanie): 535. „Wyślij do biura” w tym kroku spróbuje jeszcze raz." });
+    + "Nie wysłany do biura: Gmail nie przyjął (logowanie): 535. „Wyślij” w tym kroku spróbuje jeszcze raz." });
 });

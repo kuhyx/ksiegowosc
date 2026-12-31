@@ -23,6 +23,8 @@ class StepCard extends StatelessWidget {
     required this.onOpen,
     required this.onFile,
     required this.onPdf,
+    required this.onSigned,
+    required this.phone,
     required this.pay,
     this.compact = false,
   });
@@ -41,6 +43,11 @@ class StepCard extends StatelessWidget {
 
   /// Shows the file to sign, page by page.
   final void Function(StepEsign) onPdf;
+
+  /// Once you signed: sends the signed file ([phone]), or looks for it in the
+  /// PC's Downloads.
+  final void Function(StepAction) onSigned;
+  final bool phone;
 
   /// Draws the step's transfer (pay_screen.dart TransferCard).
   final Widget Function(Transfer) pay;
@@ -148,6 +155,12 @@ class StepCard extends StatelessWidget {
                 FilledButton(
                   onPressed: busy ? null : () => onAction(a),
                   child: Text(a.label),
+                ),
+              if (a != null && a.esign != null)
+                FilledButton.icon(
+                  onPressed: busy ? null : () => onSigned(a),
+                  icon: const Icon(Icons.send),
+                  label: Text(phone ? 'Wyślij' : 'Sprawdź'),
                 ),
             ],
           ),

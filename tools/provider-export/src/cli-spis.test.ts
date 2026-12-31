@@ -12,17 +12,17 @@ test("31 December: the spis z natury to sign in mObywatel, till the accountant h
   put(join(h, ".config/ksiegowosc"), "tax.json", { firmStart: "2026-12-01" });
   for (const n of ["jpk_files.json", "pit_rows.json", "zus_rows.json"]) put(snap, n, []);
   const run = () => cli(["remind", "0"], { home: h, client: fakeProvider(() => Response.json({})) }, "2026-12-31T09:00:00Z");
-  expect((await run()).out).toStartWith("2027-01-05 Spis z natury 2026 gotowy: podpisz w mObywatelu (Koniec roku > Spis z natury)");
+  expect((await run()).out).toStartWith("2027-01-05 Spis z natury 2026 gotowy: podpisz w mObywatelu (Koniec roku > Spis)");
   // The PC's note and the phone's: the same line, no key.
   const notes: Note[] = [];
   const pc = await cli(["remind", "0"], { home: h, client: fakeProvider(() => Response.json({})), note: (n) => (notes.push(n), "kept"), which: (b) => `/usr/bin/${b}` },
     "2026-12-31T09:00:00Z");
-  expect([notes[0]!.body, notes[0]!.actions]).toEqual(["2027-01-05 Spis z natury 2026 gotowy: podpisz w mObywatelu (Koniec roku > Spis z natury)", undefined]);
+  expect([notes[0]!.body, notes[0]!.actions]).toEqual(["2027-01-05 Spis z natury 2026 gotowy: podpisz w mObywatelu (Koniec roku > Spis)", undefined]);
   expect(pc.spawned[0]!.slice(0, 4)).toEqual(["notify-send", "-u", "normal", "Księgowość: do zrobienia"]);
   expect(pc.spawned[0]![4]).toStartWith("2027-01-05 Spis z natury 2026 gotowy: podpisz w mObywatelu");
   // Signed, but the mail did not go: the note stays and names the step's key.
   put(join(h, ".local/share/ksiegowosc/documents"), "spis-z-natury-2026-12-31-podpisany.pdf", "%PDF");
-  expect((await run()).out).toStartWith("2027-01-05 Spis z natury 2026 podpisany, ale nie wysłany: Koniec roku > Spis z natury > Wyślij do biura");
+  expect((await run()).out).toStartWith("2027-01-05 Spis z natury 2026 podpisany, ale nie wysłany: Koniec roku > Spis > Wyślij");
   put(join(h, ".config/ksiegowosc"), "accountant.json", { email: "ksiegowa@example.com", spis: { 2026: "2026-12-31" } });
   const r = await run();
   writeFileSync(join(h, ".config/ksiegowosc/accountant.json"), "{bad");

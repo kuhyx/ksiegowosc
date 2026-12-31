@@ -9,7 +9,7 @@ import type { Mail } from "./smtp";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-const SIGNED = "%PDF-1.7 /ByteRange [0 1 2 3] /Contents <ab>";
+const SIGNED = "%PDF-1.7 /ByteRange [0 42 46 0] /Contents <ab>";
 const data = async () => ({ snapshot: "s", books: { sales: [], buys: [] }, settings: {} as any,
   account: { firm: { company_name: "Jan & Co", first_name: "Jan", last_name: "Nowak", tax_id: "525-000-00-00" } } });
 
@@ -26,7 +26,7 @@ function deps(today: string, over: Partial<SendDeps> & { email?: string | null }
 
 test("sendSigned: the signed spis goes once, with the PDF; not signed, no e-mail of the office or no Gmail says so and records nothing", async () => {
   const a = deps("2026-12-31");
-  await expect(sendSigned(a.x, 2026)).rejects.toThrow("Spis nie jest jeszcze podpisany: „Podpisz w mObywatelu”.");
+  await expect(sendSigned(a.x, 2026)).rejects.toThrow("Spis nie jest jeszcze podpisany: „Podpisz”.");
   a.sign();
   expect(await sendSigned(a.x, 2026)).toBe("Spis z natury 2026 podpisany i wysłany do k@example.com.");
   expect(a.sent).toEqual([{ to: "k@example.com", subject: "Re: Koniec roku 2026: spis z natury (Jan & Co, NIP 5250000000)",
@@ -36,7 +36,7 @@ test("sendSigned: the signed spis goes once, with the PDF; not signed, no e-mail
   expect(await sendSigned(a.x, 2026)).toBe("Spis z natury 2026 już wysłany 2026-12-31.");
   expect(a.sent.length).toBe(1);
   const none = deps("2026-12-31", { email: null });
-  await expect(sendSigned(none.x, 2026)).rejects.toThrow("Brak e-maila biura: wpisz go w kroku „E-mail do biura rachunkowego”.");
+  await expect(sendSigned(none.x, 2026)).rejects.toThrow("Brak e-maila biura: wpisz go w kroku „Biuro”.");
   const off = deps("2026-12-31", { send: undefined });
   await expect(sendSigned(off.x, 2026)).rejects.toThrow("Wysyłka z Gmaila jest wyłączona.");
   expect(off.acc().spis).toBeUndefined();
@@ -83,11 +83,11 @@ test("autoSend: a spis signed with podpis zaufany in Downloads (or Z telefonu) i
   expect(await autoSend(bad.x, 2026)).toBe("Spis z natury nie wysłany: Gmail nie przyjął (logowanie): 535");
 });
 
-test("POST /api/year-end/remanent/send: „Wyślij do biura” sends the signed spis, or says why not", async () => {
+test("POST /api/year-end/remanent/send: „Wyślij” sends the signed spis, or says why not", async () => {
   const a = deps("2026-12-31"), h = new Hono();
   spisSendRoute(h, a.x);
   const send = async () => (await h.request("/api/year-end/remanent/send", { method: "POST" })).json();
-  expect(await send()).toEqual({ error: "Spis nie jest jeszcze podpisany: „Podpisz w mObywatelu”." });
+  expect(await send()).toEqual({ error: "Spis nie jest jeszcze podpisany: „Podpisz”." });
   a.sign();
   expect(await send()).toEqual({ said: "Spis z natury 2026 podpisany i wysłany do k@example.com." });
   expect(await send()).toEqual({ said: "Spis z natury 2026 już wysłany 2026-12-31." });

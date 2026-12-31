@@ -29,7 +29,7 @@ const FORMS = /\b(?:sp(?:olka)? z o ?o|s a|sa|inc|ltd|llc|gmbh|limited|ul|al)\b/
 /** Words of offices, banks and this app's own titles: a name made only of them ("ZUS za listopad 2026") is anybody's. */
 const OFFICE = new Set(("urzad urzedu skarbowy skarbowego naczelnik naczelnika zaklad zakladu ubezpieczen spolecznych zus za do na z i w nr " +
   "pit vat jpk ksef dra upo ceidg nfz firma firmy konto firmowe prywatne oplata przelew przychodzacy wychodzacy blik telefon p2p transakcja karta " +
-  "wplata zwrot podatek podatku skladki faktura faktury invoice spis natury remanent podglad ksiegowosc zrobienia korekta umowa nota " +
+  "wplata zwrot podatek podatku skladki faktura faktury invoice spis natury podpisany remanent podglad ksiegowosc zrobienia korekta umowa nota " +
   "unknown description zaloguj sie styczen luty marzec kwiecien maj czerwiec lipiec sierpien wrzesien pazdziernik listopad grudzien").split(" "));
 const DAYS = /^(firmStart|start|signed|from)$/;
 const MONTHS = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "wrzesnia", "pazdziernika", "listopada", "grudnia"];

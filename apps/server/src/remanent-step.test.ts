@@ -11,19 +11,20 @@ import type { Mail } from "./smtp";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-test("before 31 December: the draft only, and the day you sign it in mObywatel; from 31 December: „Podpisz w mObywatelu”", () => {
+test("before 31 December: the draft only, and the day you sign it in mObywatel; from 31 December: „Podpisz”", () => {
   const early = remanentStep(2026, "2026-12-05" as any, { remanent: true });
   expect([early.action, early.lines.at(-1)]).toEqual([undefined, "Szkic gotowy (spis-z-natury-2026-12-31.pdf); podpiszesz go od 31 grudnia w mObywatelu."]);
   expect(remanentStep(2026, "2026-12-05" as any, { remanent: false }).action!.label).toBe("Przygotuj");
   const toSign = remanentStep(2026, "2027-01-04" as any, { remanent: true });
-  expect([toSign.state, toSign.lines.at(-1), toSign.action]).toEqual(["todo", "Gotowy do podpisu: spis-z-natury-2026-12-31.pdf. „PDF” go pokazuje; „Podpisz”, potem „mObywatel” zapisuje go w Pobranych na telefonie.",
+  expect([toSign.state, toSign.lines.at(-1), toSign.action]).toEqual(["todo", "Gotowy do podpisu: spis-z-natury-2026-12-31.pdf. „PDF” go pokazuje; „Podpisz”, potem „mObywatel” zapisuje go w Pobranych na telefonie. Podpisany ma na końcu nazwy „_podpisany”: ten wyślij.",
     { label: "Podpisz", path: "/api/year-end/remanent/signed", esign: { folder: "firma", file: "spis-z-natury-2026-12-31.pdf",
       open: "mobywatel://", web: "https://moj.gov.pl/nforms/signer/upload?xFormsAppName=SIGNATURE" } }]);
   expect(toSign.lines.join(" ")).toMatch(/podpisem osobistym .*Nie kwalifikowanym/);
-  expect(toSign.lines.join(" ")).not.toMatch(/palcem|myszą|Narysuj/);
+  expect(toSign.lines.join(" ")).not.toMatch(/palcem|myszą|Narysuj|Sprawdź/); // the PC's key, not on the phone
+  expect(toSign.links).toBeUndefined(); // nothing to do in the office's own app
 });
 
-test("signed but not sent: „Wyślij do biura”; done only once it went", () => {
+test("signed but not sent: „Wyślij”; done only once it went", () => {
   const unsent = remanentStep(2026, "2027-01-04" as any, { remanent: true, signed: true });
   expect([unsent.state, unsent.lines.slice(-2), unsent.action]).toEqual(["todo", ["Podpisany: Firma > spis-z-natury-2026-12-31-podpisany.pdf.",
     "Jeszcze nie wysłany do biura: „Wyślij” wyśle go teraz."], { label: "Wyślij", path: "/api/year-end/remanent/send" }]);
@@ -42,7 +43,7 @@ function app(today: string, send: (m: Mail) => Promise<void>) {
   yearEndRoute(h, { load: async () => ({ snapshot: "/x/s", books: { sales: [], buys: [] }, account, settings: { pit11From: {}, jobs: {} } as any }),
     today: () => today as any, config, manual: join(root, "manual"), documents, downloads, pdf: (_h, out) => writeFileSync(out, "%PDF-1.7 draft"), send });
   const get = async () => (await (await h.request("/api/year-end")).json()) as any;
-  const signOnPc = () => writeFileSync(join(downloads, "spis-z-natury-2026-12-31 (1).pdf"), "%PDF-1.7 /ByteRange /Contents");
+  const signOnPc = () => writeFileSync(join(downloads, "spis-z-natury-2026-12-31 (1).pdf"), "%PDF-1.7 /ByteRange [0 42 46 0] /Contents <ab>");
   return { get, config, documents, signOnPc };
 }
 

@@ -52,7 +52,7 @@ test("toolNotes: each tool's note.txt, empty ones skipped; the timer checks the 
 });
 
 test("remanentNote: 31 December to January, TODAY on the 5th, LATE after; none once sent, in ryczałt or other days", () => {
-  const no = () => false, none = (): SpisState => "none", line = "2027-01-05 Spis z natury 2026 gotowy: podpisz w mObywatelu (Koniec roku > Spis z natury)";
+  const no = () => false, none = (): SpisState => "none", line = "2027-01-05 Spis z natury 2026 gotowy: podpisz w mObywatelu (Koniec roku > Spis)";
   expect(remanentNote("2026-12-30", none, no)).toBeNull();
   expect(remanentNote("2026-12-31", none, no)).toBe(line);
   expect(remanentNote("2027-01-02", none, no)).toBe(line);
@@ -62,7 +62,7 @@ test("remanentNote: 31 December to January, TODAY on the 5th, LATE after; none o
   const seen: number[] = [];
   expect(remanentNote("2027-01-02", (y) => (seen.push(y), "sent"), no)).toBeNull();
   expect(seen).toEqual([2026]);
-  expect(remanentNote("2027-01-06", () => "signed", no)).toBe("LATE 2027-01-05 Spis z natury 2026 podpisany, ale nie wysłany: Koniec roku > Spis z natury > Wyślij do biura");
+  expect(remanentNote("2027-01-06", () => "signed", no)).toBe("LATE 2027-01-05 Spis z natury 2026 podpisany, ale nie wysłany: Koniec roku > Spis > Wyślij");
   expect(remanentNote("2027-12-31", none, (y) => y === 2027)).toBeNull();
   expect([remanentYear("2026-12-31"), remanentYear("2027-01-31"), remanentYear("2027-02-01"), remanentYear("2026-12-30")]).toEqual([2026, 2026, 0, 0]);
   expect(signedRemanent(2026)).toBe("spis-z-natury-2026-12-31-podpisany.pdf");

@@ -66,14 +66,14 @@ export type SpisState = "sent" | "signed" | "none";
  * From 31 December to the end of January, until the accountant has it: the spis z natury waits in the app (Koniec
  * roku). Due 5 January: TODAY then, LATE after. Null in a ryczałt year (no KPiR, no spis) or once sent. Signed but not
  * sent (the mail failed): the note says so and names the step's key. One way to sign, on the phone and the PC alike:
- * „Podpisz w mObywatelu” in the app (podpis zaufany on the PC); the note has no key.
+ * „Podpisz” in the app (podpis zaufany on the PC); the note has no key.
  */
 export function remanentNote(today: IsoDate, state: (year: number) => SpisState, ryczalt: (year: number) => boolean): string | null {
   const md = today.slice(5), year = remanentYear(today), st = year ? state(year) : "sent";
   if (!year || ryczalt(year) || st === "sent") return null;
   const mark = md === "01-05" ? "TODAY " : md > "01-05" && md < "12-31" ? "LATE " : "";
-  if (st === "signed") return `${mark}${year + 1}-01-05 Spis z natury ${year} podpisany, ale nie wysłany: Koniec roku > Spis z natury > Wyślij do biura`;
-  return `${mark}${year + 1}-01-05 Spis z natury ${year} gotowy: podpisz w mObywatelu (Koniec roku > Spis z natury)`;
+  if (st === "signed") return `${mark}${year + 1}-01-05 Spis z natury ${year} podpisany, ale nie wysłany: Koniec roku > Spis > Wyślij`;
+  return `${mark}${year + 1}-01-05 Spis z natury ${year} gotowy: podpisz w mObywatelu (Koniec roku > Spis)`;
 }
 
 /**

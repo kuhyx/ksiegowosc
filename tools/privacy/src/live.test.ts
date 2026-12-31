@@ -56,7 +56,8 @@ test("a real number glued to other digits is found; a name of office words is an
   live.sets.number.add("9876543219");
   expect(hits("12 987 654 321 44", live)).toEqual(["number 987654321"]);
   expect(hits("9876543219 987654321", live)).toEqual(["number 9876543219", "number 987654321", "number 987654321"]);
-  for (const name of ["ZUS za listopad 2026", "Zaloguj się", "Urząd Skarbowy", "ab 1"]) addPhrase(live, name, "title");
+  for (const name of ["ZUS za listopad 2026", "Zaloguj się", "Urząd Skarbowy", "ab 1",
+    "spis-z-natury-2026-12-31-podpisany"]) addPhrase(live, name, "title"); // the last: the name this app gives the signed count
   addPhrase(live, "Kiosk Osiedlowy", "title");
   addPhrase(live, "Kiosk Osiedlowy", "title");
   expect([...live.phrases]).toEqual([["kiosk", [["kiosk", "osiedlowy"]]]]);

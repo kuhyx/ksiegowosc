@@ -3,7 +3,7 @@
 //   POST /api/year-end/remanent/signed (remanent-route.ts): the phone sends the signed PDF; it goes at once;
 //   autoSend (GET /api/year-end, "Sprawdź" on the PC): a signed spis in ~/Downloads (or Dokumenty firmy > Z telefonu)
 //     is taken in and goes at once;
-//   POST /api/year-end/remanent/send: "Wyślij do biura", for a spis signed but not sent.
+//   POST /api/year-end/remanent/send: "Wyślij", for a spis signed but not sent.
 // accountant.json keeps the day it went (spis[year]), so it goes once.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -30,10 +30,10 @@ export function sendSigned(x: SendDeps, year: number): Promise<string> {
 async function sendOnce(x: SendDeps, year: number): Promise<string> {
   const acc = readAccountant(x.config), sent = acc.spis[String(year)];
   if (sent) return `Spis z natury ${year} już wysłany ${sent}.`;
-  if (!acc.email) throw new Error("Brak e-maila biura: wpisz go w kroku „E-mail do biura rachunkowego”.");
+  if (!acc.email) throw new Error("Brak e-maila biura: wpisz go w kroku „Biuro”.");
   if (!x.send) throw new Error("Wysyłka z Gmaila jest wyłączona.");
   const file = signedName(year);
-  if (!existsSync(join(x.documents, file))) throw new Error("Spis nie jest jeszcze podpisany: „Podpisz w mObywatelu”.");
+  if (!existsSync(join(x.documents, file))) throw new Error("Spis nie jest jeszcze podpisany: „Podpisz”.");
   const m = spisMail(await x.load(), year);
   await x.send({ to: acc.email, ...m, attach: { name: file, data: readFileSync(join(x.documents, file)) } });
   saveAccountant(x.config, { ...acc, spis: { ...acc.spis, [year]: x.today() } });
@@ -49,7 +49,7 @@ export async function autoSend(x: SendDeps, year: number, downloads?: string): P
   return sendSigned(x, year).then(() => null, (e: Error) => `Spis z natury nie wysłany: ${e.message}`);
 }
 
-/** After the session guard: "Wyślij do biura". */
+/** After the session guard: "Wyślij". */
 export function spisSendRoute(app: Hono, x: SendDeps): void {
   app.post("/api/year-end/remanent/send", async (c) => {
     try {

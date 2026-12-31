@@ -11,9 +11,6 @@ import { copyFileSync, existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { type IsoDate, deadline } from "@ksiegowosc/domain";
 import type { Step } from "./steps";
-import { PROVIDER } from "@ksiegowosc/provider-export/provider";
-
-
 import { type RemanentFirm, remanentHtml } from "./remanent-doc";
 export { type RemanentFirm, remanentHtml };
 
@@ -36,8 +33,8 @@ export function remanentFirm(account: any): RemanentFirm {
 
 /** The year-end step (year-end-route.ts): make the draft (from 1 December), then from 31 December "Podpisz
  *  w mObywatelu": the phone opens mObywatel with the file, the PC podpis zaufany; the signed PDF comes back and goes
- *  to the accountant at once. Done once the accountant has it (`sent`: the day it went, accountant.json). Signed but not sent:
- *  "Wyślij do biura". */
+ *  to the accountant at once. Done once it went (`sent`: the day, accountant.json), also when you put it in the office's
+ *  own app too. Signed but not sent: "Wyślij". */
 export function remanentStep(year: number, today: IsoDate, f: { remanent: boolean; signed?: boolean; sent?: string }): Step {
   const done = !!f.signed && !!f.sent;
   const canSign = today >= `${year}-12-31`, draft = { folder: "firma", file: remanentName(year) };
@@ -53,19 +50,24 @@ export function remanentStep(year: number, today: IsoDate, f: { remanent: boolea
       "Spis to stan towarów i materiałów na 31 grudnia, nie faktury: faktura za grudzień go nie zmienia, nie czekasz na nią.",
       "Podpisz go podpisem osobistym (e-dowód) w mObywatelu: Usługi > Podpis osobisty. Dla urzędu znaczy tyle co odręczny (art. 12d ustawy o dowodach osobistych). Bez drukowania.",
       "Nie kwalifikowanym: darmowy w mObywatelu jest tylko do spraw prywatnych, a spis to dokument firmy.",
-      "Na telefonie: „Podpisz”, podpisz i zapisz, potem „Wyślij”. Na komputerze: profil zaufany na moj.gov.pl, podpisany PDF do Pobranych, potem „Sprawdź”. "
-        + "Aplikacja od razu wyśle go do biura z Twojego Gmaila (komputer musi być włączony). Termin: 5 stycznia.",
+      "Po podpisaniu wróć tutaj, do przycisku obok „Podpisz”: aplikacja od razu wyśle podpisany PDF do biura z Twojego Gmaila (komputer musi być włączony), a krok sam będzie zrobiony. Termin: 5 stycznia.",
       ...(f.signed ? [`Podpisany: Firma > ${signedName(year)}.`, f.sent ? `Wysłany do biura ${f.sent.split("-").reverse().join(".")}.`
         : "Jeszcze nie wysłany do biura: „Wyślij” wyśle go teraz."]
-        : f.remanent ? [canSign ? `Gotowy do podpisu: ${remanentName(year)}. „PDF” go pokazuje; „Podpisz”, potem „mObywatel” zapisuje go w Pobranych na telefonie.` : `Szkic gotowy (${remanentName(year)}); podpiszesz go od 31 grudnia w mObywatelu.`] : []),
+        : f.remanent ? [canSign ? `Gotowy do podpisu: ${remanentName(year)}. „PDF” go pokazuje; „Podpisz”, potem „mObywatel” zapisuje go w Pobranych na telefonie. Podpisany ma na końcu nazwy „_podpisany”: ten wyślij.` : `Szkic gotowy (${remanentName(year)}); podpiszesz go od 31 grudnia w mObywatelu.`] : []),
     ],
-    links: [{ label: "Biuro", url: PROVIDER.app }],
     ...(action ? { action } : {}),
   };
 }
 
-/** A PDF with an electronic signature inside (PAdES: a signature dictionary with /ByteRange and /Contents). */
-export const hasPades = (pdf: Buffer) => pdf.subarray(0, 5).toString() === "%PDF-" && pdf.includes("/ByteRange") && pdf.includes("/Contents");
+/** A PDF with a whole electronic signature inside (PAdES): each /ByteRange [0 a b c] ends inside the file and leaves out
+ *  only the hex of /Contents. A copy that a viewer saved anew keeps those words but moves the bytes, so its signature
+ *  is broken: false. */
+export function hasPades(pdf: Buffer): boolean {
+  const s = pdf.toString("latin1");
+  const ranges = [...s.matchAll(/\/ByteRange\s*\[\s*0\s+(\d+)\s+(\d+)\s+(\d+)\s*\]/g)].map((m) => m.slice(1).map(Number) as [number, number, number]);
+  return s.startsWith("%PDF-") && ranges.length > 0
+    && ranges.every(([a, b, c]) => b + c <= s.length && /^<?[0-9A-Fa-f\s]+>?$/.test(s.slice(a, b)));
+}
 
 /**
  * The spis signed elsewhere (mObywatel, podpis zaufany) and sent back from the phone or saved to Downloads: the first
