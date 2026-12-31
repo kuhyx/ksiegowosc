@@ -148,7 +148,7 @@ void main() {
     expect(find.text('PL00 0000'), findsOneWidget);
     expect(find.text('1111111111'), findsOneWidget);
     expect(find.text('Rodzaj księgowości'), findsOneWidget);
-    expect(find.byType(Switch), findsNWidgets(3));
+    expect(find.byType(Checkbox), findsNWidgets(3));
     await _show(
       t,
       const SizedBox(

@@ -176,12 +176,12 @@ class _DueScreenState extends State<DueScreen> {
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.sm).add(AppPage.room),
               children: [
-                SwitchListTile(
+                CheckboxListTile(
                   title: const Text('Zrobione'),
                   subtitle: Text('Dziś ${list.today}'),
                   value: _all,
                   onChanged: (v) {
-                    _all = v;
+                    _all = v!;
                     _reload();
                   },
                 ),

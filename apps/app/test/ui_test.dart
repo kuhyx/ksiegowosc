@@ -264,7 +264,7 @@ void main() {
         row('2027-01-30', ''),
       ],
     });
-    await t.tap(find.byType(Switch));
+    await t.tap(find.byType(Checkbox));
     await t.pumpAndSettle();
     expect(asked.last, '/api/due?days=90&all=1');
     expect(find.textContaining('RÓŻNICA'), findsOneWidget);

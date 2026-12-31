@@ -268,7 +268,7 @@ class ProviderAppMock extends StatelessWidget {
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
         ),
-        Switch(value: p.on, onChanged: null),
+        Checkbox(value: p.on, onChanged: null),
       ],
     ),
     MockKind.button => mockButton(p.label),
