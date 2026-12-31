@@ -1,5 +1,5 @@
-// POST /api/year-end/remanent/signed { pdf }: the spis z natury signed in mObywatel (a qualified signature) comes back
-// from the phone (base64, at most 5 MB, like mObywatel's own limit); it must hold a PAdES signature, then it is kept as
+// POST /api/year-end/remanent/signed { pdf }: the spis z natury signed in mObywatel (podpis osobisty) comes back
+// from the phone (base64, at most 5 MB); it must hold a PAdES signature, then it is kept as
 // that same signed file, spis-z-natury-YYYY-12-31-podpisany.pdf in "Dokumenty firmy". A spis on 31 December is signed
 // from that day on, not before. Session only. The signed spis then goes to the accountant at once from your Gmail
 // (remanent-send.ts sendSigned), and the answer says so; if it cannot go, it says why, and "Wyślij do biura" in

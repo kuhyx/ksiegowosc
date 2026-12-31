@@ -2,9 +2,11 @@ package com.kuhy.ksiegowosc_app
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.Intent
+import android.content.IntentFilter
 import android.database.Cursor
 import android.net.Uri
 import android.os.ParcelFileDescriptor
@@ -119,6 +121,17 @@ class OpenerTest {
         val sent = shadowOf(activity).nextStartedActivity
         assertEquals(Intent.ACTION_VIEW, sent.action)
         assertEquals("mobywatel://eqsig", sent.dataString)
+        // "mobywatel://": its first screen, and the bare link when Android does not know the app.
+        call(activity, "esign", args + ("open" to "mobywatel://")).let { r -> verify { r.success(true) } }
+        assertEquals("mobywatel://", shadowOf(activity).nextStartedActivity.dataString)
+        val icon = ComponentName("pl.nask.mobywatel", "pl.nask.mobywatel.Main")
+        val launcher = IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) }
+        shadowOf(activity.packageManager).run {
+            addActivityIfNotPresent(icon)
+            addIntentFilterForActivity(icon, launcher)
+        }
+        call(activity, "esign", args + ("open" to "mobywatel://")).let { r -> verify { r.success(true) } }
+        assertEquals(icon, shadowOf(activity).nextStartedActivity.component)
         call(activity, "esign", args + ("open" to "https://x.pl")).let { r -> verify { r.error("bad_url", "only mobywatel", null) } }
         call(activity, "esign").let { r -> verify { r.error("bad_url", "only mobywatel", null) } }
         call(activity, "esign", mapOf("open" to "mobywatel://eqsig")).let { r -> verify { r.error("bad_file", "no file", null) } }

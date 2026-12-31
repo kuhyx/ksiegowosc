@@ -1,5 +1,5 @@
 // The signed spis z natury goes to the accountant at once, from your Gmail (smtp.ts), with no mail app. One way to
-// sign it: a qualified signature in mObywatel on the phone, or podpis zaufany on moj.gov.pl at the PC.
+// sign it: podpis osobisty in mObywatel on the phone, or podpis zaufany on moj.gov.pl at the PC.
 //   POST /api/year-end/remanent/signed (remanent-route.ts): the phone sends the signed PDF; it goes at once;
 //   autoSend (GET /api/year-end, "Sprawdź" on the PC): a signed spis in ~/Downloads (or Dokumenty firmy > Z telefonu)
 //     is taken in and goes at once;

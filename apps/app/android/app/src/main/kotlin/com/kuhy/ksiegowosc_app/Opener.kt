@@ -17,7 +17,8 @@ import java.io.File
  * "mail": opens an e-mail ready to send (lib/mail.dart: to, subject, text, a file's name and bytes) in the phone's
  * mail app; the file goes in the app's cache and to the mail app through a FileProvider (read-only, this one file).
  * "esign": a file to sign in mObywatel (lib/esign.dart: name, bytes, open): it goes to the phone's Downloads (where
- * mObywatel's Podpisz dokument picks it; the copy saved before is replaced), then mObywatel opens (mobywatel://eqsig).
+ * mObywatel's Podpis osobisty picks it; the copy saved before is replaced), then mObywatel opens: at "mobywatel://"
+ * its first screen, else that link.
  */
 class Opener(private val activity: Activity) : MethodChannel.MethodCallHandler {
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
@@ -71,7 +72,8 @@ class Opener(private val activity: Activity) : MethodChannel.MethodCallHandler {
         }
         val uri = r.insert(downloads, values) ?: return result.success(false)
         r.openOutputStream(uri)?.use { it.write(bytes) } ?: return result.success(false)
-        start(Intent(Intent.ACTION_VIEW, Uri.parse(open)), result)
+        val first = if (open == "mobywatel://") activity.packageManager.getLaunchIntentForPackage(MOBYWATEL) else null
+        start(first ?: Intent(Intent.ACTION_VIEW, Uri.parse(open)), result)
     }
 
     private fun start(intent: Intent, result: MethodChannel.Result) {
@@ -81,5 +83,9 @@ class Opener(private val activity: Activity) : MethodChannel.MethodCallHandler {
         } catch (e: ActivityNotFoundException) {
             result.success(false)
         }
+    }
+
+    private companion object {
+        const val MOBYWATEL = "pl.nask.mobywatel"
     }
 }

@@ -14,7 +14,7 @@ export interface StepAction {
   /** The phone opens `url` inside the app and sends each file you download there to Dokumenty firmy > Z telefonu
    * (its name starting with `prefix`), then POSTs `path`; the PC page opens a tab and POSTs once you say it is saved. */
   browse?: { url: string; prefix: string };
-  /** A qualified signature in mObywatel: the phone saves that file to Downloads and opens `open`, the PC opens
+  /** Podpis osobisty in mObywatel: the phone saves that file to Downloads and opens `open`, the PC opens
    * `web` (podpis zaufany); the signed PDF comes back as { pdf } (base64). */
   esign?: { folder: string; file: string; open: string; web: string };
 }

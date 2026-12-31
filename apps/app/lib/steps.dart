@@ -34,7 +34,7 @@ class StepAction {
   /// An e-mail the phone opens ready to send; then [path] is POSTed.
   final StepMail? mail;
 
-  /// A qualified signature in mObywatel; the signed PDF goes to [path].
+  /// Podpis osobisty in mObywatel; the signed PDF goes to [path].
   final StepEsign? esign;
 
   /// A site to open in the app: each file you download there goes to

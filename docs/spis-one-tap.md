@@ -2,7 +2,9 @@
 
 - You sign the count from 31 December on.
 - The accountant must get it by the day the app shows.
-- You sign it one way: in `mObywatel`.
+- You sign it one way: with `podpis osobisty` (your ID card) in `mObywatel`.
+- You do not use `podpis kwalifikowany`: there it is free for private use only, and the count is the firm's.
+- For the tax office `podpis osobisty` counts the same as your hand (`art. 12d ustawy o dowodach osobistych`).
 - On the PC you sign it with `podpis zaufany` on `moj.gov.pl`.
 - The app draws no sign of yours.
 - You may drop an old sign file: `~/.config/ksiegowosc/signature.png`.
@@ -15,11 +17,12 @@
 
 ## You sign it on the phone
 
-- From 31 December the step has the key `Podpisz w mObywatelu`.
-- You tap it, and then you tap `Otwórz mObywatel`.
+- From 31 December the step has the keys `PDF` and `Podpisz`.
+- `PDF` shows the count in the app.
+- You tap `Podpisz`, and then you tap `mObywatel`.
 - The app puts the count in `Pobrane` (`Opener.kt`, `esign`).
 - Then the app starts the `mObywatel` app.
-- There you tap `Usługi > Podpisz dokument > Wybierz plik > Pobrane`.
+- There you tap `Usługi > Podpis osobisty` and pick the file in `Pobrane`.
 - You pick the count, sign it, and save the signed file.
 - You go back to the app and tap the key `Wyślij podpisany PDF`.
 - Then you pick the signed file.

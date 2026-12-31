@@ -16,9 +16,10 @@ test("before 31 December: the draft only, and the day you sign it in mObywatel; 
   expect([early.action, early.lines.at(-1)]).toEqual([undefined, "Szkic gotowy (spis-z-natury-2026-12-31.pdf); podpiszesz go od 31 grudnia w mObywatelu."]);
   expect(remanentStep(2026, "2026-12-05" as any, { remanent: false }).action!.label).toBe("Przygotuj");
   const toSign = remanentStep(2026, "2027-01-04" as any, { remanent: true });
-  expect([toSign.state, toSign.lines.at(-1), toSign.action]).toEqual(["todo", "Gotowy do podpisu: spis-z-natury-2026-12-31.pdf.",
+  expect([toSign.state, toSign.lines.at(-1), toSign.action]).toEqual(["todo", "Gotowy do podpisu: spis-z-natury-2026-12-31.pdf. „PDF” go pokazuje; „Podpisz”, potem „mObywatel” zapisuje go w Pobranych na telefonie.",
     { label: "Podpisz", path: "/api/year-end/remanent/signed", esign: { folder: "firma", file: "spis-z-natury-2026-12-31.pdf",
-      open: "mobywatel://eqsig", web: "https://moj.gov.pl/nforms/signer/upload?xFormsAppName=SIGNATURE" } }]);
+      open: "mobywatel://", web: "https://moj.gov.pl/nforms/signer/upload?xFormsAppName=SIGNATURE" } }]);
+  expect(toSign.lines.join(" ")).toMatch(/podpisem osobistym .*Nie kwalifikowanym/);
   expect(toSign.lines.join(" ")).not.toMatch(/palcem|myszą|Narysuj/);
 });
 

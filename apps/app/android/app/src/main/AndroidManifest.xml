@@ -75,5 +75,7 @@
         <intent>
             <action android:name="android.support.customtabs.action.CustomTabsService"/>
         </intent>
+        <!-- The app that signs the spis z natury (Opener.kt "esign"). -->
+        <package android:name="pl.nask.mobywatel"/>
     </queries>
 </manifest>

@@ -15,6 +15,7 @@ import 'package:ksiegowosc_app/pl.dart';
 import 'package:ksiegowosc_app/steps.dart';
 import 'package:ksiegowosc_app/ui/browse_step.dart';
 import 'package:ksiegowosc_app/ui/esign_dialog.dart';
+import 'package:ksiegowosc_app/ui/esign_file.dart';
 import 'package:ksiegowosc_app/ui/firm_screen.dart';
 import 'package:ksiegowosc_app/ui/guide_screen.dart';
 import 'package:ksiegowosc_app/ui/loader.dart';
@@ -273,6 +274,15 @@ class _StepsScreenState extends State<StepsScreen> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> _pdf(StepEsign e) => showEsignFile(
+    context,
+    widget.api,
+    e,
+    saver: widget.saver,
+    say: _say,
+    onSignedOut: widget.onSignedOut,
+  );
+
   /// Saves the step's file and says where it went.
   Future<void> _file(({String label, String folder, String file}) f) async {
     final file = FirmFile(
@@ -341,6 +351,7 @@ class _StepsScreenState extends State<StepsScreen> with WidgetsBindingObserver {
     onAction: _do,
     onOpen: _open,
     onFile: _file,
+    onPdf: _pdf,
     pay: (t) => TransferCard(
       t: t,
       today: widget.today().toIso8601String().substring(0, 10),

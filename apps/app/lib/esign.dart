@@ -1,6 +1,6 @@
-/// A file you sign with a qualified signature in mObywatel (steps.dart,
-/// StepAction.esign): the phone saves it to Downloads and opens mObywatel's
-/// "Podpisz dokument" (Opener.kt "esign"); mObywatel picks it there and saves
+/// A file you sign with podpis osobisty in mObywatel (steps.dart,
+/// StepAction.esign): the phone saves it to Downloads and opens mObywatel
+/// (Opener.kt "esign"); its Podpis osobisty picks it there and saves
 /// the signed copy, which the app sends back. On the PC's web page, podpis
 /// zaufany on moj.gov.pl opens instead.
 library;
@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 class StepEsign {
   const new({
+    required this.folder,
     required this.file,
     required this.name,
     required this.open,
@@ -18,6 +19,7 @@ class StepEsign {
 
   /// The server's { folder, file, open, web }.
   factory fromJson(Map<String, Object?> j) => StepEsign(
+    folder: '${j['folder']}',
     file:
         '/api/files/${Uri.encodeComponent('${j['folder']}')}'
         '/${Uri.encodeComponent('${j['file']}')}',
@@ -26,11 +28,13 @@ class StepEsign {
     web: '${j['web']}',
   );
 
-  /// `/api/files/<folder>/<file>`, and the file's own [name].
+  /// The PC's folder the file is in; `/api/files/<folder>/<file>`, and the
+  /// file's own [name].
+  final String folder;
   final String file;
   final String name;
 
-  /// mObywatel's link to its signing (mobywatel://eqsig).
+  /// mObywatel's link (mobywatel://: its first screen).
   final String open;
 
   /// Podpis zaufany for the PC.

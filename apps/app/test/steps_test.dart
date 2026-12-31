@@ -204,6 +204,35 @@ void main() {
     expect(s.posts.keys, ['/api/year-end/remanent']);
   });
 
+  testWidgets('Koniec roku: „PDF” shows the file to sign, or says why not', (
+    t,
+  ) async {
+    final (s, _, _) = await screen(t);
+    Future<void> tap(String text) async {
+      await t.tap(find.text(text));
+      await t.pumpAndSettle();
+    }
+
+    await tap('Podpis spisu');
+    await tap('PDF');
+    expect(find.text('✗ spis.pdf'), findsOne); // not among the PC's files
+    s.files = null;
+    await tap('PDF');
+    expect(find.text('Brak plików.'), findsOne);
+    s.files = [
+      {
+        'folder': 'firma',
+        'label': 'Firma',
+        'name': 'spis.pdf',
+        'size': 4,
+        'date': '2026-12-31',
+        'pages': 1,
+      },
+    ];
+    await tap('PDF');
+    expect(find.text('Strona 1 z 1'), findsOne);
+  });
+
   testWidgets('Koniec roku: signed in mObywatel; the signed PDF sent back', (
     t,
   ) async {
@@ -227,7 +256,7 @@ void main() {
     await tap('Podpis spisu');
     await tap('Podpisz w mObywatelu');
     // The file to sign, and the folder mObywatel finds it in.
-    for (final chip in ['spis.pdf', 'Pobrane']) {
+    for (final chip in ['spis.pdf', 'Pobrane', 'Osobisty']) {
       expect(
         find.descendant(
           of: find.byType(AlertDialog),
@@ -342,10 +371,7 @@ void main() {
     ]) {
       expect(find.text(l), findsOne);
     }
-    expect(
-      find.text('✗ poczta'),
-      findsOne,
-    );
+    expect(find.text('✗ poczta'), findsOne);
     expect(s.posts['/api/year-end/accountant/mailed'], isNull);
     can = true;
     await open();

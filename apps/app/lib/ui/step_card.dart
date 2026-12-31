@@ -1,4 +1,5 @@
 import 'package:design_system/design_system.dart';
+import 'package:ksiegowosc_app/esign.dart';
 import 'package:ksiegowosc_app/guide.dart';
 import 'package:ksiegowosc_app/mail.dart';
 import 'package:ksiegowosc_app/screens.dart';
@@ -21,6 +22,7 @@ class StepCard extends StatelessWidget {
     required this.onAction,
     required this.onOpen,
     required this.onFile,
+    required this.onPdf,
     required this.pay,
     this.compact = false,
   });
@@ -36,6 +38,9 @@ class StepCard extends StatelessWidget {
   final void Function(StepAction) onAction;
   final void Function(({String label, String path, String title})) onOpen;
   final void Function(({String label, String folder, String file})) onFile;
+
+  /// Shows the file to sign, page by page.
+  final void Function(StepEsign) onPdf;
 
   /// Draws the step's transfer (pay_screen.dart TransferCard).
   final Widget Function(Transfer) pay;
@@ -108,6 +113,12 @@ class StepCard extends StatelessWidget {
                   onPressed: () => onFile(f),
                   icon: const Icon(Icons.download),
                   label: Text(f.label),
+                ),
+              if (a?.esign case final e?)
+                OutlinedButton.icon(
+                  onPressed: () => onPdf(e),
+                  icon: const Icon(Icons.picture_as_pdf),
+                  label: const Text('PDF'),
                 ),
               if (step.guide case final g?)
                 OutlinedButton.icon(

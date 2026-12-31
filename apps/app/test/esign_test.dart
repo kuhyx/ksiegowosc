@@ -15,8 +15,9 @@ void main() {
 
   test('fromJson', () {
     expect(
-      [e.file, e.name, e.open, e.web],
+      [e.folder, e.file, e.name, e.open, e.web],
       [
+        'firma',
         '/api/files/firma/spis%20z%20natury.pdf',
         'spis z natury.pdf',
         'mobywatel://eqsig',

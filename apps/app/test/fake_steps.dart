@@ -165,7 +165,7 @@ http.Response? stepsRoute(http.Request req, {required bool signedIn}) {
               'esign': {
                 'folder': 'firma',
                 'file': signFile,
-                'open': 'mobywatel://eqsig',
+                'open': 'mobywatel://',
                 'web': 'https://moj.gov.pl/podpis',
               },
             },
@@ -270,6 +270,8 @@ http.Response? stepsRoute(http.Request req, {required bool signedIn}) {
       if (!signedIn) return http.Response('{"error":"sign in first"}', 401);
       return ok({'said': 'Gotowy: spis-z-natury-2026-12-31.pdf.'});
     case '/api/guides/ceidg-start':
+      return http.Response.bytes(onePixel, 200);
+    case '/api/files/firma/spis.pdf/page/1':
       return http.Response.bytes(onePixel, 200);
     case '/api/files/firma/spis.pdf':
       return http.Response.bytes([37, 80, 68, 70], 200);

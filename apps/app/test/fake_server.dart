@@ -34,6 +34,9 @@ class FakePasskeys implements Passkeys {
 /// A tiny server: one passkey slot, one session flag, one due row.
 class FakeServer {
   bool signedIn = false;
+
+  /// What GET /api/files lists; null: the PC says no.
+  List<Map<String, Object?>>? files = [];
   int passkeys = 0;
 
   /// The session ends on the next /api/due, /api/books or /api/taxes
@@ -396,7 +399,9 @@ class FakeServer {
         if (req.method == 'POST') {
           return ok({'name': 'z-telefonu/${req.url.queryParameters['name']}'});
         }
-        return ok({'files': <Object?>[]});
+        return files == null
+            ? http.Response('{"error":"Brak plików."}', 500)
+            : ok({'files': files});
       case '/api/ask':
         if (!agentOn) {
           return http.Response('{"error":"no Anthropic API key"}', 503);

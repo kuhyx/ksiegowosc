@@ -5,17 +5,11 @@ import 'package:ksiegowosc_app/ui/official_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The steps of a signature in mObywatel: the app saves the file to
-/// Downloads; there pick Usługi, Podpisz dokument, that file, sign and save;
+/// Downloads; there pick Usługi, Podpis osobisty, that file, sign and save;
 /// back here send it, and the app mails it to the office from your Gmail.
-/// 5 qualified signatures a month are free.
 List<List<How>> _inApp(String file) => [
-  [(Icons.download, file)],
-  [
-    (Icons.apps, 'Usługi'),
-    (Icons.draw, 'Podpisz'),
-    (Icons.folder, 'Pobrane'),
-    (Icons.money_off, '5/miesiąc'),
-  ],
+  [(Icons.download, file), (Icons.folder, 'Pobrane')],
+  [(Icons.apps, 'Usługi'), (Icons.draw, 'Osobisty')],
   [(Icons.send, 'Biuro'), (Icons.mail, 'Gmail')],
 ];
 
@@ -28,7 +22,7 @@ List<List<How>> _onWeb(String file) => [
 /// What you chose in [showEsign].
 enum EsignChoice { open, send, check }
 
-/// The steps of a qualified signature in mObywatel (esign.dart): open it,
+/// The steps of podpis osobisty in mObywatel (esign.dart): open it,
 /// sign, send the signed PDF back. The one way to sign the spis. With no file
 /// chooser (the PC's web page), podpis zaufany instead,
 /// and the list looks for the signed file in Downloads.

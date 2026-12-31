@@ -3,8 +3,8 @@
 // i Gospodarki z 6 września 2025 r. w sprawie prowadzenia PKPiR, § 20 ust. 1, in force from 1 January 2026, which keeps the
 // contents and needs the owner's signature only). Its contents: the owner, the day, the numbered rows with the
 // item, unit, quantity, unit price and value, the total, "Spis zakończono na pozycji ..." and the signature.
-// HTML first; renderPdf (tools/invoice/src/pdf.ts) prints it. One way to sign it: a qualified signature in mObywatel
-// on the phone (podpis zaufany on moj.gov.pl at the PC); the signed PDF comes back (remanent-route.ts, adoptSigned)
+// HTML first; renderPdf (tools/invoice/src/pdf.ts) prints it. One way to sign it: podpis osobisty (the e-dowód) in
+// mObywatel on the phone (podpis zaufany on moj.gov.pl at the PC); the signed PDF comes back (remanent-route.ts, adoptSigned)
 // and goes to the accountant at once (remanent-send.ts; docs/spis-one-tap.md).
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { copyFileSync, existsSync, readFileSync, readdirSync } from "node:fs";
@@ -21,8 +21,9 @@ export const remanentName = (year: number) => `spis-z-natury-${year}-12-31.pdf`;
 /** The one you signed: the draft stays beside it. */
 export const signedName = (year: number) => `spis-z-natury-${year}-12-31-podpisany.pdf`;
 
-/** mObywatel's own link to its signing service (Usługi > Podpisz dokument). */
-export const MOBYWATEL_SIGN = "mobywatel://eqsig";
+/** mObywatel's first screen: its Podpis osobisty has no link of its own. Not mobywatel://eqsig: that is Podpis
+ *  kwalifikowany, free only "w celach innych niż profesjonalne" (its own text, 4.96.0), and the spis is the firm's. */
+export const MOBYWATEL_SIGN = "mobywatel://";
 /** Podpis zaufany for any file, on the PC (gov.pl "Podpisz dokument elektronicznie"). */
 export const PODPIS_ZAUFANY = "https://moj.gov.pl/nforms/signer/upload?xFormsAppName=SIGNATURE";
 
@@ -50,12 +51,13 @@ export function remanentStep(year: number, today: IsoDate, f: { remanent: boolea
       "Firma na KPiR musi zrobić spis z natury (remanent) na koniec każdego roku, także bez towarów: § 20 ust. 1 rozporządzenia o KPiR z 6 września 2025 r. (Dz.U. 2025 poz. 1299) i art. 24 ust. 2 ustawy o PIT.",
       "Nie masz towarów ani materiałów, więc wystarczy spis zerowy: wartość 0,00 zł. Aplikacja przygotowuje go sama od 1 grudnia; podpisujesz go od 31 grudnia, bo to stan na ten dzień.",
       "Spis to stan towarów i materiałów na 31 grudnia, nie faktury: faktura za grudzień go nie zmienia, nie czekasz na nią.",
-      "Podpisz go podpisem kwalifikowanym w mObywatelu (Usługi > Podpisz dokument): za darmo 5 dokumentów w miesiącu, a znaczy tyle co podpis odręczny (eIDAS, art. 25 ust. 2). Bez drukowania.",
+      "Podpisz go podpisem osobistym (e-dowód) w mObywatelu: Usługi > Podpis osobisty. Dla urzędu znaczy tyle co odręczny (art. 12d ustawy o dowodach osobistych). Bez drukowania.",
+      "Nie kwalifikowanym: darmowy w mObywatelu jest tylko do spraw prywatnych, a spis to dokument firmy.",
       "Na telefonie: „Podpisz”, podpisz i zapisz, potem „Wyślij”. Na komputerze: profil zaufany na moj.gov.pl, podpisany PDF do Pobranych, potem „Sprawdź”. "
         + "Aplikacja od razu wyśle go do biura z Twojego Gmaila (komputer musi być włączony). Termin: 5 stycznia.",
       ...(f.signed ? [`Podpisany: Firma > ${signedName(year)}.`, f.sent ? `Wysłany do biura ${f.sent.split("-").reverse().join(".")}.`
         : "Jeszcze nie wysłany do biura: „Wyślij” wyśle go teraz."]
-        : f.remanent ? [canSign ? `Gotowy do podpisu: ${remanentName(year)}.` : `Szkic gotowy (${remanentName(year)}); podpiszesz go od 31 grudnia w mObywatelu.`] : []),
+        : f.remanent ? [canSign ? `Gotowy do podpisu: ${remanentName(year)}. „PDF” go pokazuje; „Podpisz”, potem „mObywatel” zapisuje go w Pobranych na telefonie.` : `Szkic gotowy (${remanentName(year)}); podpiszesz go od 31 grudnia w mObywatelu.`] : []),
     ],
     links: [{ label: "Biuro", url: PROVIDER.app }],
     ...(action ? { action } : {}),
