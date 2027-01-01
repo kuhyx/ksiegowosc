@@ -24,7 +24,7 @@ export function rateGuide(year: number, last?: Sale): Guide {
       `W ${name}: Ustawienia > Podatek dochodowy > Sposób rozliczenia. Ma tam być ryczałt od 01.01.${year}.`,
       "Jest jeszcze „zasady ogólne”? Nie wystawiaj faktury, napisz do księgowej.", SCHEMAT],
       mock: mock("Ustawienia > Podatek dochodowy", { kind: "section", label: "Sposób rozliczenia" },
-        { kind: "text", label: "Forma opodatkowania", value: "Ryczałt ewidencjonowany", mark: true }, { kind: "text", label: "Od", value: `01.01.${year}` }) },
+        { kind: "field", label: "Forma opodatkowania", value: "Ryczałt ewidencjonowany", mark: true }, { kind: "field", label: "Od", value: `01.01.${year}` }) },
     { title: "Nowa faktura", lines: ["Kliknij „Nowa faktura” i wybierz klienta, tak jak co miesiąc.", SCHEMAT],
       mock: mock("Przychody", { kind: "button", label: "Nowa faktura", mark: true }, { kind: "field", label: "Klient", value: client }) },
     { title: "Pozycja", lines: ["Dodaj pozycję: nazwa, ilość i cena jak dotąd. Stawkę VAT też zostaw jak dotąd: ryczałt jej nie zmienia.", SCHEMAT],
@@ -35,7 +35,7 @@ export function rateGuide(year: number, last?: Sale): Guide {
     { title: "To pole w pomocy", shot: "provider-rate", links: [{ label: "Pomoc", url: article("rate", "1008") }],
       lines: [`Tak opisuje to pole pomoc ${name} (w czerwonej ramce).`] },
     { title: "Zapisz i wyślij", lines: ["Zapisz fakturę i wyślij ją jak co miesiąc, z KSeF.", "Klient stawki ryczałtu nie potrzebuje: służy tylko do Twojego podatku.", SCHEMAT],
-      mock: mock("Nowa faktura", { kind: "text", label: "Stawka ryczałtu", value: "12%" }, { kind: "button", label: "Zapisz", mark: true }) },
+      mock: mock("Nowa faktura", { kind: "field", label: "Stawka ryczałtu", value: "12%" }, { kind: "button", label: "Zapisz", mark: true }) },
     { title: "Wyszła bez 12%?", shot: "provider-rate-fix", links: [{ label: "Pomoc", url: article("rateFix", "1009") }], lines: [
       "Bez korekty: Przychody > ta faktura > „...” > Edytuj, zmień stawkę ryczałtu i zapisz.",
       "Nie wysyłaj jej drugi raz ani do klienta, ani do KSeF."] },

@@ -38,6 +38,8 @@ test("the guide: every page has a picture, its photos exist, 12% is ringed, the 
     expect(Boolean(p.shot) !== Boolean(p.mock)).toBe(true);
     if (p.shot) expect(SHOTS[p.shot]).toBeDefined();
     if (p.mock) expect(p.lines.at(-1)).toStartWith("Schemat");
+    // The app draws only the label of a "text": a value there would not show.
+    expect(p.mock?.parts.filter((x) => x.kind === "text" && x.value) ?? []).toEqual([]);
   }
   const rate = g.pages.find((p) => p.title === "Stawka ryczałtu")!.mock!.parts;
   expect(rate.filter((x) => x.mark)).toEqual([expect.objectContaining({ label: "Stawka ryczałtu", value: "12%" })]);
