@@ -85,10 +85,13 @@ test("ryczaltNote: 1 January to the deadline (20 February or the next working da
   expect(ryczaltNote("2027-02-23", no)).toBeNull();
   expect(ryczaltNote("2027-01-10", (y) => y === 2027)).toBeNull();
   expect(ryczaltNote("2028-01-10", (y) => y >= 2027)).toBeNull();
-  // Sent in CEIDG: quiet while it has 5 days to answer, and for good once the accountant knows.
+  // Sent in CEIDG: quiet while it has 5 days from a work day to answer, and for good once the accountant knows.
   const sent = { filed: "2027-01-04" }, ask = "2027-02-22 Forma w 2027: CEIDG nie potwierdził wniosku z 2027-01-04. Sprawdź go na biznes.gov.pl (Moja firma)";
-  expect(ryczaltNote("2027-01-08", no, sent)).toBeNull();
-  expect(ryczaltNote("2027-01-09", no, sent)).toBe(ask);
+  expect(ryczaltNote("2027-01-10", no, sent)).toBeNull();
+  expect(ryczaltNote("2027-01-11", no, sent)).toBe(ask);
+  // Sent on a holiday before a weekend: the days start on Monday the 4th.
+  expect(ryczaltNote("2027-01-10", no, { filed: "2027-01-01" })).toBeNull();
+  expect(ryczaltNote("2027-01-11", no, { filed: "2027-01-01" })).toContain("wniosku z 2027-01-01");
   expect(ryczaltNote("2027-01-05", no, { ...sent, read: {} })).toBe(ask);
   expect(ryczaltNote("2027-01-20", no, { ...sent, told: "2027-01-05" })).toBeNull();
 });

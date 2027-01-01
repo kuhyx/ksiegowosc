@@ -3,7 +3,7 @@
 // due yet is in on the day that the app has it for, and only then.
 // A systemd user timer runs `cli.ts remind` each day at 09:00; Persistent=true catches up after the PC was off.
 // Before the note it takes a fresh read-only provider snapshot if the newest is older than 20 hours, so "done" is current.
-import { type IsoDate, deadline, formatPln } from "@ksiegowosc/domain";
+import { type IsoDate, addDays, deadline, formatPln } from "@ksiegowosc/domain";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
@@ -89,8 +89,9 @@ export function ryczaltNote(today: IsoDate, ryczalt: (year: number) => boolean, 
   if (today > due || ryczalt(year) || ryczalt(year - 1) || sent?.told) return null;
   const start = `${today === due ? "TODAY " : ""}${due} Forma w ${year}: `;
   if (!sent) return `${start}złóż zmianę na ryczałt w CEIDG z datą 01-01-${year} (Moja firma > Koniec roku > Forma opodatkowania > Krok po kroku)`;
-  // Sent, and no yes in Gmail (the server's form-change.ts looks): CEIDG answers on the next work day, so 5 days is long.
-  const quiet = (Date.parse(today) - Date.parse(sent.filed)) / 86_400_000 >= 5;
+  // Sent, and no yes in Gmail (the server's form-change.ts looks): CEIDG works on work days only, so the 5 days start on
+  // the first one and end on one (sent on Friday 1 January: from Monday the 4th to Monday the 11th).
+  const quiet = today >= deadline(addDays(deadline(sent.filed as IsoDate), 5));
   return sent.read || quiet ? `${start}CEIDG nie potwierdził wniosku z ${sent.filed}. Sprawdź go na biznes.gov.pl (Moja firma)` : null;
 }
 
