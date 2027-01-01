@@ -29,16 +29,19 @@ export function watchJpk(x: JpkWatch, every = 15 * 60_000): Promise<void> {
   return lookJpk(x);
 }
 
-/** The note of a file that came: on the PC now, and first in the day's note for the phone. */
-export function tellJpk(x: { note: string; today: () => IsoDate; notify: (title: string, body: string) => void }): (period: string, m: JpkMail) => void {
-  return (period, m) => {
-    const title = "Księgowość", day = x.today(), old = readNote(x.note), now = old?.day === day ? old : null;
-    const line = `JPK ${period}: plik z biura przyszedł i jest pobrany (${m.file.file}). Wyślij go: aplikacja > Terminy`;
-    saveNote(x.note, { title, body: [line, ...(now ? [now.body] : [])].join("\n"), urgent: !!now?.urgent,
-      ...(now?.actions ? { actions: now.actions } : {}) }, day);
-    x.notify(title, line);
-  };
-}
+export interface Teller { note: string; today: () => IsoDate; notify: (title: string, body: string) => void }
+
+/** Tells one line: on the PC now, and first in the day's note for the phone. */
+export const teller = (x: Teller) => (line: string): void => {
+  const title = "Księgowość", day = x.today(), old = readNote(x.note), now = old?.day === day ? old : null;
+  saveNote(x.note, { title, body: [line, ...(now ? [now.body] : [])].join("\n"), urgent: !!now?.urgent,
+    ...(now?.actions ? { actions: now.actions } : {}) }, day);
+  x.notify(title, line);
+};
+
+/** The note of a file that came. */
+export const tellJpk = (x: Teller) => (period: string, m: JpkMail): void =>
+  teller(x)(`JPK ${period}: plik z biura przyszedł i jest pobrany (${m.file.file}). Wyślij go: aplikacja > Terminy`);
 
 /** A note on the PC's desktop; none without notify-send. */
 export const pcNotify = (which: (cmd: string) => string | null = Bun.which, spawn: (cmd: string[]) => unknown = Bun.spawnSync) =>

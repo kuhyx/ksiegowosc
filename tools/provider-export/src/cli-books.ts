@@ -116,7 +116,7 @@ export async function remind(c: Cli, arg?: string): Promise<void> {
   if (key) lines.push(key);
   const spisAt = (y: number): SpisState => spisSent(c.d.home, y) ? "sent" : existsSync(join(c.share, "documents", signedRemanent(y))) ? "signed" : "none";
   step(remanentNote(today, spisAt, (y) => formOf(s, y) === "ryczalt12"), /^step Spis/); // 31 Dec till signed
-  step(ryczaltNote(today, (y) => formOf(s, y) === "ryczalt12"), /^step Forma w /); // 1 Jan till 20 Feb while the year is not on ryczałt yet
+  step(ryczaltNote(today, (y) => formOf(s, y) === "ryczalt12", readJsonOr(join(c.d.home, ".config/ksiegowosc/form-change.json"))[today.slice(0, 4)]), /^step Forma w /); // 1 Jan till 20 Feb while the year is not on ryczałt yet
   step(pit11Note(today, s), /^step PIT-11 /); // 15 Feb till another payer's PIT-11 is read
   step(pit36Note(today, (y) => pit36Ready(books, s, y, today), readJsonOr(join(c.d.home, ".config/ksiegowosc/pit36-filed.json"))), /^step PIT-36 za /); // 15 Feb to 30 Apr, once our PIT-36 is ready and not sent
   lines.push(...adeLetterNotes(today, join(c.share, "ade-mail.json"))); // a box letter's last 14 days before deletion

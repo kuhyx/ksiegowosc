@@ -60,6 +60,7 @@
 - `GET /api/firm` gives the facts of your firm: NIP, PESEL, address, tax form, ZUS, accounts.
 - It warns if `company.json` has some other NIP than the provider.
 - `GET /api/year-end` lists the steps at the end of the year (`docs/year-end.md`).
+- `POST /api/year-end/form/filed` says you sent the change to ryczałt; `POST /api/year-end/form/accepted` says `CEIDG` took it, and mails the accountant.
 - `GET /api/bank-switch` lists the steps of the move to a new bank account.
 - `GET /api/forms` sets the tax forms side by side for one year.
 - `POST /api/ask` asks the tax agent (`docs/agent.md`).

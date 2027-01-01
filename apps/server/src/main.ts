@@ -20,7 +20,8 @@ import { takeShot } from "./guide-pictures";
 import { gmailCli, mailAdeNow } from "./ade-mail";
 import { readAdeBox } from "./ade-box";
 import { adbOpen, adeChecker, runAdeCheck } from "./ade-box-check";
-import { pcNotify, tellJpk, watchJpk } from "./jpk-watch";
+import { watchForm } from "./form-change";
+import { pcNotify, teller, tellJpk, watchJpk } from "./jpk-watch";
 import { gmailSend } from "./smtp";
 import { refreshSent } from "./sent-mail";
 import { publicAdeNow } from "./ceidg-public";
@@ -111,6 +112,9 @@ export function serverParts(deps: MainDeps = {}): { src: Source; auth: AuthConfi
         page: { chromium: deps.chromium ?? "/usr/lib/chromium/chromium" } }), now),
       // The signed spis to the accountant from your Gmail (the app password gmail_mcp.py keeps).
       send: (m) => gmailSend(m, join(home, ".config/gmail-mcp/account.json")) },
+    formWatch: { load: src.load, today: src.today, config: join(home, ".config/ksiegowosc"), gmail: gmailCli(join(home, ".claude/scripts/gmail_mcp.py")),
+      send: (m) => gmailSend(m, join(home, ".config/gmail-mcp/account.json")),
+      tell: teller({ note: join(home, ".local/share/ksiegowosc/note.json"), today: src.today, notify: pcNotify(deps.which) }) },
     pit36Pdf: { documents: join(home, ".local/share/ksiegowosc/documents"), druki: join(home, ".local/share/ksiegowosc/druki"),
       manual: join(home, ".local/share/ksiegowosc/provider-manual"), tools: drukTools(renderPdf),
       checkFile: join(home, ".local/share/ksiegowosc/druki/check.json") },
@@ -171,6 +175,7 @@ export function start(deps: MainDeps = {}): { hostname?: string; port?: number }
   const server = (deps.serve ?? (Bun.serve as unknown as Serve))({ hostname: HOST, port: Number(env.PORT ?? 8787), idleTimeout: 0, fetch: app.fetch });
   (deps.log ?? console.log)(`listening on http://${server.hostname}:${server.port} (local only)`);
   void watchJpk({ load: src.load, today: src.today, config: opts.yearEnd!.config, jpk: opts.jpkMail! });
+  void watchForm(opts.formWatch!);
   return server;
 }
 

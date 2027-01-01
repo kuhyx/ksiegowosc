@@ -27,6 +27,7 @@ import { remanentSignRoute } from "./remanent-route";
 import { spisSendRoute } from "./remanent-send";
 import { type GuidePicturesDeps, guidePicturesRoute } from "./guide-pictures";
 import { type YearEndDeps, yearEndRoute } from "./year-end-route";
+import { type FormWatch, formChangeRoute } from "./form-change";
 import { type BankSwitchDeps, bankSwitchRoute } from "./bank-switch-route";
 import { leaveRoute } from "./leave-route";
 import { planRoute } from "./plan-route";
@@ -84,6 +85,8 @@ export interface AppOpts {
   pit36Pdf?: Omit<Pit36PdfDeps, "load" | "today" | "pit11" | "contract">;
   /** "Koniec roku" (year-end-route.ts); none: no route. */
   yearEnd?: Omit<YearEndDeps, "load" | "today" | "pit11">;
+  /** CEIDG's answer to the change of the tax form (form-change.ts). */
+  formWatch?: FormWatch;
   /** Your accountant's e-mail with the month's JPK (jpk-mail.ts); none: the steps say it is not here yet. */
   jpkMail?: JpkMailDeps;
   /** "Zmiana konta firmowego" (bank-switch-route.ts); none: no route. */
@@ -123,6 +126,7 @@ export function createApp(src: Source, auth: Auth, opts: AppOpts = {}): Hono {
     yearEndRoute(app, { ...opts.yearEnd, load, today: src.today, pit11: opts.pit11, pit36 });
     remanentSignRoute(app, { ...opts.yearEnd, load, today: src.today });
     accountantRoute(app, { ...opts.yearEnd, today: src.today });
+    if (opts.formWatch) formChangeRoute(app, opts.formWatch);
     spisSendRoute(app, { ...opts.yearEnd, load, today: src.today });
   }
   bankSwitchRoute(app, opts.bankSwitch && { load: () => src.load(), contract: opts.contract, ...opts.bankSwitch });

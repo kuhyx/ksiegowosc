@@ -13,7 +13,8 @@ import type { Data } from "./app";
 import { type JpkMail, type JpkMailDeps, type JpkUpo, askAgain, jpkMailFresh, jpkMailKnown, jpkSubject, jpkUpo } from "./jpk-mail";
 import { pit11Step } from "./pit11-step";
 import { withQr } from "./qr";
-import { formStep } from "./year-end-route";
+import { readFormChanges } from "./form-change";
+import { formStep } from "./form-step";
 import { type Step, type Steps, plDate } from "./steps";
 
 export const JPK_SEND = "https://e-mikrofirma.mf.gov.pl/jpk-client/send";
@@ -198,7 +199,7 @@ export function dueStepsRoute(app: Hono, x: DueStepsDeps): void {
     } else if (kind === "ZUS-forms") {
       const agreed = acc?.zusAgreed?.[String(year)], z = zusChange(d.settings, year, agreed);
       facts.zus = z && { ...z, ...(agreed ? { agreed } : {}) };
-    } else if (kind === "tax-form") facts.form = formStep(d, year);
+    } else if (kind === "tax-form") facts.form = formStep(d, year, x.yearEnd && readFormChanges(x.yearEnd.config)[year + 1]);
     else if (kind === "PIT-11") facts.pit11 = pit11Step(d.settings, year);
     else if (kind!.startsWith("PIT-3") || kind === "PIT-28") facts.pit36 = x.pit36?.(d, year, today);
     return c.json(dueSteps(r, facts));

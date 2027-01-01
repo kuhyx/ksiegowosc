@@ -84,11 +84,14 @@ export function remanentNote(today: IsoDate, state: (year: number) => SpisState,
  * no ryczałt for the year: file the change in CEIDG (the step "Forma w 2027", so the line has its name). Not earlier: CEIDG takes no "Data powstania zmiany" from the
  * future, so the change of 1 January can only be sent from 1 January. TODAY on the deadline itself.
  */
-export function ryczaltNote(today: IsoDate, ryczalt: (year: number) => boolean): string | null {
+export function ryczaltNote(today: IsoDate, ryczalt: (year: number) => boolean, sent?: { filed: string; told?: string; read?: unknown }): string | null {
   const year = Number(today.slice(0, 4)), due = deadline(`${year}-02-20` as IsoDate);
-  if (today > due || ryczalt(year) || ryczalt(year - 1)) return null;
-  return `${today === due ? "TODAY " : ""}${due} Forma w ${year}: złóż zmianę na ryczałt w CEIDG z datą 01-01-${year} `
-    + `(Moja firma > Koniec roku > Forma opodatkowania > Krok po kroku)`;
+  if (today > due || ryczalt(year) || ryczalt(year - 1) || sent?.told) return null;
+  const start = `${today === due ? "TODAY " : ""}${due} Forma w ${year}: `;
+  if (!sent) return `${start}złóż zmianę na ryczałt w CEIDG z datą 01-01-${year} (Moja firma > Koniec roku > Forma opodatkowania > Krok po kroku)`;
+  // Sent, and no yes in Gmail (the server's form-change.ts looks): CEIDG answers on the next work day, so 5 days is long.
+  const quiet = (Date.parse(today) - Date.parse(sent.filed)) / 86_400_000 >= 5;
+  return sent.read || quiet ? `${start}CEIDG nie potwierdził wniosku z ${sent.filed}. Sprawdź go na biznes.gov.pl (Moja firma)` : null;
 }
 
 /**

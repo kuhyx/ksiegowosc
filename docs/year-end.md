@@ -102,6 +102,17 @@
 - You can copy the day of the change: 1 January of next year.
 - The red frame marks what you tap on each step.
 - Two steps show a shot of a site: the form and the sign in.
+- You sent the change? Tap `Wysłany`, and the server waits for the answer of `CEIDG` (`apps/server/src/form-change.ts`).
+- It looks in Gmail each 15 minutes, and keeps the days in `~/.config/ksiegowosc/form-change.json`.
+- Once `CEIDG` confirms the change, the server mails the accountant by itself, one time, and gives a note.
+- The step shows that mail before it goes.
+- Only a clear yes in a mail from `ceidg.gov.pl` sends it.
+- For any other answer you get a note: read the mail, and tap `Przyjęty` if it is a yes.
+- A mail that did not go is tried again at the next look.
+- `Faktura za styczeń: 12%`: it shows how to pick the rate on the first invoice of ryczałt (`rate-guide.ts`).
+- It comes once you sent the change, and it is done once the books hold an invoice of that year.
+- Its photos show the help of the provider; its app is behind a login, so those screens are drawn.
+- You pick the help pages in `provider.json`: `form`, `rate` and `rateFix` in `articles` and `marks`.
 - Past the sign in, the app draws the screen, with the word `Schemat`.
 - `apps/server/src/ryczalt-guide.ts` holds the steps.
 - `apps/app/lib/ui/guide_screen.dart` shows them.

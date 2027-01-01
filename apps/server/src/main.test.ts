@@ -81,6 +81,7 @@ test("a PIT-11 in HOME's Downloads lands in its tax.json; the year-end list and 
   expect(o.yearEnd!.adeCheck!.state()).toBeNull();
   // The signed spis goes from your Gmail (no account here).
   await expect(o.yearEnd!.send!({ to: "k@x", subject: "s", text: "t" })).rejects.toThrow("ENOENT");
+  await expect(o.formWatch!.send({ to: "k@x", subject: "s", text: "t" })).rejects.toThrow("ENOENT");
   const noBrowser = serverParts({ env: {}, home: h, chromium: join(h, "no-chromium") }).opts.yearEnd!.adeCheck!;
   noBrowser.start("AE:PL-1");
   await Bun.sleep(20);

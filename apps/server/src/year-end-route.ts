@@ -6,7 +6,7 @@
 import { existsSync, mkdirSync, readdirSync } from "node:fs";
 import { basename, join } from "node:path";
 import type { Hono } from "hono";
-import { type IsoDate, type Purchase, type Sale, deadline } from "@ksiegowosc/domain";
+import { type IsoDate, type Purchase, type Sale } from "@ksiegowosc/domain";
 import { PROVIDER } from "@ksiegowosc/provider-export/provider";
 import { type Settings, formOf } from "@ksiegowosc/provider-export/snapshot";
 import { type Accountant, accountantStep, plural, readAccountant } from "./accountant";
@@ -19,7 +19,9 @@ import type { PublicAde } from "./ceidg-public";
 import { pit11Route, pit11Step } from "./pit11-step";
 import { pit36Parts, readParts } from "./pit36-file";
 import { zl } from "./pit36-route";
-import { CEIDG_CHANGE, mbankBooksPages, ryczaltGuide } from "./ryczalt-guide";
+import { CEIDG_CHANGE } from "./ryczalt-guide";
+import { type FormChanges, readFormChanges } from "./form-change";
+import { formSteps } from "./form-step";
 import type { Mail } from "./smtp";
 import { adoptSigned, remanentFirm, remanentHtml, remanentName, remanentStep } from "./remanent";
 import { autoSend } from "./remanent-send";
@@ -71,6 +73,8 @@ export interface YearEndFacts {
   /** accountant.json: the accountant's e-mail and when the year-end one went (accountant.ts). */
   accountant?: Accountant;
   pit36?: Step[];
+  /** form-change.json: the change to ryczałt you sent (form-change.ts). */
+  forms?: FormChanges;
 }
 
 const two = (xs: string[]) => [...new Set(xs)].sort().join(", ");
@@ -132,41 +136,16 @@ function pkdStep(f: YearEndFacts): Step | null {
     links: [...(old ? [{ label: "CEIDG", url: CEIDG_CHANGE }] : []), { label: "Kalkulator", url: GOFIN_PKD }] };
 }
 
-export function formStep(d: YearEndData, year: number): Step {
-  const next = year + 1, due = deadline(`${next}-02-20`), was = formOf(d.settings, year), will = formOf(d.settings, next);
-  if (will !== was) {
-    const ryczalt = will === "ryczalt12";
-    return { title: `Forma w ${next}`, state: "done",
-      lines: [`W ${next}: ${ryczalt ? "ryczałt 12%" : will === "liniowy" ? "podatek liniowy 19%" : "skala"} (Biuro lub tax.json). Aplikacja liczy już ${next} tak.`,
-        ...(ryczalt ? ["Konto firmowe w mBanku? Powiedz mBankowi o ryczałcie: Instrukcja pokaże gdzie."] : [])],
-      ...(ryczalt ? { guide: { label: "Instrukcja", pages: mbankBooksPages(next) } } : {}) };
-  }
-  return {
-    title: `Forma w ${next}`, state: "todo", from: `${next}-01-01`, due,
-    lines: [
-      `Ryczałt od ${next} wybierasz oświadczeniem w CEIDG (art. 9 ust. 1 i 1c ustawy o ryczałcie): wniosek o zmianę wpisu, `
-        + "pole 16, ryczałt od przychodów ewidencjonowanych. Instrukcja pokaże, co kliknąć.",
-      `Termin: 20. dzień miesiąca po pierwszym przychodzie roku. Faktura za styczeń (31 stycznia) daje ${plDate(due)}; najlepiej zrób to w styczniu.`,
-      `Nie wcześniej niż 1 stycznia ${next}: CEIDG nie przyjmie daty zmiany z przyszłości. Od 1 stycznia przypomni Ci o tym notatka dnia.`,
-      "Stawka dla usług IT: 12% przychodu. Koszty przestają się liczyć, a składka zdrowotna zależy od przychodu roku (progi 60 000 i 300 000 zł).",
-      `Potem napisz do biura, że ${next} rozliczasz ryczałtem 12%. Aplikacja przejdzie na ryczałt sama, gdy biuro pokaże nową formę.`,
-      "Zostajesz na skali? Nic nie robisz.",
-    ],
-    links: [{ label: "CEIDG", url: CEIDG_CHANGE }],
-    guide: ryczaltGuide(next, due),
-  };
-}
-
 export function yearEndOf(d: YearEndData, today: IsoDate, f: YearEndFacts): Steps {
   const year = yearEndYear(today), kpir = formOf(d.settings, year) !== "ryczalt12";
-  const steps = [kpir ? remanentStep(year, today, { ...f, sent: f.accountant?.spis[String(year)] }) : null, documentsStep(d, year, today, f), pkdStep(f), adeStep({ ...f, today }), formStep(d, year),
+  const steps = [kpir ? remanentStep(year, today, { ...f, sent: f.accountant?.spis[String(year)] }) : null, documentsStep(d, year, today, f), pkdStep(f), adeStep({ ...f, today }), ...formSteps(d, year, f.forms),
     accountantStep(d, year, today, { pkd: f.now?.pkd || f.form?.pkd, pkdYear: f.now?.pkdYear, ade: adeOf(f),
       ...(!f.now && !f.publicAde?.ade && f.mailAde?.active ? { adeActive: f.mailAde.active } : {}),
       ...(f.form?.adeAsked ? { adeAsked: f.form.date } : {}) }, f.accountant ?? { email: null, mailed: {}, spis: {} }), pit11Step(d.settings, year), ...(f.pit36 ?? [])]
     .filter((s): s is Step => s !== null);
   return {
     title: `Rok ${year}`,
-    intro: `Co zamyka rok ${year} w firmie: zrobione ma zielony znak, do zrobienia ma termin. Nic nie jest wysyłane bez Ciebie.`,
+    intro: `Co zamyka rok ${year} w firmie: zrobione ma zielony znak, do zrobienia ma termin. Do urzędu nic nie idzie bez Ciebie.`,
     steps, warnings: [...(f.nowError ? [`CEIDG: ${f.nowError}`] : []), ...(f.unsent ? [f.unsent] : [])],
     source: `księgi z biura (kopia ${basename(d.snapshot)}), tax.json, ${f.now ? "API CEIDG" : `${f.publicAde?.ade ? "wyszukiwarka firm CEIDG, " : f.mailAde?.ade ? "Gmail (e-Doręczenia), " : ""}wniosek CEIDG z biura`}`,
   };
@@ -189,7 +168,7 @@ export function yearEndRoute(app: Hono, x: YearEndDeps): void {
     x.sentMail?.(year);
     const f: YearEndFacts = { remanent: existsSync(draft), // signed from 31 December only: the stock of that day
       signed: today >= `${year}-12-31` && adoptSigned(x.documents, [join(x.documents, "z-telefonu"), ...(x.downloads ? [x.downloads] : [])], year),
-      key: token !== null, form: ceidgForm(x.manual), accountant: readAccountant(x.config), unsent,
+      key: token !== null, form: ceidgForm(x.manual), accountant: readAccountant(x.config), forms: readFormChanges(x.config), unsent,
       proofs: existsSync(proofDir) ? readdirSync(proofDir) : [] };
     if (token) {
       try {

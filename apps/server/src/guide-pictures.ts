@@ -33,6 +33,10 @@ export const SHOTS: Record<string, Shot> = {
   "provider-bank-add": provider("bankAdd", "1004", "nowe konto"),
   "provider-bank-default": provider("bankDefault", "1005", "konto domyślne"),
   "provider-close": provider("close", "1006", "Zamykanie konta"),
+  // The first invoice on ryczałt (rate-guide.ts).
+  "provider-form": provider("form", "1007", "wprowadzi dla Ciebie"),
+  "provider-rate": provider("rate", "1008", "W polu Stawka ryczałtu"),
+  "provider-rate-fix": provider("rateFix", "1009", "Edytuj"),
   "eus-start": { url: "https://www.podatki.gov.pl/e-urzad-skarbowy/", click: "^\\s*Odrzuć", mark: "Zaloguj się do eUrzędu" },
   "ezus-start": { url: "https://www.zus.pl/portal/logowanie.npi", click: "^\\s*Odrzuć opcjonalne\\s*$", mark: "^\\s*Zaloguj się do eZUS\\s*$" },
   "ksef-start": { url: "https://ap.ksef.mf.gov.pl/", click: "^\\s*Rozumiem\\s*$", mark: "^\\s*Zaloguj przez login\\.gov\\.pl\\s*$" },

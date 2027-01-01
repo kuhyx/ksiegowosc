@@ -187,8 +187,10 @@ email 1234567+you@users.noreply.github.com
 email a@b.pl
 email a@example.com.pl
 email b@c.pl
+email ceidg-noreply@ceidg.gov.pl
 email ewa@probna.pl
 email imie.nazwisko@biuro.pl
+email info@biznes.gov.pl
 email informacja@poczta-polska.pl
 email jpk@mf.gov.pl
 email kontakt@edoreczenia.gov.pl

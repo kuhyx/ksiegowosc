@@ -75,6 +75,9 @@ bun tools/provider-export/src/cli.ts pit28 2027
 - The day of the change is 1 January, and `CEIDG` takes no day from the future.
 - From 1 January the note of the day reminds you (`ryczaltNote` in `tools/provider-export/src/remind.ts`).
 - It stops once tax.json or the provider shows ryczałt for the year, or the day has passed.
+- It is quiet too once you tap `Wysłany`, and speaks again if `CEIDG` gives no yes in 5 days.
+- The server does step 3 by itself once `CEIDG` confirms the change (`docs/year-end.md`).
+- The step `Faktura za styczeń: 12%` shows step 4 with pictures.
 - The provider keeps a list of forms with a start day for each.
 - So one year can run on skala and the next on ryczałt.
 - The provider key only reads, so the tool can not change it.
