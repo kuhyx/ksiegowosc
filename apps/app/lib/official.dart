@@ -3,8 +3,8 @@
 /// and the invoices. Each one was opened and checked (docs/official.md).
 library;
 
-import 'package:flutter/foundation.dart';
 import 'package:ksiegowosc_app/official_fill.dart';
+import 'package:ksiegowosc_app/on_pc.dart';
 import 'package:ksiegowosc_app/screens.dart';
 import 'package:ksiegowosc_app/ui/web_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -171,13 +171,13 @@ Future<bool> openLink(
   BuildContext context,
   Official o, {
   Future<OfficialIds> Function()? ids,
-  bool web = kIsWeb,
+  bool? web,
 }) {
   final uri = Uri.parse(o.url);
   if (!uri.isScheme('https') && !uri.isScheme('http')) {
     return launchUrl(uri, mode: LaunchMode.externalApplication);
   }
-  if (web) return launchUrl(uri, webOnlyWindowName: '_blank');
+  if (web ?? onPc) return launchUrl(uri, webOnlyWindowName: '_blank');
   final fill = o.fill;
   final get = ids;
   Navigator.of(context).push(

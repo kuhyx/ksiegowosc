@@ -1,9 +1,12 @@
 // The whole app against a fake server (http MockClient) and a fake passkey
 // (fake_server.dart).
+import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ksiegowosc_app/api.dart';
 import 'package:ksiegowosc_app/passkey.dart';
 import 'package:ksiegowosc_app/push.dart';
+import 'package:ksiegowosc_app/ui/sign_in_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_server.dart';
@@ -280,12 +283,48 @@ void main() {
     await t.pumpWidget(app(s, FakePasskeys()));
     await t.pumpAndSettle();
     expect(find.text('Utwórz'), findsNothing);
+    // Too short to be a code: it says so, and spends no try on the server.
+    await t.enterText(find.byType(TextField), '2137');
+    await t.tap(find.text('Dodaj'));
+    await t.pumpAndSettle();
+    expect(find.text('Kod ma 8 znaków'), findsOneWidget);
+    expect(s.posts, isNot(contains('/api/auth/register/options')));
     await t.enterText(find.byType(TextField), 'abcd-efgh');
     await t.pump();
     await t.tap(find.text('Dodaj'));
     await t.pumpAndSettle();
     expect(s.posts['/api/auth/register/options'], {'code': 'abcd-efgh'});
     expect(find.text('Faktura'), findsOneWidget);
+  });
+
+  testWidgets('no passkey on the PC yet: no dead key, the way to add one', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      MaterialApp(
+        theme: buildDarkTheme(),
+        home: SignInScreen(
+          status: const AuthStatus(
+            signedIn: false,
+            passkeys: 0,
+            canAddFirst: false,
+            host: 'localhost',
+          ),
+          api: Api(
+            Uri.parse('http://localhost:8787'),
+            client: FakeServer().client,
+          ),
+          passkeys: FakePasskeys(),
+          onDone: () {},
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Zaloguj'), findsNothing);
+    expect(find.text('Telefon'), findsOneWidget);
+    expect(find.byIcon(Icons.add_to_home_screen), findsOneWidget);
+    final add = find.widgetWithText(OutlinedButton, 'Dodaj');
+    expect(t.widget<OutlinedButton>(add).enabled, isTrue);
   });
 
   testWidgets('a lost session sends you back to sign in', (t) async {

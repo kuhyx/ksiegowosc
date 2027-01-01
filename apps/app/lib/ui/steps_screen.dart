@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:design_system/design_system.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:ksiegowosc_app/api.dart';
 import 'package:ksiegowosc_app/esign.dart';
@@ -10,6 +9,7 @@ import 'package:ksiegowosc_app/files.dart';
 import 'package:ksiegowosc_app/guide.dart';
 import 'package:ksiegowosc_app/mail.dart';
 import 'package:ksiegowosc_app/official.dart';
+import 'package:ksiegowosc_app/on_pc.dart';
 import 'package:ksiegowosc_app/phone_calendar.dart';
 import 'package:ksiegowosc_app/pl.dart';
 import 'package:ksiegowosc_app/steps.dart';
@@ -242,7 +242,7 @@ class _StepsScreenState extends State<StepsScreen> with WidgetsBindingObserver {
       value = await _esign(e, now);
       if (value == null) return;
     } else if (a.browse case final b?) {
-      final web = widget.web ?? kIsWeb;
+      final web = widget.web ?? onPc;
       if (!await browseStep(context, widget.api, b, web: web)) return;
       if (!mounted) return;
     } else if (a.input != null) {
@@ -285,30 +285,15 @@ class _StepsScreenState extends State<StepsScreen> with WidgetsBindingObserver {
   );
 
   /// Saves the step's file and says where it went.
-  Future<void> _file(({String label, String folder, String file}) f) async {
-    final file = FirmFile(
-      folder: f.folder,
-      label: f.label,
-      name: f.file,
-      size: 0,
-      date: '',
-    );
-    String said;
-    try {
-      said = await (widget.saver ?? platformFileSaver()).save(
-        file,
-        widget.api.bytes,
-      );
-    } on Object catch (e) {
-      said = 'Nie udało się zapisać: $e';
-    }
+  Future<void> _file(StepFile f) async {
+    final said = await saveStepFile(f, widget.api.bytes, widget.saver);
     if (mounted) _say(said);
   }
 
   void _link(({String label, String url}) l) => openLink(
     context,
     Official(l.label, l.url, const []),
-    web: widget.web ?? kIsWeb,
+    web: widget.web ?? onPc,
   );
 
   void _guide(String title, Guide g) => Navigator.of(context).push(

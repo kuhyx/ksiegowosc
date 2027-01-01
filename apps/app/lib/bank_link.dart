@@ -5,6 +5,8 @@
 library;
 
 import 'package:flutter/services.dart';
+import 'package:ksiegowosc_app/on_pc.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// What GET /api/bank says.
 class BankLink {
@@ -53,12 +55,13 @@ class BankLink {
 const _channel = MethodChannel('ksiegowosc/open');
 
 /// Opens [url] in the phone's browser (Opener.kt); false when it can not
-/// (no browser, or the PC's web page, which has no such channel).
+/// (no browser, or the PC's web page, which has no such channel). The Linux
+/// app has no channel either, but the PC's browser is there.
 Future<bool> openInBrowser(String url) async {
   try {
     return await _channel.invokeMethod<bool>('url', {'url': url}) ?? false;
   } on MissingPluginException {
-    return false;
+    return onLinux && await launchUrl(Uri.parse(url));
   } on PlatformException {
     return false;
   }

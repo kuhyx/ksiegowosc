@@ -1,11 +1,13 @@
 // The bank link on Start: the model's Polish lines, the channel to the
 // browser, and the line and sheet against the fake server.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ksiegowosc_app/bank_link.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_server.dart';
+import 'fake_web.dart' show launcher;
 
 BankLink link(Map<String, Object?> j) => BankLink.fromJson({
   'bank': 'ExampleBank',
@@ -74,6 +76,12 @@ void main() {
       expect(await openInBrowser('https://a.example'), isFalse);
       messenger.setMockMethodCallHandler(channel, null);
       expect(await openInBrowser('https://a.example'), isFalse);
+      // The Linux app: no channel, but the PC's browser.
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final calls = launcher(() => true);
+      expect(await openInBrowser('https://b.example'), isTrue);
+      expect((calls.single.arguments as Map)['url'], 'https://b.example');
     },
   );
 

@@ -12,6 +12,8 @@
 - The PC then shows a code, good for 10 minutes and one use.
 - You type the code on the phone.
 - Then the phone makes its own passkey.
+- It works the other way too: the phone makes a code, and the PC types it.
+- So a PC with no passkey shows just the way to get that code.
 - Five wrong tries end the code.
 - The server keeps the public keys in `~/.config/ksiegowosc/passkeys.json`.
 - That file gives a thief no way in.

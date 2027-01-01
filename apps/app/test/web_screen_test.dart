@@ -31,7 +31,7 @@ void main() {
   Future<void> open(
     WidgetTester t,
     Official o, {
-    bool web = false,
+    bool? web = false,
     Future<OfficialIds> Function()? ids,
   }) async {
     await t.pumpWidget(
@@ -56,6 +56,13 @@ void main() {
     expect((calls.single.arguments as Map)['url'], nrs.url);
     expect(find.byType(WebScreen), findsNothing);
   });
+
+  testWidgets('the Linux app has no WebView: the browser too', (t) async {
+    final calls = launcher(() => true);
+    await open(t, nrs, web: null);
+    expect((calls.single.arguments as Map)['url'], nrs.url);
+    expect(find.byType(WebScreen), findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
   testWidgets('a link to an app (mObywatel) goes to that app, not a page', (
     t,

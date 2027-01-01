@@ -33,6 +33,9 @@ class _SignInScreenState extends State<SignInScreen> {
   final _code = TextEditingController();
   bool _busy = false;
 
+  /// The last code was too short to be one.
+  bool _short = false;
+
   @override
   void dispose() {
     _code.dispose();
@@ -54,6 +57,16 @@ class _SignInScreenState extends State<SignInScreen> {
   Future<void> _add({String? code}) async {
     final options = await widget.api.registerOptions(code: code);
     await widget.api.registerVerify(await widget.passkeys.create(options));
+  }
+
+  /// A code too short to be one stays here: the server takes five wrong tries.
+  Future<void> _useCode() async {
+    final code = _code.text.trim();
+    if (code.replaceAll(RegExp(r'[\s-]'), '').length < 8) {
+      setState(() => _short = true);
+      return;
+    }
+    await _run(() => _add(code: code));
   }
 
   Future<void> _signIn() async {
@@ -102,32 +115,41 @@ class _SignInScreenState extends State<SignInScreen> {
               label: const Text('Utwórz'),
             )
           else ...[
-            FilledButton.icon(
-              onPressed: _busy || st.passkeys == 0 ? null : () => _run(_signIn),
-              icon: const Icon(Icons.key),
-              label: const Text('Zaloguj'),
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            // A new device: on a signed-in one, add a device, type its code.
-            const HowChips([
-              (Icons.devices, 'Zalogowane'),
-              (Icons.add, 'Urządzenie'),
+            // With no passkey here yet there is nothing to sign in with, and
+            // a grey key does not say why: just the way to add one.
+            if (st.passkeys > 0) ...[
+              FilledButton.icon(
+                onPressed: _busy ? null : () => _run(_signIn),
+                icon: const Icon(Icons.key),
+                label: const Text('Zaloguj'),
+              ),
+              const SizedBox(height: AppSpacing.xl),
+            ],
+            // A new device: on a signed-in one (for the PC, the phone), this
+            // key in Terminy gives the code to type here.
+            HowChips([
+              if (st.host == 'localhost')
+                (Icons.smartphone, 'Telefon')
+              else
+                (Icons.devices, 'Zalogowane'),
+              (Icons.event, 'Terminy'),
+              (Icons.add_to_home_screen, 'Urządzenie'),
               (Icons.dialpad, 'Kod'),
             ]),
             const SizedBox(height: AppSpacing.sm),
             TextField(
               controller: _code,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Kod',
                 hintText: 'ABCD-EFGH',
+                errorText: _short ? 'Kod ma 8 znaków' : null,
               ),
-              onChanged: (_) => setState(() {}),
+              onChanged: (_) => setState(() => _short = false),
+              onSubmitted: _busy ? null : (_) => _useCode(),
             ),
             const SizedBox(height: AppSpacing.sm),
             OutlinedButton(
-              onPressed: _busy || _code.text.trim().length < 8
-                  ? null
-                  : () => _run(() => _add(code: _code.text.trim())),
+              onPressed: _busy ? null : _useCode,
               child: const Text('Dodaj'),
             ),
           ],

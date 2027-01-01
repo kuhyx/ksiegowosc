@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:design_system/design_system.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -358,6 +359,21 @@ void saving() {
     await t.tap(find.text('notka.txt'));
     await t.pumpAndSettle();
     expect(find.byTooltip('Zapisz'), findsNothing);
+  });
+
+  test('the Linux app: into Downloads', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    final tmp = Directory.systemTemp.createTempSync('ks-save-');
+    addTearDown(() {
+      debugDefaultTargetPlatformOverride = null;
+      tmp.deleteSync(recursive: true);
+    });
+    expect(platformFileSaver().supported, isTrue);
+    final f = FirmFile.fromJson(file('firma', '2026-10/upo.xml'));
+    final line = await native.PlatformFileSaver(downloads: tmp)
+        .save(f, (p) async => [1, 2, 3]);
+    expect(line, 'Zapisano: ${tmp.path}/2026-10_upo.xml');
+    expect(File('${tmp.path}/2026-10_upo.xml').readAsBytesSync(), [1, 2, 3]);
   });
 
   test('Android: into Dokumenty in the folder it names', () async {

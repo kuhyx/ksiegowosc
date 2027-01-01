@@ -23,3 +23,23 @@ FileSaver platformFileSaver() => impl.PlatformFileSaver();
 /// The name of the copy: its subfolder joined in, so the many `upo.xml`
 /// files do not land on one another (`2026-10/upo.xml` -> `2026-10_upo.xml`).
 String savedName(FirmFile f) => f.name.replaceAll('/', '_');
+
+/// A file that a step gives (steps.dart), in one of the PC's folders.
+typedef StepFile = ({String label, String folder, String file});
+
+/// Saves a step's file with [saver] (the platform's own by default); the line
+/// to show: where it went, or why it did not.
+Future<String> saveStepFile(StepFile f, Fetch fetch, [FileSaver? saver]) async {
+  final file = FirmFile(
+    folder: f.folder,
+    label: f.label,
+    name: f.file,
+    size: 0,
+    date: '',
+  );
+  try {
+    return await (saver ?? platformFileSaver()).save(file, fetch);
+  } on Object catch (e) {
+    return 'Nie udało się zapisać: $e';
+  }
+}

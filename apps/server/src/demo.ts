@@ -42,7 +42,7 @@ export function demoParts(home: string, today = warsaw()): { src: Source; auth: 
   };
 }
 
-type Serve = (o: { hostname: string; port: number; fetch: (req: Request) => Response | Promise<Response> }) => unknown;
+type Serve = (o: { hostname: string; port: number; idleTimeout: number; fetch: (req: Request) => Response | Promise<Response> }) => unknown;
 type Spawn = (cmd: string[], env: Record<string, string | undefined>) => Promise<number>;
 export interface DemoDeps {
   env?: Record<string, string | undefined>;
@@ -73,7 +73,7 @@ export async function demo(deps: DemoDeps = {}): Promise<number> {
   }
   (deps.global ?? globalThis).fetch = () => Promise.reject(new Error("the demo server reaches no network"));
   const { src, auth, opts } = demoParts(home);
-  (deps.serve ?? (Bun.serve as unknown as Serve))({ hostname: HOST, port: DEMO_PORT, fetch: createApp(src, createAuth(auth), opts).fetch });
+  (deps.serve ?? (Bun.serve as unknown as Serve))({ hostname: HOST, port: DEMO_PORT, idleTimeout: 0, fetch: createApp(src, createAuth(auth), opts).fetch });
   log(`demo on http://localhost:${DEMO_PORT} (made-up books in ${home}; nothing leaves this PC)`);
   return 0;
 }
