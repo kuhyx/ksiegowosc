@@ -11,12 +11,21 @@
 
 - With the PC off, the phone shows the due rows from its copy (`docs/offline.md`).
 
-## Every step of the timeline comes in the note
+## The note names what the Tasks app has for today
 
-- Each step of `Kontrola`'s timeline comes in the note from its first day, each day, till it is done.
+- The Tasks app plans about one task for a day.
+- The note names the steps and the duties that this plan has for today, and no other.
+- What is due today or late is in the note in any case, each day, till it is done.
+- `remind` asks `universal-todo-lock` on the PC for the plan (`tools/provider-export/src/tasks-today.ts`), and that asks the phone.
+- When the plan can't tell, the note names only what is due today or late.
+- Without `universal-todo-lock` on the PC, the note names each step from its first day, and each duty from 5 days before its day.
+- Lines that are no task stay as they were: the bank link, a new health cap, a letter in `e-Doręczenia`, a key that ends.
+
+## The steps of the timeline in the note
+
 - Just before `remind`, the job runs `apps/server/src/plan-notes.ts`.
 - It builds the server's app in its own process, never served, and asks it for `GET /api/plan`.
-- It writes a line for each timeline step whose first day has come: `2027-03-01 Wypowiedzenie umowy z biurem (od 1.03): aplikacja > Kontrola`.
+- It writes a line for each such timeline step: `2027-03-01 Wypowiedzenie umowy z biurem (od 1.03): aplikacja > Kontrola`.
 - A step due tomorrow, today or late gets `TOMORROW`, `TODAY` or `LATE`, so the note is urgent.
 - It also looks in Gmail for the month's `JPK` file from your accountant, so you need not open the app to find out.
 - The note says when the file is here, when a `UPO` waits to go back to the accountant, and, from the day before the last one, that the file has not come yet.

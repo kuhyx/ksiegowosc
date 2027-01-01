@@ -53,7 +53,7 @@ export async function cli(argv: string[], over: Partial<CliDeps> = {}, now = "20
   const code = await run(argv, {
     home: fx.home, now: () => new Date(now), log: (s) => void out.push(s), err: (s) => void err.push(s), books,
     client: () => { throw new Error("no provider in tests"); }, fetch: async () => { throw new Error("no network in tests"); },
-    which: () => null, spawn: (c) => (spawned.push(c), { exitCode: 0, stderr: "" }), note: () => "phone: off in tests",
+    which: () => null, spawn: (c) => (spawned.push(c), { exitCode: 0, stderr: "" }), note: () => "phone: off in tests", tasks: () => undefined,
     pdf: (_html, out) => writeFileSync(out, "%PDF"), ...over,
   });
   return { code, out: out.join("\n"), err: err.join("\n"), spawned };

@@ -35,13 +35,13 @@ class LocalNotesTest {
     private val notes = shadowOf(context.getSystemService(NotificationManager::class.java))
     private val today = LocalDate.parse("2026-12-13")
     private val rows = """[
-        {"from":"2026-12-15","due":"2026-12-20","line":"ZUS 11/2026"},
-        {"from":"2026-12-08","due":"2026-12-13","line":"PIT"},
-        {"from":"2026-12-09","due":"2026-12-14","line":"VAT"},
+        {"key":"due ZUS 2026-11","from":"2026-12-15","due":"2026-12-20","line":"ZUS 11/2026"},
+        {"key":"due PIT 2026-12-13","from":"2026-12-08","due":"2026-12-13","line":"PIT"},
+        {"key":"due VAT 2026-11","from":"2026-12-09","due":"2026-12-14","line":"VAT"},
         {"from":"2026-12-05","due":"2026-12-10","line":"Stary"},
-        {"from":"2026-12-12","due":"2026-12-17","line":"Za 4 dni"},
-        {"from":null,"due":null,"line":"Krok (teraz): aplikacja > Kontrola"},
-        {"from":"2026-12-01","line":"Od 1.12"},
+        {"from":"2026-12-12","due":"2026-12-17","line":"Bez klucza"},
+        {"key":"step Krok","from":null,"due":null,"line":"Krok (teraz): aplikacja > Kontrola"},
+        {"key":"step Od","from":"2026-12-01","line":"Od 1.12"},
         {"due":"2026-12-12"},
         "not a row"
     ]"""
@@ -53,20 +53,24 @@ class LocalNotesTest {
     }
 
     @Test
-    fun theLinesMarkTheDueDaysAsThePcDoes() {
+    fun theLinesAreWhatTheTasksAppHasForTodayAndWhatIsDue() {
+        val due = listOf("LATE 2026-12-10 Stary", "TODAY 2026-12-13 PIT")
+        assertEquals(due, LocalCheck.lines(rows, today, emptySet()))
         assertEquals(
-            listOf(
-                "2026-12-01 Od 1.12",
-                "LATE 2026-12-10 Stary",
-                "TODAY 2026-12-13 PIT",
-                "2026-12-13 Krok (teraz): aplikacja > Kontrola",
-                "TOMORROW 2026-12-14 VAT",
-                "2026-12-17 Za 4 dni",
-            ),
-            LocalCheck.lines(rows, today),
+            due + "2026-12-13 Krok (teraz): aplikacja > Kontrola",
+            LocalCheck.lines(rows, today, setOf("step Krok")),
         )
-        assertEquals(emptyList<String>(), LocalCheck.lines("not json", today))
-        assertEquals(emptyList<String>(), LocalCheck.lines("[]", today))
+        assertEquals(
+            listOf("2026-12-01 Od 1.12") + due + listOf("TOMORROW 2026-12-14 VAT", "2026-12-20 ZUS 11/2026"),
+            LocalCheck.lines(rows, today, setOf("due VAT 2026-11", "due ZUS 2026-11", "step Od")),
+        )
+        assertEquals(emptyList<String>(), LocalCheck.lines("not json", today, setOf("step Krok")))
+        assertEquals(emptyList<String>(), LocalCheck.lines("[]", today, emptySet()))
+    }
+
+    @Test
+    fun withNoTasksAppOnThePhoneNothingIsForToday() {
+        assertEquals(emptySet<String>(), LocalCheck.todays(context))
     }
 
     @Test
@@ -86,7 +90,7 @@ class LocalNotesTest {
         assertEquals(Notes.URGENT, n.channelId)
         assertEquals(LocalCheck.TITLE, n.extras.getString("android.title"))
         val body = n.extras.getCharSequence("android.bigText").toString()
-        assertTrue(body.startsWith("2026-12-01 Od 1.12\nLATE 2026-12-10 Stary\n"))
+        assertTrue(body.startsWith("LATE 2026-12-10 Stary\nTODAY 2026-12-13 PIT\n"))
         assertTrue(body.endsWith("\nZ kopii na telefonie: sprawdź, gdy komputer odpowie."))
         assertEquals("2026-12-13", LocalStore.day(context))
         // Once a day: not again today; again tomorrow.
@@ -96,8 +100,9 @@ class LocalNotesTest {
         // Nothing due yet: no note, plain when nothing is close.
         LocalStore.setRows(context, """[{"from":"2026-12-20","due":"2026-12-25","line":"Później"}]""")
         assertFalse(LocalCheck.check(context, now, today.plusDays(2)))
-        LocalStore.setRows(context, """[{"from":"2026-12-10","due":"2026-12-25","line":"Spokojnie"}]""")
-        assertTrue(LocalCheck.check(context, now, today.plusDays(3)))
+        LocalStore.setRows(context, """[{"key":"step S","from":"2026-12-10","due":"2026-12-25","line":"Spokojnie"}]""")
+        assertFalse(LocalCheck.check(context, now, today.plusDays(3)))
+        assertTrue(LocalCheck.check(context, now, today.plusDays(3)) { setOf("step S") })
         assertEquals(Notes.CHANNEL, notes.getNotification(Notes.ID).channelId)
     }
 
@@ -144,7 +149,7 @@ class LocalNotesTest {
 
     @Test
     fun theWorkerRuns() {
-        LocalStore.setRows(context, """[{"from":null,"due":null,"line":"Teraz"}]""")
+        LocalStore.setRows(context, """[{"from":null,"due":"2026-12-01","line":"Stary"}]""")
         val worker = TestListenableWorkerBuilder<LocalCheck>(context).build()
         assertEquals(Result.success(), worker.doWork())
         assertEquals(LocalDate.now().toString(), LocalStore.day(context))

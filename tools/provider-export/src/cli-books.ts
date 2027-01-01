@@ -16,6 +16,7 @@ import { pit36DryRun, pit36Ready } from "./pit36-dry";
 import { formatPit28, pit28DryRun } from "./pit28-dry";
 import { type SpisState, adeLetterNotes, isStale, pit11Note, pit36Note, remanentNote, ryczaltNote, reminders, signedRemanent, toolNotes, urgent } from "./remind";
 import { formOf, readJson } from "./snapshot";
+import { named } from "./tasks-today";
 import { readSnapshot } from "./provider";
 import { zusFormsCheck } from "./zus-check";
 
@@ -107,19 +108,17 @@ export async function remind(c: Cli, arg?: string): Promise<void> {
   }
   const dir = c.snapshot(), s = c.settings(), today = c.today();
   const books = await c.d.books(dir, s.firmStart);
-  const lines = reminders(dueRows(books, c.dues(dir), s, today, 30), today, Number(arg ?? 5));
+  const tasks = c.d.tasks(); // the steps and the duties: only what the Tasks app has for today, or what is due today or late
+  const lines = reminders(dueRows(books, c.dues(dir), s, today, 30), today, Number(arg ?? 5), tasks);
+  const step = (line: string | null, key: RegExp) => void (line && named(line, key, tasks) && lines.push(line));
   lines.push(...toolNotes(c.share)); // bank link ends, a new 19% health cap (remind.ts)
   const key = keyWarning(readToken(join(c.d.home, ".config/ksiegowosc/ksef-read-token")), today); // 14 days before it ends
   if (key) lines.push(key);
   const spisAt = (y: number): SpisState => spisSent(c.d.home, y) ? "sent" : existsSync(join(c.share, "documents", signedRemanent(y))) ? "signed" : "none";
-  const spis = remanentNote(today, spisAt, (y) => formOf(s, y) === "ryczalt12");
-  if (spis) lines.push(spis); // 31 Dec till signed
-  const ry = ryczaltNote(today, (y) => formOf(s, y) === "ryczalt12");
-  if (ry) lines.push(ry); // 1 Jan till 20 Feb while the year is not on ryczałt yet
-  const pit11 = pit11Note(today, s);
-  if (pit11) lines.push(pit11); // 15 Feb till another payer's PIT-11 is read
-  const pit36 = pit36Note(today, (y) => pit36Ready(books, s, y, today), readJsonOr(join(c.d.home, ".config/ksiegowosc/pit36-filed.json")));
-  if (pit36) lines.push(pit36); // 15 Feb to 30 Apr, once our PIT-36 is ready and not sent
+  step(remanentNote(today, spisAt, (y) => formOf(s, y) === "ryczalt12"), /^step Spis/); // 31 Dec till signed
+  step(ryczaltNote(today, (y) => formOf(s, y) === "ryczalt12"), /^step Forma w /); // 1 Jan till 20 Feb while the year is not on ryczałt yet
+  step(pit11Note(today, s), /^step PIT-11 /); // 15 Feb till another payer's PIT-11 is read
+  step(pit36Note(today, (y) => pit36Ready(books, s, y, today), readJsonOr(join(c.d.home, ".config/ksiegowosc/pit36-filed.json"))), /^step PIT-36 za /); // 15 Feb to 30 Apr, once our PIT-36 is ready and not sent
   lines.push(...adeLetterNotes(today, join(c.share, "ade-mail.json"))); // a box letter's last 14 days before deletion
   lines.push(...snapshotInvoiceAlerts(dir, today, addMonths(today.slice(0, 7), -1), c.contract), ...(s.formWarnings ?? []));
   log(lines.length ? lines.join("\n") : "nothing due in the next days");

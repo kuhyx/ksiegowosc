@@ -37,11 +37,11 @@ packages:
     dependency: "direct main"
     description:
       path: calendar_handoff
-      ref: "calendar_handoff-v0.3.0"
-      resolved-ref: "64cc194c10de9f895013d3eefaba4eff82552b4c"
+      ref: "calendar_handoff-v0.5.1"
+      resolved-ref: "0dbe6913d6a86c898f248ec9127555b66dd1b833"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.3.0"
+    version: "0.5.1"
   characters:
     dependency: transitive
     description:

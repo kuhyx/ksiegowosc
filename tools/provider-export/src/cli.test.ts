@@ -55,6 +55,22 @@ describe("export and archive", () => {
 
 
 describe("remind", () => {
+  test("the note names the step that the Tasks app has for today, and no other; what is no task stays", async () => {
+    put(join(fx.home, ".local/share/ksiegowosc/bank"), "note.txt", "the bank link ends");
+    const out = async (...keys: string[]) => (await cli(["remind"],
+      { exportAll: async () => {}, client: fakeProvider(() => Response.json({})), tasks: () => (k) => keys.some((x) => (typeof k === "string" ? k === x : k.test(x))) }, "2027-01-03T09:00:00Z")).out;
+    try {
+      expect(await out("step Forma w 2027")).toContain("Forma w 2027");
+      expect(await out("step Forma w 2027")).not.toContain("Spis z natury");
+      expect(await out("step Spis z natury na 31 grudnia 2026")).toContain("Spis z natury 2026");
+      const none = await out("step Konto");
+      expect(none).not.toContain("Forma w 2027");
+      expect(none).toContain("the bank link ends");
+    } finally {
+      rmSync(join(fx.home, ".local/share/ksiegowosc/bank"), { recursive: true, force: true });
+    }
+  });
+
   test("a fresh snapshot: no export; the note with the tools' notes goes to notify-send", async () => {
     put(join(fx.home, ".local/share/ksiegowosc/bank"), "note.txt", "the bank link ends");
     let exported = false;

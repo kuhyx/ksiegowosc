@@ -61,11 +61,11 @@
 ## The phone makes its own note with the PC off
 
 - Each time it gets a fresh copy, the app hands Android what is due.
-- The list holds each row you still must pay, from 5 days before its day.
-- It holds each step of the `Kontrola` plan from its first day too.
+- The list holds each row you still must pay, and each step of the `Kontrola` plan still to do.
 - Android checks the list each 6 hours, with or with no net (`LocalNotes.kt`).
 - The PC's note may not reach the phone for 20 hours.
-- Then the phone shows the list as its own note, once a day.
+- Then the phone asks the Tasks app what it has for today, and shows that part of the list as its own note, once a day.
+- What is due today or late is in the note in any case.
 - It marks each row as the PC does: `TOMORROW`, `TODAY` or `LATE`.
 - The note's last line says the list comes from the copy.
 - When you sign out, the app drops the list.

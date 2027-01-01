@@ -10,6 +10,7 @@ import type { ProviderDues } from "./due";
 import { exportAll } from "./export";
 import { type Note, saveNote } from "./phone-note";
 import { type Settings, latestSnapshot, loadBooks, loadSettings, readJson, withSentJpk } from "./snapshot";
+import { type Today, tasksToday } from "./tasks-today";
 import type { wlCheck } from "./wl";
 
 export interface CliDeps {
@@ -28,6 +29,8 @@ export interface CliDeps {
   archive: typeof archiveCmd;
   /** Keeps the note the phone app fetches (phone-note.ts); one line for the log. */
   note: (n: Note, day: string) => string;
+  /** What the Tasks app has for today (tasks-today.ts). */
+  tasks: () => Today | undefined;
   /** Prints HTML to a PDF (renderPdf: headless Chromium). */
   pdf: (html: string, out: string) => void;
   /** The repo root and the bun binary, for the systemd units. */
@@ -41,6 +44,7 @@ export function cliDefaults(home = homedir()): CliDeps {
     client: () => new ProviderClient({ apiKey: readFileSync(join(home, ".config/ksiegowosc/provider-api-key"), "utf8").trim() }),
     fetch: (u, i) => fetch(u, i), which: (b) => Bun.which(b), spawn: (c) => Bun.spawnSync(c),
     note: (n, day) => saveNote(join(home, ".local/share/ksiegowosc/note.json"), n, day),
+    tasks: () => tasksToday(home),
     books: loadBooks, exportAll, pdf: renderPdf, archive: archiveCmd, repo: join(import.meta.dir, "../../.."), execPath: process.execPath,
   };
 }

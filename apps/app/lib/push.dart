@@ -17,15 +17,15 @@ import 'package:ksiegowosc_app/due.dart';
 import 'package:ksiegowosc_app/phone_calendar.dart';
 import 'package:ksiegowosc_app/steps.dart';
 
-/// What the phone's own note says while the PC's does not come, as the
-/// PC's note does: each row of [due] not paid, from 5 days before its day,
-/// and each step of Kontrola's timeline ([plan]) still to do, from its
-/// first day.
+/// What the phone's own note can say while the PC's does not come: each row of
+/// [due] not paid, and each step of Kontrola's timeline ([plan]) still to do.
+/// Android takes those of them that the Tasks app has for today, by the key
+/// they have in the calendar, and what is due today or late.
 List<Map<String, String?>> dueNotes(DueList due, Steps? plan) => [
   for (final r in due.rows)
     if (!r.done)
       {
-        'from': _before(r.date, 5),
+        'key': dueKey(r),
         'due': r.date,
         'line': [
           r.kind,
@@ -36,21 +36,12 @@ List<Map<String, String?>> dueNotes(DueList due, Steps? plan) => [
   for (final s in plan?.steps ?? const <FirmStep>[])
     if (s.when != null && s.state == StepMark.todo)
       {
+        'key': stepKey(s),
         'from': s.from,
         'due': s.due,
         'line': '${s.title} (${s.when}): aplikacja > Kontrola',
       },
 ];
-
-/// yyyy-mm-dd [days] before [day].
-String _before(String day, int days) {
-  final d = DateTime.parse(day);
-  return DateTime.utc(
-    d.year,
-    d.month,
-    d.day - days,
-  ).toIso8601String().substring(0, 10);
-}
 
 class PhonePush {
   /// [android] stands in for the platform check (tests).

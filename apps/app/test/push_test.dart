@@ -140,15 +140,20 @@ void main() {
     ],
   });
 
-  test('the rows for the note with the PC off: unpaid, from 5 days', () {
+  test('the rows for the note with the PC off: unpaid, with their keys', () {
     expect(dueNotes(due, plan), [
       {
-        'from': '2026-11-28',
+        'key': 'due ZUS 11/2026',
         'due': '2026-12-03',
         'line': 'ZUS 11/2026 1\u00a0234,56 zł',
       },
-      {'from': '2026-02-24', 'due': '2026-03-01', 'line': 'PIT'},
       {
+        'key': 'due PIT 2026-03-01',
+        'due': '2026-03-01',
+        'line': 'PIT',
+      },
+      {
+        'key': 'step Wypowiedzenie',
         'from': '2027-03-01',
         'due': null,
         'line': 'Wypowiedzenie (od 1.03): aplikacja > Kontrola',

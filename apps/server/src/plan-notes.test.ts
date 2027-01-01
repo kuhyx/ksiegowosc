@@ -34,6 +34,13 @@ test("planLines: each timeline step from its first day till done, marked by its 
   ]);
 });
 
+test("planLines: only what the Tasks app has for today, and what is due today or late", () => {
+  const steps = [st("Konto"), st("Forma", { due: "2027-02-22" }), st("Jutro", { due: "2027-01-05" }), st("Dziś", { due: today }), st("Po", { due: "2027-01-02" })];
+  const lines = (tasks: string[]) => planLines(steps, today, (k) => tasks.includes(k as string)).map((l) => l.split(" (")[0]);
+  expect(lines(["step Forma"])).toEqual(["2027-02-22 Forma", "TODAY 2027-01-04 Dziś", "LATE 2027-01-02 Po"]);
+  expect(lines([])).toEqual(["TODAY 2027-01-04 Dziś", "LATE 2027-01-02 Po"]);
+});
+
 test("saveLines: the note file while there is something, gone when not", () => {
   const dir = join(mkdtempSync(join(tmpdir(), "plan-notes-")), "plan");
   expect(saveLines(dir, ["a", "b"])).toBe("a\nb");
@@ -59,7 +66,7 @@ test("jpkLines: the office's file came, none the day before the last one, the UP
     return a[0] === "save" ? "" : a[1]!.startsWith("in:sent") ? sent : inbox;
   } };
   const hit = (id: string, day: string) => `${id}  ${day}\n  from x\n  JPK 1126  (thread ${id})\n`;
-  const at = (day: string, text?: (f: string) => string, data = d()) => { askAgain(); return jpkLines(data, day as any, x, jpk, text); };
+  const at = (day: string, text?: (f: string) => string, data = d(), tasks?: (k: string | RegExp) => boolean) => { askAgain(); return jpkLines(data, day as any, x, jpk, text, tasks); };
   expect(await at("2026-12-22")).toEqual([]); // no address of the office: nobody to look for
   writeFileSync(join(h, "accountant.json"), JSON.stringify({ email: "ksiegowa@example.com" }));
   expect(await at("2026-12-10")).toEqual([]);
@@ -72,6 +79,9 @@ test("jpkLines: the office's file came, none the day before the last one, the UP
   unlinkSync(own);
   inbox = hit("7", "Mon, 21 Dec 2026 09:00:00 +0100");
   expect(await at("2026-12-27")).toEqual(["TOMORROW 2026-12-28 JPK 2026-11: plik z biura jest, wyślij go: aplikacja > Terminy"]);
+  expect(await at("2026-12-27", undefined, d(), () => false)).toEqual([]); // the Tasks app has it for another day
+  expect(await at("2026-12-27", undefined, d(), (k) => k === "due JPK_V7M 2026-11")).toHaveLength(1);
+  expect(await at("2026-12-28", undefined, d(), () => false)).toHaveLength(1); // its last day
   writeFileSync(join(documents, "upo.pdf"), "x");
   const upo = () => `Identyfikator dokumentu ${"a1".repeat(16)}\nCzęść deklaracyjna: 11/2026`;
   expect((await at("2026-12-28", upo))[0]).toBe("TODAY 2026-12-28 JPK 2026-11: UPO jest, odeślij je do biura gotowym e-mailem: aplikacja > Terminy");

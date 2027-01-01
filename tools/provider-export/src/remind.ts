@@ -1,5 +1,6 @@
-// Reminders: rows due within `days` (default 5, so each due day gets 5 days of notes) or late and not done,
-// as short lines for a desktop note; TODAY / TOMORROW / LATE mark the urgent ones.
+// Reminders: rows due within `days` (default 5) or late and not done, as short lines for a desktop note; TODAY /
+// TOMORROW / LATE mark the urgent ones. With the Tasks app (tasks-today.ts) a row not
+// due yet is in on the day that the app has it for, and only then.
 // A systemd user timer runs `cli.ts remind` each day at 09:00; Persistent=true catches up after the PC was off.
 // Before the note it takes a fresh read-only provider snapshot if the newest is older than 20 hours, so "done" is current.
 import { type IsoDate, deadline, formatPln } from "@ksiegowosc/domain";
@@ -7,16 +8,18 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { type DueRow, nothingToPay, toPay } from "./due";
+import { type Today, named } from "./tasks-today";
 
 const plusDays = (d: IsoDate, n: number) => new Date(Date.parse(d) + n * 86_400_000).toISOString().slice(0, 10);
 
-export function reminders(rows: DueRow[], today: IsoDate, days = 5): string[] {
+export function reminders(rows: DueRow[], today: IsoDate, days = 5, tasks?: Today): string[] {
   const end = plusDays(today, days), tomorrow = plusDays(today, 1);
   const mark = (d: string) => (d < today ? "LATE " : d === today ? "TODAY " : d === tomorrow ? "TOMORROW " : "");
   return rows
-    .filter((r) => !r.provider?.done && r.date <= end && !nothingToPay(r))
-    .map((r) => `${mark(r.date)}${r.date} ${r.kind}${r.period ? ` ${r.period}` : ""}`
-      + `${toPay(r) ? ` ${formatPln(toPay(r)!)} zł` : ""}${r.check === "DIFF" ? " (DIFF vs the provider)" : ""}`);
+    .filter((r) => !r.provider?.done && !nothingToPay(r))
+    .map((r) => ({ soon: r.date <= end, key: `due ${r.kind} ${r.period ?? r.date}`, line: `${mark(r.date)}${r.date} ${r.kind}${r.period ? ` ${r.period}` : ""}`
+      + `${toPay(r) ? ` ${formatPln(toPay(r)!)} zł` : ""}${r.check === "DIFF" ? " (DIFF vs the provider)" : ""}` }))
+    .filter(({ soon, key, line }) => (soon || tasks) && named(line, key, tasks)).map(({ line }) => line);
 }
 
 export const TIMER_UNITS = {
@@ -78,13 +81,13 @@ export function remanentNote(today: IsoDate, state: (year: number) => SpisState,
 
 /**
  * From 1 January to the ryczałt deadline (20 February, or the next working day), while tax.json/the provider still has
- * no ryczałt for the year: file the change in CEIDG. Not earlier: CEIDG takes no "Data powstania zmiany" from the
+ * no ryczałt for the year: file the change in CEIDG (the step "Forma w 2027", so the line has its name). Not earlier: CEIDG takes no "Data powstania zmiany" from the
  * future, so the change of 1 January can only be sent from 1 January. TODAY on the deadline itself.
  */
 export function ryczaltNote(today: IsoDate, ryczalt: (year: number) => boolean): string | null {
   const year = Number(today.slice(0, 4)), due = deadline(`${year}-02-20` as IsoDate);
   if (today > due || ryczalt(year) || ryczalt(year - 1)) return null;
-  return `${today === due ? "TODAY " : ""}${due} Ryczałt od ${year}: złóż zmianę w CEIDG z datą 01-01-${year} `
+  return `${today === due ? "TODAY " : ""}${due} Forma w ${year}: złóż zmianę na ryczałt w CEIDG z datą 01-01-${year} `
     + `(Moja firma > Koniec roku > Forma opodatkowania > Krok po kroku)`;
 }
 

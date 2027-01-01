@@ -19,6 +19,14 @@ test("due within 5 days or late and not done; TODAY, TOMORROW and LATE are urgen
   expect(urgent(reminders([row("2026-12-12")], "2026-12-07"))).toBe(false);
 });
 
+test("with the Tasks app: what it has for today, also over 5 days ahead, and what is due today or late", () => {
+  const rows = [row("2026-12-05"), row("2026-12-07"), row("2026-12-08"), row("2026-12-20", { period: "2026-12" })];
+  const lines = (...keys: string[]) => reminders(rows, "2026-12-07", 5, (k) => keys.includes(k as string)).map((l) => l.replace(/ ZUS.*/, ""));
+  expect(lines()).toEqual(["LATE 2026-12-05", "TODAY 2026-12-07"]);
+  expect(lines("due ZUS 2026-12")).toEqual(["LATE 2026-12-05", "TODAY 2026-12-07", "2026-12-20"]);
+  expect(reminders([row("2026-12-09", { kind: "tax-form", period: undefined })], "2026-12-07", 5, (k) => k === "due tax-form 2026-12-09")).toHaveLength(1);
+});
+
 test("0 zł is never asked for: an advance of 0 has no line, a JPK of 0 has one with no sum", () => {
   const zero = (kind: string) => ({ ...row("2026-12-08"), kind, period: "2026-11", amount: 0 }) as unknown as DueRow;
   expect(reminders([zero("PIT-5"), zero("JPK_V7M")], "2026-12-07")).toEqual(["TOMORROW 2026-12-08 JPK_V7M 2026-11"]);
@@ -69,7 +77,7 @@ test("remanentNote: 31 December to January, TODAY on the 5th, LATE after; none o
 });
 
 test("ryczaltNote: 1 January to the deadline (20 February or the next working day) while the year is not on ryczałt", () => {
-  const no = () => false, line = "2027-02-22 Ryczałt od 2027: złóż zmianę w CEIDG z datą 01-01-2027 (Moja firma > Koniec roku > Forma opodatkowania > Krok po kroku)";
+  const no = () => false, line = "2027-02-22 Forma w 2027: złóż zmianę na ryczałt w CEIDG z datą 01-01-2027 (Moja firma > Koniec roku > Forma opodatkowania > Krok po kroku)";
   expect(ryczaltNote("2026-12-31", no)).toBeNull();
   expect(ryczaltNote("2027-01-01", no)).toBe(line);
   expect(ryczaltNote("2027-02-21", no)).toBe(line);

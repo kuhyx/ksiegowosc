@@ -6,14 +6,15 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
+import com.kuhy.calendar_handoff.TodaysTasks
 import org.json.JSONArray
 import java.time.LocalDate
 import java.util.concurrent.TimeUnit
 
 // Notes with the PC off (docs/offline.md): the app hands Android what is due, from its copy of the PC's answers
 // (lib/push.dart keepDue). LocalCheck runs every 6 hours, with or without a network; when no note check (NoteCheck)
-// has reached the server for 20 hours, it shows those lines itself, once a day, marked TOMORROW / TODAY / LATE as the
-// PC's own note is (remind.ts, plan-notes.ts).
+// has reached the server for 20 hours, it shows those lines itself, once a day, marked TODAY / LATE as the PC's own note
+// is (remind.ts, plan-notes.ts). As there, it names only what the Tasks app has for today, and what is due today or late.
 
 /** The lines from the app, the last time the server answered a note check, the last day a note of ours showed. */
 object LocalStore {
@@ -48,9 +49,10 @@ class LocalCheck(context: Context, params: WorkerParameters) : Worker(context, p
         const val QUIET = 20 * 60 * 60 * 1000L
         const val TITLE = "Offline"
 
-        /** Each row whose first day (from) has come, by its day: "TODAY 2026-12-20 ZUS 11/2026 1 234,56 zł". Rows are JSON
-         *  [{from, due, line}], from and due yyyy-mm-dd or null; a bad row or list gives nothing. */
-        fun lines(rows: String, today: LocalDate): List<String> {
+        /** Each row whose key is one of [tasks] (what the Tasks app has for today), and each due today or late, by its
+         *  day: "TODAY 2026-12-20 ZUS 11/2026 1 234,56 zł". Rows are JSON [{key, from, due, line}], from and due
+         *  yyyy-mm-dd or null; a bad row or list gives nothing. */
+        fun lines(rows: String, today: LocalDate, tasks: Set<String>): List<String> {
             val a = runCatching { JSONArray(rows) }.getOrNull() ?: return emptyList()
             val now = today.toString()
             val tomorrow = today.plusDays(1).toString()
@@ -59,7 +61,7 @@ class LocalCheck(context: Context, params: WorkerParameters) : Worker(context, p
                 val line = o.optString("line").ifEmpty { return@mapNotNull null }
                 val due = day(o, "due")
                 val from = day(o, "from")
-                if ((from ?: now) > now) return@mapNotNull null
+                if ((due ?: "9") > now && o.optString("key") !in tasks) return@mapNotNull null
                 val mark = when {
                     due == null -> ""
                     due < now -> "LATE "
@@ -72,10 +74,13 @@ class LocalCheck(context: Context, params: WorkerParameters) : Worker(context, p
             }.sortedBy { it.first }.map { it.second }
         }
 
+        /** The keys of what the Tasks app has for today; none when it can't tell. */
+        fun todays(c: Context): Set<String> = TodaysTasks.of(c).orEmpty().map { it.id }.toSet()
+
         /** Shows the note when the server has been quiet for [QUIET] and none of ours showed [today]; true if shown. */
-        fun check(c: Context, now: Long, today: LocalDate): Boolean {
+        fun check(c: Context, now: Long, today: LocalDate, tasks: (Context) -> Set<String> = ::todays): Boolean {
             if (now - LocalStore.ok(c) < QUIET || LocalStore.day(c) == today.toString()) return false
-            val lines = lines(LocalStore.rows(c), today)
+            val lines = lines(LocalStore.rows(c), today, tasks(c))
             if (lines.isEmpty()) return false
             val urgent = lines.any { it.startsWith("LATE ") || it.startsWith("TODAY ") || it.startsWith("TOMORROW ") }
             val body = (lines + "Z kopii na telefonie: sprawdź, gdy komputer odpowie.").joinToString("\n")
