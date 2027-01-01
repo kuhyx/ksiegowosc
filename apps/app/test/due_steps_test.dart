@@ -3,6 +3,8 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:design_system/design_system.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -13,6 +15,7 @@ import 'package:ksiegowosc_app/ui/steps_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_server.dart';
+import 'pages.dart';
 
 class _Saver implements FileSaver {
   final saved = <String>[];
@@ -36,6 +39,8 @@ void main() {
     final saver = _Saver();
     await t.pumpWidget(
       MaterialApp(
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
         home: StepsScreen(
           api: Api(Uri.parse('http://localhost:8787'), client: s.client),
           path: '/api/due/steps?kind=JPK_V7M&date=2026-12-28',
@@ -61,6 +66,8 @@ void main() {
     expect(find.textContaining('Mikrorachunek'), findsOne);
     expect(find.textContaining('za 21 dni'), findsOne);
     expect(find.byTooltip('Kopiuj: Konto'), findsOne);
+    await toastGone(t);
+    await expectWcagAaa(t);
   });
 
   testWidgets('a row open while you send the e-mail in another app: back '
@@ -86,6 +93,8 @@ void main() {
     );
     await t.pumpWidget(
       MaterialApp(
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
         home: StepsScreen(
           api: Api(
             Uri.parse('http://localhost:8787'),
@@ -111,5 +120,6 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Mam UPO'), findsNothing);
     expect(find.byIcon(Icons.check_circle), findsOne);
+    await expectWcagAaa(t);
   });
 }

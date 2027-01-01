@@ -248,7 +248,7 @@ class _WebScreenState extends State<WebScreen> {
                 child: ListTile(
                   leading: Icon(
                     Icons.warning_amber,
-                    color: AppPillTone.warning.color,
+                    color: context.statusColors.warning,
                   ),
                   title: Text(_error!),
                 ),

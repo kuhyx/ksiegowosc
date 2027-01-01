@@ -1,5 +1,6 @@
 // The owner's Tasks app opens the very thing it lists (HomeScreen.todo): a
 // tax day's steps, or a step's card in Kontrola.
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart' hide fail;
 import 'package:http/http.dart' as http;
 import 'package:ksiegowosc_app/due.dart';
@@ -90,6 +91,7 @@ void main() {
     expect(tab(t), 1);
     // Only once: the list loads again after the steps.
     expect(find.byType(StepsScreen), findsNothing);
+    await expectWcagAaa(t);
   });
 
   testWidgets("a step's card in Kontrola, on the screen", (t) async {
@@ -101,6 +103,7 @@ void main() {
     expect(tab(t), 3);
     expect(todo.value, isNull);
     expect(find.text('Wyślij PIT-36.').hitTestable(), findsOne);
+    await expectWcagAaa(t);
   });
 
   testWidgets('what is gone leaves you on its list', (t) async {
@@ -111,11 +114,13 @@ void main() {
     final step = await open(t, 'step Zrobiony');
     expect((tab(t), step.value), (3, null));
     expect(find.text('Dotknij'), findsOne);
+    await expectWcagAaa(t);
   });
 
   testWidgets('nothing asked for opens Start', (t) async {
     await open(t, null);
     expect(tab(t), 0);
+    await expectWcagAaa(t);
   });
 
   testWidgets('with no list yet the key waits', (t) async {
@@ -128,5 +133,6 @@ void main() {
     await t.pumpWidget(const SizedBox());
     final step = await open(t, 'step Spis', server: (_) async => fail(500));
     expect((tab(t), step.value), (3, 'step Spis'));
+    await expectWcagAaa(t);
   });
 }

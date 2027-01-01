@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:design_system/testing.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 
@@ -253,5 +254,6 @@ void main() {
       await t.binding.handlePopRoute();
       await t.pumpAndSettle();
     }
+    await expectWcagAaa(t);
   });
 }

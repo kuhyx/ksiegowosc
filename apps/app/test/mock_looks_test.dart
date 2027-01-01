@@ -1,5 +1,7 @@
 // The drawn screens in the look of mBank's form and the provider's phone app
 // (ui/mock_looks.dart), each kind of part, and the pick by `look`.
+import 'package:design_system/design_system.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ksiegowosc_app/guide.dart';
 import 'package:ksiegowosc_app/ui/guide_screen.dart';
@@ -36,6 +38,8 @@ GuidePage _page(String? look, {int? progress}) => GuidePage.fromJson({
 
 Future<void> _show(WidgetTester t, Widget w) => t.pumpWidget(
   MaterialApp(
+    theme: buildLightTheme(),
+    darkTheme: buildDarkTheme(),
     home: Scaffold(body: SingleChildScrollView(child: w)),
   ),
 );
@@ -78,6 +82,7 @@ void main() {
     expect(find.byIcon(Icons.info), findsNWidgets(2));
     await _show(t, const MbankFormMock(title: 'x', parts: []));
     expect(find.byType(LinearProgressIndicator), findsNothing);
+    await expectWcagAaa(t);
   });
 
   testWidgets('mBank form: help, focus, count, radios side by side', (t) async {
@@ -120,6 +125,7 @@ void main() {
       ),
     );
     expect(miasto.isFocused, isTrue);
+    await expectWcagAaa(t);
   });
 
   testWidgets('a drawn button looks alive, and pressing it does nothing', (
@@ -138,6 +144,7 @@ void main() {
     await t.pump();
     expect(find.text('dalej'), findsOneWidget);
     expect(find.text('c'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('The provider app: the cards, the switch, the blue key', (
@@ -160,6 +167,7 @@ void main() {
       ),
     );
     expect(t.takeException(), isNull);
+    await expectWcagAaa(t);
   });
 
   testWidgets('The provider app: Start, your account, Ustawienia', (t) async {
@@ -216,6 +224,7 @@ void main() {
     final b = t.getTopLeft(find.text('Bank'));
     expect(b.dy, greaterThan(t.getTopLeft(find.text('FINANSE')).dy));
     expect(a.dx, b.dx);
+    await expectWcagAaa(t);
   });
 
   testWidgets('mockFor picks the look; the plain card draws new kinds', (
@@ -231,5 +240,6 @@ void main() {
     }
     await _show(t, const MockScreen(title: 'x', parts: _all));
     expect(find.text('Dodaj konto'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 }

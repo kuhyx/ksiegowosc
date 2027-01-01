@@ -242,7 +242,9 @@ class _FileViewState extends State<FileView> {
         f.path(),
         (b) => SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.md).add(AppPage.room),
-          child: SelectableText(utf8.decode(b, allowMalformed: true)),
+          child: SelectionArea(
+            child: Text(utf8.decode(b, allowMalformed: true)),
+          ),
         ),
       );
     } else {

@@ -1,6 +1,7 @@
 // The in-app browser of the phone (WebScreen), on a fake WebView platform:
 // no page loads, the test plays the WebView's callbacks itself.
 import 'package:design_system/design_system.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ksiegowosc_app/official.dart';
 import 'package:ksiegowosc_app/official_fill.dart';
@@ -55,6 +56,7 @@ void main() {
     expect(calls.single.method, 'launch');
     expect((calls.single.arguments as Map)['url'], nrs.url);
     expect(find.byType(WebScreen), findsNothing);
+    await expectWcagAaa(t);
   });
 
   testWidgets('the Linux app has no WebView: the browser too', (t) async {
@@ -62,6 +64,7 @@ void main() {
     await open(t, nrs, web: null);
     expect((calls.single.arguments as Map)['url'], nrs.url);
     expect(find.byType(WebScreen), findsNothing);
+    await expectWcagAaa(t);
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
   testWidgets('a link to an app (mObywatel) goes to that app, not a page', (
@@ -74,6 +77,7 @@ void main() {
     );
     expect((calls.single.arguments as Map)['url'], 'mobywatel://app/q');
     expect(find.byType(WebScreen), findsNothing);
+    await expectWcagAaa(t);
   });
 
   testWidgets('the phone: the page in the app, its real address on top', (
@@ -139,6 +143,7 @@ void main() {
     await t.binding.handlePopRoute();
     await t.pumpAndSettle();
     expect(find.byType(WebScreen), findsNothing);
+    await expectWcagAaa(t);
   });
 
   testWidgets('JPK_WEB asks as a PC; out of the app; X', (t) async {
@@ -161,6 +166,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(WebScreen), findsNothing);
     web.nav.progress(50); // a late callback after X: nothing breaks
+    await expectWcagAaa(t);
   });
 
   testWidgets('a link to another site does not open', (t) async {
@@ -185,6 +191,7 @@ void main() {
     await t.pumpAndSettle();
     expect(web.page.backs, 1);
     expect(find.byType(WebScreen), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   fillTests(() => web);
@@ -199,6 +206,8 @@ void fillTests(FakeWeb Function() web) {
   ) async {
     await t.pumpWidget(
       MaterialApp(
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
         key: UniqueKey(), // a new app each time: no page left open
         home: Builder(
           builder: (c) => TextButton(
@@ -233,6 +242,7 @@ void fillTests(FakeWeb Function() web) {
     );
     await t.pumpAndSettle();
     expect((asked, page.ran.length), (1, 1));
+    await expectWcagAaa(t);
   });
 
   testWidgets("on the page's own host by default; any failure leaves it be", (
@@ -260,5 +270,6 @@ void fillTests(FakeWeb Function() web) {
     web().nav.finished('https://www.biznes.gov.pl/pl/wyszukiwarka-firm/');
     await t.pumpAndSettle();
     expect(web().page.ran, isEmpty);
+    await expectWcagAaa(t);
   });
 }

@@ -302,7 +302,7 @@ class _BankSheetState extends State<BankSheet> {
   }
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => SingleChildScrollView(
     padding: const EdgeInsets.all(AppSpacing.md),
     child: Column(
       mainAxisSize: MainAxisSize.min,
@@ -321,7 +321,7 @@ class _BankSheetState extends State<BankSheet> {
         ],
         if (_said != null) ...[
           const SizedBox(height: AppSpacing.sm),
-          SelectableText(_said!),
+          SelectionArea(child: Text(_said!)),
         ],
       ],
     ),

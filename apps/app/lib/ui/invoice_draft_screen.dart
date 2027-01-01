@@ -327,8 +327,12 @@ class _InvoiceDraftScreenState extends State<InvoiceDraftScreen> {
               }),
               // The command on the PC that turns the real KSeF on or off.
               subtitle: switch (_ksef?.live) {
-                true => const SelectableText('ksiegowosc go-live off ksef'),
-                false => const SelectableText('ksiegowosc go-live ksef'),
+                true => const SelectionArea(
+                  child: Text('ksiegowosc go-live off ksef'),
+                ),
+                false => const SelectionArea(
+                  child: Text('ksiegowosc go-live ksef'),
+                ),
                 null => null,
               },
             ),

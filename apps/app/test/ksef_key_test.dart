@@ -1,5 +1,6 @@
 // The KSeF read key on Start: the model's Polish lines, and the line and
 // its sheet against the fake server, only from 14 days before the end.
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ksiegowosc_app/ksef_key.dart';
 import 'package:material_ui/material_ui.dart';
@@ -53,11 +54,13 @@ void main() {
     await t.tap(find.text('Jak?'));
     await t.pumpAndSettle();
     expect(find.textContaining('ksiegowosc ksef read-key'), findsOne);
+    await expectWcagAaa(t);
   });
 
   testWidgets('Start: an ended key shows its day', (t) async {
     await start(t, 'ended');
     expect(find.text('KSeF ✗ 2027-03-10'), findsOne);
+    await expectWcagAaa(t);
   });
 
   for (final mode in ['fine', 'fail']) {
@@ -66,6 +69,7 @@ void main() {
       await start(t, mode);
       expect(find.textContaining('KSeF '), findsNothing);
       expect(find.text('Jak?'), findsNothing);
+      await expectWcagAaa(t);
     });
   }
 }

@@ -2,6 +2,7 @@
 // against a fake client (package:http's runWithClient), never the real name.
 import 'dart:convert';
 
+import 'package:design_system/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -33,6 +34,10 @@ void main() {
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           ..setMockMethodCallHandler(session, (call) async => null);
     addTearDown(() => messenger.setMockMethodCallHandler(session, null));
+    // Notes.kt: no key to keep, nothing scheduled.
+    const notes = MethodChannel('ksiegowosc/notes');
+    messenger.setMockMethodCallHandler(notes, (call) async => null);
+    addTearDown(() => messenger.setMockMethodCallHandler(notes, null));
     final seen = <Uri>[];
     final fake = MockClient((req) async {
       seen.add(req.url);
@@ -54,5 +59,6 @@ void main() {
     expect(seen.single.host, 'books.example.com');
     expect(seen.single.path, '/api/auth/status');
     expect(find.text('Nieobsługiwane'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 }

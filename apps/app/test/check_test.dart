@@ -1,5 +1,6 @@
 // Kontrola (CheckScreen, GET /api/plan): no warnings, the timeline, and a
 // list loaded again.
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart' hide fail;
 import 'package:ksiegowosc_app/ui/check_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,6 +41,7 @@ void main() {
     await t.fling(find.text('Krok'), const Offset(0, 400), 1000);
     await t.pumpAndSettle();
     expect(out, 1);
+    await expectWcagAaa(t);
   });
 
   testWidgets('Kontrola: no bar; a back button only where the system has '
@@ -61,6 +63,7 @@ void main() {
     await t.tap(find.byType(BackButton));
     await t.pumpAndSettle();
     expect(find.byType(BackButton), findsNothing);
+    await expectWcagAaa(t);
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
   testWidgets('Kontrola: the timeline, from today to the last day', (t) async {
@@ -128,6 +131,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Już po terminie.'), findsNothing);
     expect(find.text('Dotknij'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('Kontrola loaded again: the open step stays, or goes', (t) async {
@@ -190,5 +194,6 @@ void main() {
     expect(find.text('Odnowienie · do 7.01'), findsNothing);
     expect(find.text('Stary wiersz.'), findsNothing);
     expect(find.text('Dotknij'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 }

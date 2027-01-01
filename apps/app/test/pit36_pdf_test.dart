@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:design_system/design_system.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -46,6 +47,8 @@ http.Response _json(Object j, [int status = 200]) => http.Response(
 
 Future<void> _show(WidgetTester t, Api api, VoidCallback out) => t.pumpWidget(
   MaterialApp(
+    theme: buildLightTheme(),
+    darkTheme: buildDarkTheme(),
     home: AppPage(
       actions: [Pit36PdfButton(api: api, onSignedOut: out)],
       body: const SizedBox.shrink(),
@@ -76,6 +79,7 @@ void main() {
     expect(find.text('PIT-36'), findsOneWidget);
     expect(find.text('Zapisano: PIT-36-2026-podglad.pdf'), findsOneWidget);
     expect(find.text('• Na formularzu PIT-36(32).'), findsOneWidget);
+    await expectWcagAaa(t);
     await t.tap(find.text('Zamknij'));
     await t.pumpAndSettle();
     expect(find.text('PIT-36'), findsNothing);
@@ -92,6 +96,7 @@ void main() {
       'GET /api/files/firma/PIT-36-2026-podglad.pdf/page/1',
       'GET /api/files/firma/PIT-36-2026-podglad.pdf/page/2', // ahead
     ]);
+    await expectWcagAaa(t);
   });
 
   testWidgets('no notes: just where the file is', (t) async {
@@ -100,6 +105,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.textContaining('• '), findsNothing);
     expect(find.text('Otwórz'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets("the server's error; a lost session signs out", (t) async {
@@ -117,5 +123,6 @@ void main() {
     await t.tap(find.byTooltip('Formularz'));
     await t.pumpAndSettle();
     expect(out, 1);
+    await expectWcagAaa(t);
   });
 }

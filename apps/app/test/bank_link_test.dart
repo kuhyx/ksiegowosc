@@ -1,5 +1,6 @@
 // The bank link on Start: the model's Polish lines, the channel to the
 // browser, and the line and sheet against the fake server.
+import 'package:design_system/testing.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -116,6 +117,7 @@ void main() {
     await t.tap(find.text('Bank'));
     await t.pumpAndSettle();
     expect(find.text('Otwórz: https://bank.example/login'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('Start: the server refuses the start', (t) async {
@@ -125,6 +127,7 @@ void main() {
     await t.tap(find.text('Bank'));
     await t.pumpAndSettle();
     expect(find.text('Błąd 409'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('Start: a bank never linked on the PC: the hint, no key', (
@@ -135,6 +138,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.textContaining('ksiegowosc bank link'), findsOneWidget);
     expect(find.text('Bank'), findsNothing);
+    await expectWcagAaa(t);
   });
 
   testWidgets('Start: a link with time left, or a failure, shows no line', (
@@ -145,6 +149,7 @@ void main() {
       expect(find.text('Połącz'), findsNothing, reason: mode);
       await t.pumpWidget(const SizedBox());
     }
+    await expectWcagAaa(t);
   });
 
   testWidgets('the sheet closed before the answer says nothing', (t) async {
@@ -155,5 +160,6 @@ void main() {
     Navigator.of(t.element(find.text('Bank'))).pop();
     await t.pumpAndSettle();
     expect(find.textContaining('Wróć!'), findsNothing);
+    await expectWcagAaa(t);
   });
 }

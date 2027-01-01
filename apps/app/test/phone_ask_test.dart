@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:design_system/design_system.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -347,11 +349,14 @@ void main() {
       final base = Base();
       await tester.pumpWidget(
         MaterialApp(
+          theme: buildLightTheme(),
+          darkTheme: buildDarkTheme(),
           home: HomeScreen(api: pc.api, onSignedOut: () {}, legal: base),
         ),
       );
       await tester.pumpAndSettle();
       expect(base.synced, claude == 'ready' ? 1 : 0);
+      await expectWcagAaa(tester);
       await tester.pumpWidget(const SizedBox());
     });
   }
@@ -363,6 +368,8 @@ void main() {
     final base = NoFetch();
     await tester.pumpWidget(
       MaterialApp(
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
         home: HomeScreen(api: pc.api, onSignedOut: () {}, legal: base),
       ),
     );
@@ -370,6 +377,7 @@ void main() {
     expect(base.unmetered, isFalse);
     expect(tester.takeException(), isNull);
     expect(find.byType(HomeScreen), findsOneWidget);
+    await expectWcagAaa(tester);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -377,6 +385,8 @@ void main() {
     pc.mode = 'off';
     await tester.pumpWidget(
       MaterialApp(
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
         home: AskScreen(api: pc.api, onSignedOut: () {}, legal: Base()),
       ),
     );
@@ -385,5 +395,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Claude'), findsOneWidget);
     expect(find.text('✗ księgi'), findsOneWidget);
+    await expectWcagAaa(tester);
   });
 }

@@ -93,7 +93,7 @@ class _SignInScreenState extends State<SignInScreen> {
             child: ListTile(
               leading: Icon(
                 Icons.warning_amber,
-                color: AppPillTone.warning.color,
+                color: context.statusColors.warning,
               ),
               title: const Text('Zmyślone'),
             ),

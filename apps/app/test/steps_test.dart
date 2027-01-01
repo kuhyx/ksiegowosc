@@ -1,17 +1,20 @@
 // The step lists (Koniec roku, Zmiana konta firmowego): the model, the
 // screen against the fake server, and the buttons that open it.
+import 'package:design_system/design_system.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ksiegowosc_app/api.dart';
 import 'package:ksiegowosc_app/esign.dart';
 import 'package:ksiegowosc_app/files.dart';
 import 'package:ksiegowosc_app/mail.dart';
-import 'package:ksiegowosc_app/steps.dart';
 import 'package:ksiegowosc_app/ui/steps_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_server.dart';
 import 'fake_steps.dart';
+
+import 'pages.dart';
 
 class _Picker implements FilePicker {
   Picked? next;
@@ -24,45 +27,6 @@ class _Picker implements FilePicker {
 }
 
 void main() {
-  test('Steps.fromJson: marks, an unknown one as info, the first to do', () {
-    final s = Steps.fromJson({
-      'title': 'T',
-      'steps': [
-        {
-          'title': 'a',
-          'state': 'done',
-          'links': [
-            {'label': 'L', 'url': 'https://x.test'},
-            'not a map',
-          ],
-        },
-        {'title': 'b', 'state': 'odd'},
-        {
-          'title': 'c',
-          'state': 'todo',
-          'due': '2027-01-05',
-          'action': {
-            'label': 'Do',
-            'path': '/p',
-            'input': {'label': 'Key'},
-          },
-        },
-      ],
-    });
-    expect(
-      [for (final x in s.steps) x.state],
-      [StepMark.done, StepMark.info, StepMark.todo],
-    );
-    expect(s.next, 2);
-    expect(s.steps.first.links.single.url, 'https://x.test');
-    expect([s.intro, s.source, s.warnings], ['', '', isEmpty]);
-    final a = s.steps.last.action!;
-    expect([a.label, a.path, a.input, a.hint], ['Do', '/p', 'Key', null]);
-    expect(s.steps.first.action, isNull);
-    final bare = Steps.fromJson(const {'title': 'x'});
-    expect([bare.steps, bare.next], [isEmpty, -1]);
-  });
-
   Future<(FakeServer, List<String>, List<MethodCall>)> screen(
     WidgetTester t, {
     bool signedIn = true,
@@ -101,6 +65,8 @@ void main() {
     var out = 0;
     await t.pumpWidget(
       MaterialApp(
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
         home: StepsScreen(
           api: Api(Uri.parse('http://localhost:8787'), client: s.client),
           path: '/api/year-end',
@@ -150,6 +116,8 @@ void main() {
     await t.pumpAndSettle();
     expect(s.posts['/api/year-end/remanent'], <String, Object?>{});
     expect(find.text('Gotowy: spis-z-natury-2026-12-31.pdf.'), findsOne);
+    await toastGone(t);
+    await expectWcagAaa(t);
   });
 
   testWidgets('Koniec roku: the line you type, cancelled, empty, refused, '
@@ -162,6 +130,7 @@ void main() {
       await t.pumpAndSettle();
       expect(find.text('Klucz API CEIDG'), findsOne);
       if (v == null) {
+        await expectWcagAaa(t);
         await t.tap(find.text('Anuluj'));
       } else {
         await t.enterText(find.byType(TextField), v);
@@ -194,6 +163,8 @@ void main() {
     await t.testTextInput.receiveAction(TextInputAction.done);
     await t.pumpAndSettle();
     expect(s.posts['/api/year-end/ceidg-key'], {'value': 'x.y.z'});
+    await toastGone(t);
+    await expectWcagAaa(t);
   });
 
   testWidgets('Koniec roku: a session that ended signs you out', (t) async {
@@ -202,6 +173,7 @@ void main() {
     await t.pumpAndSettle();
     expect(said, ['signed out 1']);
     expect(s.posts.keys, ['/api/year-end/remanent']);
+    await expectWcagAaa(t);
   });
 
   testWidgets('Koniec roku: „PDF” shows the file to sign, or says why not', (
@@ -231,6 +203,8 @@ void main() {
     ];
     await tap('PDF');
     expect(find.text('Strona 1 z 1'), findsOne);
+    await toastGone(t);
+    await expectWcagAaa(t);
   });
 
   testWidgets('Koniec roku: signed in mObywatel; the signed PDF sent back', (
@@ -271,6 +245,7 @@ void main() {
         findsOne,
       );
     }
+    await expectWcagAaa(t);
     await tap('mObywatel');
     expect(find.text('✗ mObywatel'), findsOne);
     expect(
@@ -290,6 +265,8 @@ void main() {
     await tap('Wyślij', last: true);
     expect(s.posts['/api/year-end/remanent/signed'], {'pdf': 'AQI='});
     expect(find.text('Podpisany w mObywatelu: spis.pdf.'), findsOne);
+    await toastGone(t);
+    await expectWcagAaa(t);
   });
 
   testWidgets('Koniec roku: „Wyślij” on the card sends the signed PDF', (
@@ -309,6 +286,8 @@ void main() {
     picker.next = (name: 'podpisany.pdf', bytes: Uint8List.fromList([1, 2]));
     await tap('Wyślij');
     expect(s.posts['/api/year-end/remanent/signed'], {'pdf': 'AQI='});
+    await toastGone(t);
+    await expectWcagAaa(t);
   });
 
   testWidgets('Koniec roku: a spis that will not load does not open '
@@ -337,6 +316,8 @@ void main() {
     await t.tapAt(const Offset(5, 5)); // out of the dialog: nothing more
     await t.pumpAndSettle();
     expect(find.text('mObywatel'), findsNothing);
+    await toastGone(t);
+    await expectWcagAaa(t);
   });
 
   testWidgets('Koniec roku: on the PC, podpis zaufany, then the list looks '
@@ -360,10 +341,12 @@ void main() {
     await t.pumpAndSettle();
     expect(opened, ['https://moj.gov.pl/podpis']);
     final lists = s.gotten.where((p) => p == '/api/year-end').length;
+    await expectWcagAaa(t);
     await t.tap(find.text('Sprawdź').last); // the dialog's, over the card's
     await t.pumpAndSettle();
     expect(s.gotten.where((p) => p == '/api/year-end'), hasLength(lists + 1));
     expect(find.byType(AlertDialog), findsNothing);
+    await expectWcagAaa(t);
   });
 
   testWidgets('Koniec roku: the e-mail to the accountant, with the PDF; '
@@ -412,6 +395,8 @@ void main() {
         [37, 80, 68, 70],
       ],
     );
+    await toastGone(t);
+    await expectWcagAaa(t);
   });
 
   testWidgets('Moja firma opens both lists, Terminy the year-end one', (
@@ -447,5 +432,6 @@ void main() {
     await t.tap(find.byTooltip('Rozliczenie'));
     await t.pumpAndSettle();
     expect(find.text('Spis z natury na 31 grudnia 2026'), findsOne);
+    await expectWcagAaa(t);
   });
 }

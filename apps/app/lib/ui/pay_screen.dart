@@ -85,7 +85,7 @@ class _Note extends StatelessWidget {
     child: AppCard(
       padding: EdgeInsets.zero,
       child: ListTile(
-        leading: Icon(Icons.warning_amber, color: AppPillTone.warning.color),
+        leading: Icon(Icons.warning_amber, color: context.statusColors.warning),
         title: Text(text),
       ),
     ),
@@ -168,7 +168,7 @@ class TransferCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(label, style: small),
-                          SelectableText(value),
+                          SelectionArea(child: Text(value)),
                         ],
                       ),
                     ),

@@ -2,6 +2,7 @@
 // (http MockClient): errors, a lost session, empty lists, refresh, copy.
 import 'dart:convert';
 
+import 'package:design_system/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart' hide fail;
 import 'package:http/http.dart' as http;
@@ -76,6 +77,7 @@ void main() {
       ),
     );
     expect(find.text('Offline'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('a passkey prompt closed: an error, still signed out', (t) async {
@@ -94,6 +96,7 @@ void main() {
     await t.tap(find.text('Utwórz'));
     await t.pumpAndSettle();
     expect(find.textContaining('cancelled'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('the phone copies the backup, or says why not', (t) async {
@@ -119,6 +122,7 @@ void main() {
       ),
     );
     expect(find.textContaining('Nieskopiowano: '), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('transfers: a lost session, an error, notes, refresh, copy', (
@@ -211,6 +215,7 @@ void main() {
     await t.tap(find.textContaining('ZUS  ·  1'));
     await t.pumpAndSettle();
     expect(find.byTooltip('Kopiuj: Konto'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('due list: a lost session, an error, empty, all, colours', (
@@ -294,6 +299,7 @@ void main() {
     await t.tap(find.byTooltip('Urządzenie'));
     await t.pumpAndSettle();
     expect(out, 2);
+    await expectWcagAaa(t);
   });
 
   testWidgets('the agent: Enter sends the question too', (t) async {
@@ -310,6 +316,7 @@ void main() {
       {'question': 'Czy VAT?', 'history': <Object?>[]},
     ]);
     expect(find.text('Nie.'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('the agent: "Kontrola" writes the question for you', (t) async {
@@ -320,5 +327,6 @@ void main() {
     await t.tap(find.text('Kontrola'));
     await t.pump();
     expect(find.widgetWithText(TextField, 'sprawdź mnie'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 }

@@ -165,7 +165,7 @@ class OfficialTile extends StatelessWidget {
           Text(o.name, style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: AppSpacing.xs),
           HowChips(o.how),
-          SelectableText(o.url, style: small),
+          SelectionArea(child: Text(o.url, style: small)),
           Wrap(
             alignment: WrapAlignment.end,
             children: [

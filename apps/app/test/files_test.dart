@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:design_system/design_system.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -170,6 +171,7 @@ void main() {
     final bad = FilesServer()..listStatus = 500;
     await show(t, FilesScreen(api: bad.api, onSignedOut: () {}));
     expect(find.text('Błąd'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('the list by folder; a PDF page by page, a picture, text', (
@@ -238,6 +240,7 @@ void main() {
       find.textContaining('Błąd'),
       findsNothing,
     ); // a png: the server has it
+    await expectWcagAaa(t);
   });
 
   testWidgets('a page that fails is asked again when you turn to it', (
@@ -256,6 +259,7 @@ void main() {
     await t.pumpAndSettle();
     expect(s.pages, hasLength(3));
     expect(find.textContaining('Błąd'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets("folders in the server's order; a subfolder under the name", (
@@ -275,6 +279,7 @@ void main() {
     await show(t, FilesScreen(api: s.api, onSignedOut: () {}));
     expect(find.text('b.pdf'), findsOneWidget); // the only folder is open
     expect(find.text('sub · 2026-12-01 · 2 KB'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('a file that is gone says so', (t) async {
@@ -283,6 +288,7 @@ void main() {
     await t.tap(find.text('x.json'));
     await t.pumpAndSettle();
     expect(find.textContaining('Błąd: HTTP 404'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('sending a file from the phone', (t) async {
@@ -290,6 +296,7 @@ void main() {
     final picker = FakePicker();
     await show(t, FilesScreen(api: s.api, onSignedOut: () {}, picker: picker));
 
+    await expectWcagAaa(t);
     await t.tap(find.text('Wyślij')); // backed out
     await t.pumpAndSettle();
     expect(s.uploads, isEmpty);
@@ -316,6 +323,7 @@ void main() {
     await t.tap(find.text('Wyślij'));
     await t.pumpAndSettle();
     expect(find.textContaining('Niewysłane'), findsWidgets);
+    await expectWcagAaa(t);
   });
 }
 
@@ -349,6 +357,7 @@ void saving() {
     await t.tap(find.byTooltip('Zapisz'));
     await t.pumpAndSettle();
     expect(find.textContaining('Niezapisane: Bad state: pełny'), findsOne);
+    await expectWcagAaa(t);
   });
 
   testWidgets('no key where the app cannot save (the VM is no phone)', (
@@ -359,6 +368,7 @@ void saving() {
     await t.tap(find.text('notka.txt'));
     await t.pumpAndSettle();
     expect(find.byTooltip('Zapisz'), findsNothing);
+    await expectWcagAaa(t);
   });
 
   test('the Linux app: into Downloads', () async {

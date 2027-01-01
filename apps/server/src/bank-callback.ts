@@ -9,7 +9,9 @@ import type { Hono } from "hono";
 import { acceptCallback } from "@ksiegowosc/bank/enable";
 
 const esc = (s: string) => s.replace(/[<>&]/g, "");
-const page = (msg: string) => `<!doctype html><meta charset="utf-8"><title>ksiegowosc</title><p style="font:1.2em sans-serif">${msg}</p>`;
+// WCAG 3.1.1, 3.1.2 and 1.4.10: the page names its language (the terminal's words are English) and fits a phone.
+const page = (msg: string, lang = "pl") =>
+  `<!doctype html><html lang="${lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Księgowość</title><p style="font:1.2em sans-serif;overflow-wrap:anywhere">${msg}</p></html>`;
 
 /** A side link, Revolut or PKO (tools/bank/src/side.ts): its own waiting mark, its own login start behind a secret in the address. */
 export interface SideDeps {
@@ -46,7 +48,7 @@ export function bankCallback(app: Hono, dir: string, now = () => Date.now(), fin
       const out = join(dir, `eb-${side.key}-callback.json`);
       writeFileSync(out, JSON.stringify({ state: q.state, ...r }), { mode: 0o600 });
       chmodSync(out, 0o600);
-      return c.html(page(r.code ? `${side.name} linked: go back to the terminal.` : `${side.name} said no: ${esc(String(r.error))}`));
+      return c.html(page(r.code ? `${side.name} linked: go back to the terminal.` : `${side.name} said no: ${esc(String(r.error))}`, "en"));
     }
     const p = read(pending);
     const r = acceptCallback(p, q, now());
@@ -61,6 +63,6 @@ export function bankCallback(app: Hono, dir: string, now = () => Date.now(), fin
     writeFileSync(out, JSON.stringify({ state: q.state, ...r }), { mode: 0o600 });
     chmodSync(out, 0o600);
     rmSync(pending, { force: true });
-    return c.html(page(r.code ? "linked: go back to the terminal." : `The bank said no: ${esc(String(r.error))}`));
+    return c.html(page(r.code ? "linked: go back to the terminal." : `The bank said no: ${esc(String(r.error))}`, "en"));
   });
 }

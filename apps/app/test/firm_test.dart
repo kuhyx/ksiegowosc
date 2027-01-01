@@ -1,3 +1,5 @@
+import 'package:design_system/design_system.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ksiegowosc_app/firm.dart';
@@ -54,6 +56,8 @@ void main() {
     var out = 0;
     await t.pumpWidget(
       MaterialApp(
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
         home: FirmScreen(
           firm: Future.syncValue(Firm.fromJson(json)),
           onSignedOut: () => out++,
@@ -79,5 +83,7 @@ void main() {
     expect(find.text('Skopiowano: NIP'), findsOne);
     expect(find.text('Źródło: biuro i tax.json.'), findsOne);
     expect(out, 0);
+    await toastGone(t);
+    await expectWcagAaa(t);
   });
 }

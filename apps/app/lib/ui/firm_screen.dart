@@ -132,9 +132,11 @@ class _RowState extends State<_Row> {
     final r = widget.row;
     return ListTile(
       title: Text(r.label),
-      subtitle: SelectableText(
-        _hidden ? '•' * r.value.length : r.value,
-        style: Theme.of(context).textTheme.bodyLarge,
+      subtitle: SelectionArea(
+        child: Text(
+          _hidden ? '•' * r.value.length : r.value,
+          style: Theme.of(context).textTheme.bodyLarge,
+        ),
       ),
       onTap: r.secret ? () => setState(() => _hidden = !_hidden) : null,
       trailing: r.copy == null

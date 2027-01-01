@@ -187,7 +187,7 @@ class _MainScreenState extends State<MainScreen> {
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(Icons.link_off),
                 title: Text('Niepołączone'),
-                subtitle: SelectableText('ksiegowosc bank link'),
+                subtitle: SelectionArea(child: Text('ksiegowosc bank link')),
               )
             : SmallSum(
                 label: 'Konto',
@@ -242,8 +242,11 @@ class _MainScreenState extends State<MainScreen> {
 
   Widget _need(IconData icon, String line, String act, WidgetBuilder sheet) =>
       ListTile(
-        onTap: () =>
-            showModalBottomSheet<void>(context: context, builder: sheet),
+        onTap: () => showModalBottomSheet<void>(
+          context: context,
+          isScrollControlled: true,
+          builder: sheet,
+        ),
         leading: Icon(icon),
         title: Text(line),
         trailing: Text(

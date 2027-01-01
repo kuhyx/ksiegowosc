@@ -79,11 +79,13 @@ class _DueScreenState extends State<DueScreen> {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              SelectableText(
-                c.code,
-                style: const TextStyle(
-                  fontSize: AppTextSize.display,
-                  fontFamily: 'monospace',
+              SelectionArea(
+                child: Text(
+                  c.code,
+                  style: const TextStyle(
+                    fontSize: AppTextSize.display,
+                    fontFamily: 'monospace',
+                  ),
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),

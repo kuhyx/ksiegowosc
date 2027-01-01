@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:design_system/design_system.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -17,6 +19,8 @@ import 'package:webview_flutter_platform_interface/webview_flutter_platform_inte
 import 'fake_server.dart';
 import 'fake_store.dart';
 import 'fake_web.dart';
+
+import 'pages.dart';
 
 final pdf = Uint8List.fromList(utf8.encode('%PDF-1.7 x'));
 String msg(Map<String, Object?> m) => jsonEncode(m);
@@ -62,6 +66,8 @@ void main() {
     var fail = false;
     await t.pumpWidget(
       MaterialApp(
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
         home: WebScreen(
           url: 'https://eus.test/',
           onDownload: (name, bytes) async {
@@ -120,6 +126,8 @@ void main() {
     web.page.jsFails = true; // a page gone: nothing breaks
     web.nav.finished('https://eus.test/');
     await t.pump();
+    await toastGone(t);
+    await expectWcagAaa(t);
   });
 
   Future<FakeServer> steps(
@@ -134,6 +142,8 @@ void main() {
     final s = FakeServer();
     await t.pumpWidget(
       MaterialApp(
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
         home: StepsScreen(
           api: Api(
             Uri.parse('http://localhost:8787'),
@@ -184,6 +194,8 @@ void main() {
     await t.pumpAndSettle();
     expect(s.posts['/api/year-end/pit11'], <String, Object?>{});
     expect(find.text('PIT-11 za 2026 wczytany.'), findsOne);
+    await toastGone(t);
+    await expectWcagAaa(t);
   });
 
   testWidgets('on the phone with the PC off, the file waits on the phone', (
@@ -199,12 +211,15 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Czeka: PIT-11 x.pdf.'), findsOne);
     expect(copy.files.keys.where((k) => k.startsWith('out/')), hasLength(2));
+    await toastGone(t);
+    await expectWcagAaa(t);
   });
 
   testWidgets('on the PC a tab opens, and Sprawdź asks the server; Anuluj '
       'does not', (t) async {
     final s = await steps(t, web: true);
     expect(find.text('Sprawdź'), findsOne);
+    await expectWcagAaa(t);
     await t.tap(find.text('Anuluj'));
     await t.pumpAndSettle();
     expect(s.posts['/api/year-end/pit11'], isNull);
@@ -213,5 +228,7 @@ void main() {
     await t.tap(find.text('Sprawdź'));
     await t.pumpAndSettle();
     expect(s.posts['/api/year-end/pit11'], <String, Object?>{});
+    await toastGone(t);
+    await expectWcagAaa(t);
   });
 }

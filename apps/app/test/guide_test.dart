@@ -1,5 +1,7 @@
 // "Krok po kroku" on a step (guide.dart, ui/guide_screen.dart): the model and
 // the screen, page by page, against the fake server.
+import 'package:design_system/design_system.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -102,6 +104,8 @@ void main() {
     final s = FakeServer();
     await t.pumpWidget(
       MaterialApp(
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
         home: StepsScreen(
           api: Api(Uri.parse('http://localhost:8787'), client: s.client),
           path: '/api/year-end',
@@ -166,5 +170,6 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Krok 4 z 4'), findsNothing);
     expect(find.text('Dziwny'), findsOne);
+    await expectWcagAaa(t);
   });
 }

@@ -147,11 +147,7 @@ void main() {
         'due': '2026-12-03',
         'line': 'ZUS 11/2026 1\u00a0234,56 zł',
       },
-      {
-        'key': 'due PIT 2026-03-01',
-        'due': '2026-03-01',
-        'line': 'PIT',
-      },
+      {'key': 'due PIT 2026-03-01', 'due': '2026-03-01', 'line': 'PIT'},
       {
         'key': 'step Wypowiedzenie',
         'from': '2027-03-01',

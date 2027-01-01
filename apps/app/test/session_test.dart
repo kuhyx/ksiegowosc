@@ -1,5 +1,6 @@
 // The session kept across starts of the app (Session.kt over a channel), and
 // the demo build: its DEBUG band and its sign-in with no passkey.
+import 'package:design_system/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -112,6 +113,7 @@ void main() {
       await t.pumpAndSettle();
       expect(s.signedIn, isTrue);
       expect(find.byType(HomeTabs), findsOneWidget);
+      await expectWcagAaa(t);
     },
   );
 }

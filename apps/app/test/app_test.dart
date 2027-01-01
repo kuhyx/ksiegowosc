@@ -1,6 +1,7 @@
 // The whole app against a fake server (http MockClient) and a fake passkey
 // (fake_server.dart).
 import 'package:design_system/design_system.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ksiegowosc_app/api.dart';
@@ -87,6 +88,7 @@ void main() {
     await t.tap(find.byTooltip('Urządzenie'));
     await t.pumpAndSettle();
     expect(find.text('ABCD-EFGH'), findsOneWidget);
+    await expectWcagAaa(t);
     await t.tap(find.text('OK'));
     await t.pumpAndSettle();
 
@@ -97,6 +99,7 @@ void main() {
     await t.pumpAndSettle();
     expect(k.calls.last, 'get c-/api/auth/login/options');
     expect(find.text('Start'), findsWidgets);
+    await expectWcagAaa(t);
   });
 
   testWidgets('tabs: transfers, checks and gate, the tax agent', (t) async {
@@ -276,6 +279,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.textContaining('Wyłączony'), findsOneWidget);
     expect((s.posts['/api/ask']! as Map)['history'], hasLength(1));
+    await expectWcagAaa(t);
   });
 
   testWidgets('a new device adds its passkey with the code', (t) async {
@@ -295,6 +299,7 @@ void main() {
     await t.pumpAndSettle();
     expect(s.posts['/api/auth/register/options'], {'code': 'abcd-efgh'});
     expect(find.text('Faktura'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('no passkey on the PC yet: no dead key, the way to add one', (
@@ -325,6 +330,7 @@ void main() {
     expect(find.byIcon(Icons.add_to_home_screen), findsOneWidget);
     final add = find.widgetWithText(OutlinedButton, 'Dodaj');
     expect(t.widget<OutlinedButton>(add).enabled, isTrue);
+    await expectWcagAaa(t);
   });
 
   testWidgets('a lost session sends you back to sign in', (t) async {
@@ -335,11 +341,13 @@ void main() {
     await t.pumpWidget(app(s, FakePasskeys()));
     await t.pumpAndSettle();
     expect(find.text('Zaloguj'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('no passkeys on this build: say so', (t) async {
     await t.pumpWidget(app(FakeServer(), platformPasskeys()));
     await t.pumpAndSettle();
     expect(find.textContaining('Nieobsługiwane'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 }

@@ -5,6 +5,7 @@
 import 'dart:convert';
 
 import 'package:design_system/design_system.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -80,6 +81,8 @@ void main() {
     var out = 0;
     await t.pumpWidget(
       MaterialApp(
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
         home: FormsScreen(api: api, onSignedOut: () => out++),
       ),
     );
@@ -133,6 +136,7 @@ void main() {
     expect(inTable('zł/rok'), findsOneWidget);
     expect(find.text('197\u00a0253,40 zł'), findsOneWidget);
     expect(out, 0);
+    await expectWcagAaa(t);
   });
 
   testWidgets('a lost session sends you back', (t) async {
@@ -143,10 +147,13 @@ void main() {
     var out = 0;
     await t.pumpWidget(
       MaterialApp(
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
         home: FormsScreen(api: api, onSignedOut: () => out++),
       ),
     );
     await t.pumpAndSettle();
     expect(out, 1);
+    await expectWcagAaa(t);
   });
 }

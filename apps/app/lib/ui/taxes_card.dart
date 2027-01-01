@@ -55,6 +55,26 @@ class TaxesCard extends StatelessWidget {
 
 String _cap(String w) => '${w[0].toUpperCase()}${w.substring(1)}';
 
+/// [left] and [right] at the two ends of a line; with large letters [right]
+/// goes under [left] instead of being cut off.
+class _Sides extends StatelessWidget {
+  const new({required this.left, required this.right});
+
+  final Widget left;
+  final Widget? right;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    child: Wrap(
+      spacing: AppSpacing.sm,
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [left, ?right],
+    ),
+  );
+}
+
 class _Item extends StatelessWidget {
   const new({required this.item, required this.month, required this.today});
 
@@ -70,51 +90,54 @@ class _Item extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(child: Text('${i.kind} za $month', style: t.titleSmall)),
-            if (i.paid) ...[
-              const PayPill(PayState.paid),
-              const SizedBox(width: AppSpacing.sm),
+        _Sides(
+          left: Text('${i.kind} za $month', style: t.titleSmall),
+          right: Wrap(
+            spacing: AppSpacing.sm,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              if (i.paid) const PayPill(PayState.paid),
+              Text(i.amount == null ? 'nieznane' : pln(i.amount)),
             ],
-            Text(i.amount == null ? 'nieznane' : pln(i.amount)),
-          ],
+          ),
         ),
         for (final (label, grosze) in i.parts ?? const <(String, int)>[])
-          Row(
-            children: [
-              Expanded(child: Text(label, style: t.bodySmall)),
-              Text(pln(grosze), style: t.bodySmall),
-            ],
+          _Sides(
+            left: Text(label, style: t.bodySmall),
+            right: Text(pln(grosze), style: t.bodySmall),
           ),
         if (!i.paid) ...[
           const SizedBox(height: AppSpacing.xs),
-          Row(
-            children: [
-              Icon(
-                Icons.schedule,
-                size: 16,
-                color: late ? context.statusColors.danger : null,
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: Text('Termin: ${plDate(i.payBy)}', style: t.bodySmall),
-              ),
-              if (i.transfer != null)
-                FilledButton.icon(
-                  onPressed: () => showModalBottomSheet<void>(
-                    context: context,
-                    isScrollControlled: true,
-                    builder: (_) => SafeArea(
-                      child: SingleChildScrollView(
-                        child: TransferCard(t: i.transfer!, today: today),
+          _Sides(
+            left: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.schedule,
+                  size: 16,
+                  color: late ? context.statusColors.danger : null,
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Flexible(
+                  child: Text('Termin: ${plDate(i.payBy)}', style: t.bodySmall),
+                ),
+              ],
+            ),
+            right: i.transfer == null
+                ? null
+                : FilledButton.icon(
+                    onPressed: () => showModalBottomSheet<void>(
+                      context: context,
+                      isScrollControlled: true,
+                      builder: (_) => SafeArea(
+                        child: SingleChildScrollView(
+                          child: TransferCard(t: i.transfer!, today: today),
+                        ),
                       ),
                     ),
+                    icon: const Icon(Icons.payments),
+                    label: const Text('Zapłać'),
                   ),
-                  icon: const Icon(Icons.payments),
-                  label: const Text('Zapłać'),
-                ),
-            ],
           ),
         ],
         if (i.diff)

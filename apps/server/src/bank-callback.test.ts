@@ -112,3 +112,9 @@ test("a Revolut login comes back to /bank/callback on its own waiting mark: the 
   expect(codes).toEqual(["c1", "c2"]);
   rmSync(dir, { recursive: true, force: true });
 });
+
+test("each page names the language of its words", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "bankcb-")), app = new Hono();
+  bankCallback(app, dir, () => 1000);
+  expect(await (await app.request("/bank/callback?state=x")).text()).toContain('<html lang="pl">');
+});

@@ -4,6 +4,7 @@
 import 'dart:async';
 
 import 'package:design_system/design_system.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ksiegowosc_app/official.dart';
@@ -134,6 +135,7 @@ void main() {
     await t.pumpAndSettle();
     expect(clip, ceidg.url);
     expect(find.text('Skopiowano: ${ceidg.url}'), findsOne);
+    await expectWcagAaa(t);
   });
 
   testWidgets('a transfer: its account page and its payment page', (t) async {
@@ -176,6 +178,7 @@ void main() {
       await t.tap(find.text('Otwórz'));
       await t.pumpAndSettle();
       expect(opened.last, want.url);
+      await expectWcagAaa(t);
       await t.tap(find.text('Zamknij'));
       await t.pumpAndSettle();
     }
@@ -185,6 +188,7 @@ void main() {
       find.byWidgetPredicate((w) => w is HowChips && w.how == eZus.how),
       findsOneWidget,
     );
+    await expectWcagAaa(t);
     await t.tap(find.text('Zamknij'));
     await t.pumpAndSettle();
     await t.tap(find.text('Wpłata').last);
@@ -193,6 +197,7 @@ void main() {
       find.byWidgetPredicate((w) => w is HowChips && w.how == eUrzad.how),
       findsOneWidget,
     );
+    await expectWcagAaa(t);
   });
 
   testWidgets('after a send: Sprawdź w KSeF opens the invoice in KSeF', (
@@ -232,12 +237,14 @@ void main() {
     await t.tap(find.text('KSeF'));
     await t.pumpAndSettle();
     expect(opened, [link]);
+    await expectWcagAaa(t);
     await t.tap(find.text('OK'));
     await t.pumpAndSettle();
     await t.tap(find.text('bez linku'));
     await t.pumpAndSettle();
     expect(find.text('KSeF'), findsNothing);
     expect(find.text('błąd'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 }
 
@@ -355,16 +362,29 @@ void checksMain() {
     t,
   ) async {
     final c = Completer<List<CheckLine>>();
-    await t.pumpWidget(MaterialApp(home: Scaffold(body: ChecksCard(c.future))));
+    await t.pumpWidget(
+      MaterialApp(
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
+        home: Scaffold(body: ChecksCard(c.future)),
+      ),
+    );
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
     c.complete(const [CheckLine('źle', CheckState.warn)]);
     await t.pumpAndSettle();
     expect(find.text('źle'), findsOneWidget);
     expect(find.byIcon(Icons.warning_amber), findsOneWidget);
     final bad = Completer<List<CheckLine>>();
-    await t.pumpWidget(MaterialApp(home: OfficialScreen(checks: bad.future)));
+    await t.pumpWidget(
+      MaterialApp(
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
+        home: OfficialScreen(checks: bad.future),
+      ),
+    );
     bad.completeError('offline');
     await t.pumpAndSettle();
     expect(find.text('Błąd: offline'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 }

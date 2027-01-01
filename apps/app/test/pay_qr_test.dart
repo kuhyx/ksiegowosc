@@ -1,6 +1,7 @@
 // The ZUS transfer's QR code: drawn on the PC's wide screen only; a tax
 // transfer says why it has none.
 import 'package:design_system/design_system.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ksiegowosc_app/screens.dart';
 import 'package:ksiegowosc_app/ui/pay_screen.dart';
@@ -54,12 +55,14 @@ void main() {
             as QrPainter;
     expect(p.shouldRepaint(const QrPainter(['1'])), isTrue);
     expect(p.shouldRepaint(p), isFalse);
+    await expectWcagAaa(t);
   });
 
   testWidgets('the phone: no code', (t) async {
     await card(t, zus, 400);
     expect(find.byKey(const ValueKey('qr')), findsNothing);
     expect(find.textContaining('Zeskanuj'), findsNothing);
+    await expectWcagAaa(t);
   });
 
   testWidgets('tax on the PC: no code, and why', (t) async {
@@ -67,6 +70,7 @@ void main() {
     expect(find.byKey(const ValueKey('qr')), findsNothing);
     expect(find.text('Podatkowy'), findsOneWidget);
     expect(find.text('Przepisz'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('ZUS with no code from the server: nothing more', (t) async {
@@ -81,6 +85,7 @@ void main() {
     await card(t, bare, 1000);
     expect(find.byKey(const ValueKey('qr')), findsNothing);
     expect(find.text('Przepisz'), findsNothing);
+    await expectWcagAaa(t);
   });
 
   test('qr comes from the JSON', () {

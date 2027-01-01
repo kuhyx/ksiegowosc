@@ -3,6 +3,7 @@
 // tabs loading again once the PC is back.
 import 'dart:convert';
 
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart' hide fail;
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -105,6 +106,7 @@ void main() {
     await t.pumpAndSettle();
     expect(appPage('Kolejka'), findsOneWidget);
     expect(find.text('a.pdf'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('the bar on the PC page: no outbox, nothing waits', (t) async {
@@ -118,6 +120,7 @@ void main() {
     api.offline.value = const Offline(network: false);
     await t.pumpAndSettle();
     expect(find.text('Offline'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('Czeka na komputer: send now, remove, an invoice by hand', (
@@ -162,11 +165,13 @@ void main() {
     await settle(t);
     expect(find.text('Próba'), findsOneWidget);
     expect(find.text('Faktura: Usługa · 13.12.2026'), findsOneWidget);
+    await expectWcagAaa(t);
     await t.tap(find.text('Anuluj'));
     await t.pumpAndSettle();
     expect(find.text('Faktura: Usługa'), findsOneWidget);
     await t.tap(find.text('Wyślij'));
     await settle(t);
+    await expectWcagAaa(t);
     await t.tap(find.text('Próbuj'));
     await t.pumpAndSettle();
     expect(find.text('Próba: F/1 · KSeF K1'), findsOneWidget);
@@ -190,9 +195,11 @@ void main() {
     await t.tap(find.text('Wyślij'));
     await settle(t);
     expect(find.text('Nieodwracalne'), findsOneWidget);
+    await expectWcagAaa(t);
     await t.tap(find.widgetWithText(FilledButton, 'Wyślij'));
     await t.pumpAndSettle();
     expect(find.textContaining('Wysłano: F/2'), findsOne);
+    await expectWcagAaa(t);
   });
 
   testWidgets('Zapytaj: a question waits; its answer comes by itself', (
@@ -218,6 +225,7 @@ void main() {
     expect(find.textContaining('get_provision art. 1'), findsOneWidget);
     expect(find.text('Czeka…'), findsNothing);
     expect(await p.box.items(), isEmpty);
+    await expectWcagAaa(t);
   });
 
   testWidgets("home: the bar, a minute's retry, the tabs again when back", (
@@ -256,6 +264,8 @@ void main() {
     t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await t.pumpAndSettle();
     expect(p.seen, isNot(contains('/api/health')));
+    await toastGone(t);
+    await expectWcagAaa(t);
   });
 
   testWidgets('home: no PC at start, no word on the backup', (t) async {
@@ -275,5 +285,6 @@ void main() {
       HomeScreen(api: p.api, onSignedOut: () {}, packs: OnePackStore()),
     );
     expect(find.textContaining('Nieskopiowano: '), findsOne);
+    await expectWcagAaa(t);
   });
 }

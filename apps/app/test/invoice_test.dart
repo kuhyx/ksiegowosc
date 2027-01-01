@@ -1,6 +1,7 @@
 // "Nowa faktura" and "Wystaw podobną": the form taken over from a past
 // sale, the sums, the dates; one sale's page; and the parsers under them.
 import 'package:design_system/design_system.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ksiegowosc_app/books.dart';
 import 'package:ksiegowosc_app/ui/docs_screen.dart';
@@ -122,6 +123,7 @@ void main() {
       find.widgetWithText(FilledButton, 'Wyślij'),
     );
     expect(send.onPressed, isNull);
+    await expectWcagAaa(t);
   });
 
   testWidgets('a new one: the newest client, an odd VAT and no unit', (
@@ -146,6 +148,7 @@ void main() {
     );
     expect(find.text('Brutto 0,00 zł'), findsOneWidget);
     expect(find.textContaining('· PLN'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets("one sale's page, and Wystaw podobną from it", (t) async {
@@ -174,6 +177,7 @@ void main() {
     await show(t, InvoiceScreen(doc: sale(), onSimilar: () {}));
     expect(find.text('Termin: —'), findsOneWidget);
     expect(find.text('GB'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('the list: a sale with its copy offers Wystaw podobną', (
@@ -196,5 +200,6 @@ void main() {
       find.widgetWithText(TextField, 'Consulting services'),
       findsOneWidget,
     );
+    await expectWcagAaa(t);
   });
 }

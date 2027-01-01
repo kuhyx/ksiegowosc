@@ -86,7 +86,7 @@ class _PlanTimelineState extends State<PlanTimeline> {
 
   static String _id(FirmStep s) => '${s.title}\n${s.when}';
 
-  static const _row = 30.0;
+  static const _row = 44.0;
   static const _axis = 18.0;
 
   DateTime get _today =>
@@ -245,14 +245,14 @@ class _PlanTimelineState extends State<PlanTimeline> {
               Positioned(
                 left: x0,
                 width: math.max(x1 - x0, 6),
-                top: 18,
+                top: 28,
                 height: 9,
                 child: CustomPaint(painter: _Bar(color, open: end == null)),
               ),
               Positioned(
                 left: left,
                 width: w - left,
-                top: 1,
+                top: 6,
                 child: Text(
                   text,
                   maxLines: 1,

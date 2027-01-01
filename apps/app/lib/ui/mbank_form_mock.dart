@@ -180,11 +180,12 @@ class MbankFormMock extends StatelessWidget {
                 Icon(Icons.close, size: 18),
                 SizedBox(width: 8),
                 Icon(Icons.lock, size: 14),
-                Text(
-                  'form.mbank.pl',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                Expanded(
+                  child: Text(
+                    'form.mbank.pl',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
-                Spacer(),
                 Icon(Icons.arrow_back, size: 18),
                 SizedBox(width: 10),
                 Icon(Icons.refresh, size: 18),

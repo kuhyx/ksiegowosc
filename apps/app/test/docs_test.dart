@@ -1,6 +1,7 @@
 // The invoice list: months as groups, the payment mark,
 // search, the chips and the sort; and the helpers under it.
 import 'package:design_system/design_system.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ksiegowosc_app/books.dart';
 import 'package:ksiegowosc_app/ui/docs_screen.dart';
@@ -102,6 +103,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('2026-11-03 · ✗ KSeF · nieopłacona'), findsOneWidget);
     expect(find.text('netto 2\u00a0000,00 zł'), findsOneWidget);
+    await expectWcagAaa(t);
     await t.tapAt(const Offset(10, 10));
     await t.pumpAndSettle();
 
@@ -111,6 +113,7 @@ void main() {
     // No such party: the closest invoice stays on the screen.
     expect(find.text('0 dokumentów'), findsNothing);
     expect(find.textContaining('/2026'), findsWidgets);
+    await expectWcagAaa(t);
   });
 
   testWidgets('sales: "Nowa faktura" opens the form for the newest client', (
@@ -124,6 +127,7 @@ void main() {
       find.widgetWithText(TextField, 'Example Client Ltd'),
       findsOneWidget,
     );
+    await expectWcagAaa(t);
   });
 
   testWidgets('costs: no paid chip, no marks', (t) async {
@@ -134,6 +138,7 @@ void main() {
     expect(find.text('Nieopłacone'), findsNothing);
     expect(find.text('KSeF'), findsOneWidget);
     expect(find.text('ZAPŁACONO'), findsNothing);
+    await expectWcagAaa(t);
   });
 
   testWidgets('a gain with its plus, bars at zero', (t) async {
@@ -162,5 +167,6 @@ void main() {
     expect(find.textContaining('+ 1 500,00'), findsOneWidget);
     expect(find.textContaining('-1 500,00'), findsOneWidget);
     expect(find.text('sty'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 }

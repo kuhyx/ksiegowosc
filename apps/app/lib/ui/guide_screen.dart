@@ -125,7 +125,7 @@ class _GuideScreenState extends State<GuideScreen> {
       for (final l in p.lines)
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-          child: SelectableText(l),
+          child: SelectionArea(child: Text(l)),
         ),
       Wrap(
         spacing: AppSpacing.xs,

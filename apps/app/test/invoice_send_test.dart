@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:design_system/design_system.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -172,8 +173,10 @@ void main() {
       'vat': 'np',
     });
     expect(find.text('Próba: 1/12/2026 · KSeF K-1'), findsOneWidget);
+    await expectWcagAaa(t);
     await t.tap(find.text('OK'));
     await t.pumpAndSettle();
+    await expectWcagAaa(t);
   });
 
   testWidgets('the real KSeF: the warning, a real send with no PDF', (t) async {
@@ -183,6 +186,7 @@ void main() {
     await send(t, 'Wyślij');
     expect(find.textContaining('Wysłano: 1/12/2026'), findsOneWidget);
     expect(find.textContaining('Brak: PDF'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('unknown state: asks as for the real one; errors shown', (
@@ -200,6 +204,7 @@ void main() {
     await send(t, 'Wyślij');
     expect(find.textContaining('Niewysłane:'), findsOneWidget);
     expect(find.textContaining('KSeF odrzucił.'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('keys off while a field is wrong or there is no past sale', (
@@ -226,10 +231,13 @@ void main() {
     await t.pumpWidget(const SizedBox());
     await t.pumpWidget(
       MaterialApp(
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
         home: InvoiceDraftScreen(api: api(), today: '2026-12-10'),
       ),
     );
     await t.pumpAndSettle();
     expect(key().onPressed, isNull);
+    await expectWcagAaa(t);
   });
 }

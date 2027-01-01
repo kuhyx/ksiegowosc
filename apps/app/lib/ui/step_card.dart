@@ -107,7 +107,7 @@ class StepCard extends StatelessWidget {
           for (final l in step.lines)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-              child: SelectableText(l),
+              child: SelectionArea(child: Text(l)),
             ),
           if (step.transfer case final t?) pay(t),
           if (a?.mail case final m?) MailPreview(m),
@@ -187,12 +187,12 @@ class MailPreview extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SelectableText('Do: ${mail.to}', style: head),
-          SelectableText('Temat: ${mail.subject}', style: head),
+          SelectionArea(child: Text('Do: ${mail.to}', style: head)),
+          SelectionArea(child: Text('Temat: ${mail.subject}', style: head)),
           if (mail.name case final n?)
-            SelectableText('Załącznik: $n', style: head),
+            SelectionArea(child: Text('Załącznik: $n', style: head)),
           const Divider(),
-          SelectableText(mail.text),
+          SelectionArea(child: Text(mail.text)),
         ],
       ),
     );

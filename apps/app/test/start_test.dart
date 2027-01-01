@@ -2,6 +2,7 @@
 // month's taxes and ZUS (paid, to pay by a day, Zapłać), the latest
 // invoices with Wystaw podobną, and Statystyki behind a key.
 import 'package:design_system/design_system.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ksiegowosc_app/api.dart';
@@ -65,6 +66,7 @@ void main() {
     expect(find.text('Listopad: wstępnie'), findsOneWidget);
     expect(find.text('Zapłać'), findsNothing);
     expect(find.text('Faktury'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('booked: Zapłać shows the transfer; a sum not known yet', (
@@ -77,6 +79,7 @@ void main() {
     await t.tap(find.text('Zapłać'));
     await t.pumpAndSettle();
     expect(find.text('/TI/N1/OKR/26M11/SFP/PIT5/'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 
   testWidgets('no taxes: an error; no balance: brak danych', (t) async {
@@ -87,6 +90,7 @@ void main() {
       expect(find.text('Niepołączone'), findsOneWidget);
       expect(find.textContaining('ksiegowosc bank link'), findsOneWidget);
     }
+    await expectWcagAaa(t);
   });
 
   testWidgets('Dodaj koszt sends a file; backing out sends nothing', (t) async {
@@ -108,6 +112,7 @@ void main() {
       ),
     );
     expect(key.onPressed, isNull);
+    await expectWcagAaa(t);
   });
 
   testWidgets('Wystaw fakturę; an invoice, then Wystaw podobną', (t) async {
@@ -158,5 +163,6 @@ void main() {
     await t.tap(find.text('Statystyki'));
     await t.pumpAndSettle();
     expect(find.text('Przychody (4)'), findsOneWidget);
+    await expectWcagAaa(t);
   });
 }

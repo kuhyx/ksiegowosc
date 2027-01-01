@@ -29,8 +29,8 @@ class OfflineBar extends StatelessWidget {
             leading: Icon(
               off == null ? Icons.outbox : Icons.cloud_off,
               color: off == null
-                  ? AppPillTone.info.color
-                  : AppPillTone.danger.color,
+                  ? context.statusColors.info
+                  : context.statusColors.danger,
             ),
             title: Text(off?.line ?? 'Połączono'),
             trailing: Row(

@@ -183,7 +183,7 @@ class _AskScreenState extends State<AskScreen> {
                         child: AppCard(
                           margin: const EdgeInsets.all(AppSpacing.xs),
                           padding: const EdgeInsets.all(AppSpacing.sm),
-                          child: SelectableText(turn.q),
+                          child: SelectionArea(child: Text(turn.q)),
                         ),
                       ),
                       AppCard(
@@ -191,7 +191,7 @@ class _AskScreenState extends State<AskScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            SelectableText(turn.a),
+                            SelectionArea(child: Text(turn.a)),
                             if (turn.by != AnsweredBy.desktop) ...[
                               AnsweredByLabel(turn.by, languageCode: 'pl'),
                               Text(turn.note, style: t.bodySmall),
@@ -215,7 +215,7 @@ class _AskScreenState extends State<AskScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              SelectableText(w.title),
+                              SelectionArea(child: Text(w.title)),
                               const HowChips([(Icons.computer, 'Czeka…')]),
                             ],
                           ),

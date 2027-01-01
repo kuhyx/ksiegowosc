@@ -418,7 +418,7 @@ class _StepsScreenState extends State<StepsScreen> with WidgetsBindingObserver {
                         child: ListTile(
                           leading: Icon(
                             Icons.warning_amber,
-                            color: AppPillTone.warning.color,
+                            color: context.statusColors.warning,
                           ),
                           title: Text(pl(w)),
                         ),
