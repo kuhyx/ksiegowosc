@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { checkKsefUpo, sendOneInvoice } from "./ksef-gate";
-import { KSEF_APP_LIVE, KSEF_LIVE_API, KSEF_QR_LIVE, KsefClient, assertKsefLiveHost, keyEnd, keyWarning, liveClient, liveKsef, liveSales, readToken, testToken, tokenFacts, tokenLogin } from "./ksef-live";
+import { KSEF_APP_LIVE, KSEF_LIVE_API, KSEF_QR_LIVE, KsefClient, assertKsefLiveHost, keyEnd, keyWarning, liveClient, liveCosts, liveKsef, liveSales, readToken, testToken, tokenFacts, tokenLogin } from "./ksef-live";
 import { fakeNip, selfSignedCert } from "./ksef-xades";
 
 // Built from parts, so the host scan in ksef-gate.test.ts does not trip on this file.
@@ -46,7 +46,7 @@ test("a live UPO must carry no test mark; a test one must", () => {
 });
 
 /** A fake KSeF for the token calls: it unlocks the token with the MF key and checks it. */
-function fakeKsef(host: string, nip: string, opts: { tokenState?: string[]; loginCode?: number } = {}) {
+function fakeKsef(host: string, nip: string, opts: { tokenState?: string[]; loginCode?: number; subject?: string } = {}) {
   const mf = selfSignedCert(fakeNip()), seen: string[] = [], states = [...(opts.tokenState ?? ["Pending", "Active"])];
   const ok = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status });
   const fetchFn = async (url: string, init?: RequestInit) => {
@@ -73,7 +73,7 @@ function fakeKsef(host: string, nip: string, opts: { tokenState?: string[]; logi
     }
     if (p.startsWith("tokens/rev2/")) return ok({ status: { code: states.shift() ?? "Failed" } });
     if (p === "invoices/query/metadata") {
-      expect([JSON.parse(String(init!.body)).subjectType, init!.headers]).toMatchObject(["Subject1", { Authorization: "Bearer access-jwt" }]);
+      expect([JSON.parse(String(init!.body)).subjectType, init!.headers]).toMatchObject([opts.subject ?? "Subject1", { Authorization: "Bearer access-jwt" }]);
       return ok({ hasMore: false, isTruncated: false, invoices: [{ ksefNumber: "K-1", invoiceNumber: "1/11/2026" }] });
     }
     return ok("nope", 404);
@@ -113,6 +113,13 @@ test("liveSales: on the real host, a token login and our sales list; no switch n
   const list = await liveSales(nip, "ref|tok", "2026-09-04T00:00:00Z", "2026-12-03T00:00:00Z", fetchFn, { everyMs: 1 });
   expect(list.map((m) => m.invoiceNumber)).toEqual(["1/11/2026"]);
   expect(seen.at(-1)).toBe("POST invoices/query/metadata");
+  expect(seen.filter((s) => /sessions|invoices\/ksef/.test(s))).toEqual([]);
+});
+
+test("liveCosts: the same read for the invoices we are the buyer of", async () => {
+  const nip = fakeNip(), { fetchFn, seen } = fakeKsef(`api.${DOMAIN}`, nip, { subject: "Subject2" });
+  const list = await liveCosts(nip, "ref|tok", "2026-09-04T00:00:00Z", "2026-12-03T00:00:00Z", fetchFn, { everyMs: 1 });
+  expect(list).toHaveLength(1);
   expect(seen.filter((s) => /sessions|invoices\/ksef/.test(s))).toEqual([]);
 });
 

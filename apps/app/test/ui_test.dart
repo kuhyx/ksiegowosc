@@ -311,4 +311,14 @@ void main() {
     ]);
     expect(find.text('Nie.'), findsOneWidget);
   });
+
+  testWidgets('the agent: "Kontrola" writes the question for you', (t) async {
+    await show(
+      t,
+      AskScreen(api: fakeApi((_) async => ok({})), onSignedOut: () {}),
+    );
+    await t.tap(find.text('Kontrola'));
+    await t.pump();
+    expect(find.widgetWithText(TextField, 'sprawdź mnie'), findsOneWidget);
+  });
 }

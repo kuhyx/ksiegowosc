@@ -1,11 +1,11 @@
 import { expect, test } from "bun:test";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gr } from "@ksiegowosc/domain";
 import { buildFa3, type Fa3Invoice } from "@ksiegowosc/xml";
 import { invoiceQrLink, qrLabel } from "@ksiegowosc/xml/ksef-qr";
-import { invoiceHtml, plMoney, qrSvg, renderPdf } from "./pdf";
+import { invoiceHtml, plMoney, printers, qrSvg, renderPdf } from "./pdf";
 
 const inv: Fa3Invoice = {
   generatedAt: "2026-12-31T10:00:00Z", systemInfo: "ksiegowosc",
@@ -38,7 +38,7 @@ test("the HTML lists each note and says when a paid invoice was paid", () => {
   expect(p.match(/Notes:/g)!.length).toBe(1);
 });
 
-const haveTools = !!Bun.which("qrencode") && !!(Bun.which("chromium") ?? Bun.which("google-chrome")) && !!Bun.which("pdftotext");
+const haveTools = !!Bun.which("qrencode") && printers().length > 0 && !!Bun.which("pdftotext");
 
 test.skipIf(!haveTools)("the PDF holds the invoice facts, the QR code and its label", () => {
   const link = invoiceQrLink(inv.seller.nip, inv.issueDate, buildFa3(inv));
@@ -64,3 +64,22 @@ test.skipIf(!haveTools)("the PDF holds the invoice facts, the QR code and its la
     rmSync(dir, { recursive: true, force: true });
   }
 }, 30000);
+
+test("a browser that does not start hands the PDF to the next one", () => {
+  const dir = mkdtempSync(join(tmpdir(), "pdf-test-"));
+  try {
+    const script = (name: string, body: string) => {
+      writeFileSync(join(dir, name), `#!/bin/sh\n${body}\n`, { mode: 0o755 });
+      return join(dir, name);
+    };
+    const broken = script("broken", "echo 'no library' >&2; exit 127");
+    const works = script("works", 'for a; do case $a in --print-to-pdf=*) echo pdf >"${a#*=}";; esac; done');
+    const out = join(dir, "f.pdf");
+    renderPdf("<p>", out, [broken, works]);
+    expect(existsSync(out)).toBe(true);
+    expect(() => renderPdf("<p>", out, [broken])).toThrow("broken failed (exit 127): no library");
+    expect(() => renderPdf("<p>", out, [])).toThrow("chromium is missing");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

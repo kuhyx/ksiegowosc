@@ -151,9 +151,11 @@ test("an own firm: invoices and costs in, out again", () => {
 
 test("a firm that started this month has no closed month yet, and every screen still loads", async () => {
   books.empty({ ...books.firm(), start: today }, today);
-  for (const p of ["/api/due", "/api/pay", "/api/files", "/api/taxes", "/api/books"]) {
+  // 62 days: from the first of a month its ZUS is due on the 20th of the next, past the usual 45.
+  const pay = "/api/pay?days=62";
+  for (const p of ["/api/due", pay, "/api/files", "/api/taxes", "/api/books"]) {
     const r = await call("GET", p);
-    expect([p, r.status, r.status === 200 ? "" : r.body]).toEqual(p === "/api/pay" ? [p, 409, expect.stringContaining("Brak: NRS")] : [p, 200, ""]);
+    expect([p, r.status, r.status === 200 ? "" : r.body]).toEqual(p === pay ? [p, 409, expect.stringContaining("Brak: NRS")] : [p, 200, ""]);
   }
 });
 

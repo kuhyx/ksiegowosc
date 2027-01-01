@@ -23,8 +23,11 @@ export type Resident = {
 export const hasHelium = (n: any): boolean =>
   /^helium/i.test(n?.window_properties?.class ?? "") || [...(n?.nodes ?? []), ...(n?.floating_nodes ?? [])].some(hasHelium);
 
-export function resident(home: string): Resident {
-  const unit = (verb: string) => Bun.spawnSync(["systemctl", "--user", verb, "helium-resident"]);
+type Run = (cmd: string[]) => { stdout: Buffer };
+
+/** `run` runs a command of the PC; the tests give their own, so that none of them ends your browser. */
+export function resident(home: string, run: Run = Bun.spawnSync as Run): Resident {
+  const unit = (verb: string) => run(["systemctl", "--user", verb, "helium-resident"]);
   // The pid of the Helium that holds the profile. Its link (to <host>-<pid>) can outlive it, so /proc has the last word.
   const holder = () => {
     try {
@@ -37,7 +40,7 @@ export function resident(home: string): Resident {
     idle: () => {
       try {
         const fds = `/proc/${holder() || "none"}/fd`;
-        const tree = JSON.parse(Bun.spawnSync(["i3-msg", "-t", "get_tree"]).stdout.toString());
+        const tree = JSON.parse(run(["i3-msg", "-t", "get_tree"]).stdout.toString());
         const loads = readdirSync(fds).some((f) => { try { return readlinkSync(join(fds, f)).endsWith(".crdownload"); } catch { return false; } });
         return !loads && !hasHelium(tree);
       } catch { return false; } // i3 does not answer, or Helium just ended: not known, so hands off
@@ -45,7 +48,7 @@ export function resident(home: string): Resident {
     away: () => {
       unit("stop"); // first, or it starts Helium again at once
       const pid = holder();
-      if (pid) Bun.spawnSync(["kill", "-TERM", pid]), wait(() => holder() !== pid);
+      if (pid) run(["kill", "-TERM", pid]), wait(() => holder() !== pid);
     },
     back: () => { wait(() => !!holder()), unit("start"); },
   };

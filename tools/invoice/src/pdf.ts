@@ -77,16 +77,24 @@ ${inv.reverseCharge && !inv.notes.some((n) => /reverse charge/i.test(n.value)) ?
 </body></html>`;
 }
 
+/** The installed browsers that can print; the first that works does it (an update of the PC can break one). */
+export const printers = (): string[] =>
+  ["chromium", "google-chrome", "helium-browser"].map((b) => Bun.which(b)).filter((b) => b !== null);
+
 /** Prints the HTML to a PDF with headless Chromium. */
-export function renderPdf(html: string, out: string): void {
-  const c = Bun.which("chromium") ?? Bun.which("google-chrome");
-  if (!c) throw new Error("chromium is missing: it prints the invoice PDF");
+export function renderPdf(html: string, out: string, browsers = printers()): void {
+  if (!browsers.length) throw new Error("chromium is missing: it prints the invoice PDF");
   const dir = mkdtempSync(join(tmpdir(), "invoice-"));
   try {
     writeFileSync(join(dir, "f.html"), html);
-    const p = Bun.spawnSync([c, "--headless", "--disable-gpu", "--no-sandbox", `--user-data-dir=${join(dir, "profile")}`,
-      "--no-pdf-header-footer", `--print-to-pdf=${out}`, `file://${join(dir, "f.html")}`]);
-    if (p.exitCode !== 0) throw new Error(`chromium failed: ${p.stderr.toString().slice(0, 500)}`);
+    const failed: string[] = [];
+    for (const c of browsers) {
+      const p = Bun.spawnSync([c, "--headless", "--disable-gpu", "--no-sandbox", `--user-data-dir=${join(dir, "profile")}`,
+        "--no-pdf-header-footer", `--print-to-pdf=${out}`, `file://${join(dir, "f.html")}`]);
+      if (p.exitCode === 0) return;
+      failed.push(`${c} failed (exit ${p.exitCode}): ${p.stderr.toString().slice(0, 500)}`);
+    }
+    throw new Error(failed.join("\n"));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

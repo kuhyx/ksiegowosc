@@ -105,7 +105,7 @@ class _StartScreenState extends State<StartScreen> {
           ),
         ),
         // The web has no back of its own: AppPage's button lies down here.
-        if (kIsWeb) SizedBox(height: AppPage.room.bottom),
+        SizedBox(height: kIsWeb ? AppPage.room.bottom : 0),
       ],
     ),
   );

@@ -2,7 +2,8 @@ import { test, expect } from "bun:test";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
-import { INPUTS, bunExec, dartSources, findChrome, gaps, ktSources, noDartLines, parseJacoco, parseKcov, parseLcov, passes, realDeps, run, shSources, tsSources, type Exec } from "./coverage-gate";
+import { INPUTS, browserStarts, bunExec, findChrome, passes, realDeps, run, type Exec } from "./coverage-gate";
+import { dartSources, gaps, ktSources, noDartLines, parseJacoco, parseKcov, parseLcov, shSources, tsSources } from "./coverage-reports";
 
 const lcov = (sf: string, lf: number, lh: number, fnf?: number, fnh?: number) =>
   [`TN:`, `SF:${sf}`, ...(fnf === undefined ? [] : [`FNF:${fnf}`, `FNH:${fnh}`]), `DA:1,1`, `LF:${lf}`, `LH:${lh}`, "end_of_record"].join("\n");
@@ -96,7 +97,7 @@ test("run: all at 100% is exit 0; --no-flutter, --no-shell and --no-kotlin skip 
     "coverage gate: Shell: every file at 100% (0 s)", "coverage gate: Kotlin: every file at 100% (0 s)"]);
   expect(f.calls).toContain("./gradlew :app:createDebugUnitTestCoverageReport -x :app:compileFlutterBuildDebug -q @/root/apps/app/android");
   expect(f.calls.some((c) => c.startsWith("flutter test --coverage @/root/apps/app"))).toBe(true);
-  expect(f.calls).toContain("env CHROME_EXECUTABLE=/c flutter test --platform chrome test/web @/root/apps/app");
+  expect(f.calls).toContain("env -u DISPLAY CHROME_EXECUTABLE=/c flutter test --platform chrome test/web @/root/apps/app");
   expect(f.calls.some((c) => /^kcov --include-path=\/root --exclude-path=\/root\/tests \S+ bats tests\/shell @\/root$/.test(c))).toBe(true);
   const g = fake({});
   expect(await run(["--no-flutter", "--no-shell", "--no-kotlin"], g.deps)).toBe(0);
@@ -141,6 +142,16 @@ test("run: a failure that names no test shows the end of its output", async () =
   expect(f.log[0]).toEndWith("line 30");
 });
 
+test("bunExec asks a busy build queue (exit 75) again", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "gate-queue-"));
+  try {
+    const cmd = ["sh", "-c", "echo x >>n; [ $(wc -l <n) -ge 3 ] || exit 75; echo ran"];
+    expect(await bunExec(cmd, dir)).toEqual({ code: 0, out: "ran\n" });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 test("bunExec runs a process; realDeps points at the repo", async () => {
   expect(await bunExec(["sh", "-c", "echo out; echo err >&2; exit 3"], "/")).toEqual({ code: 3, out: "out\nerr\n" });
   const d = realDeps();
@@ -150,7 +161,11 @@ test("bunExec runs a process; realDeps points at the repo", async () => {
   expect(realDeps().chrome.length).toBeGreaterThan(0);
 });
 
-test("findChrome: CHROME_EXECUTABLE, else the first binary there, else google-chrome", () => {
+test("browserStarts: no for a missing browser and for one that exits with an error", () => {
+  expect(["/no/browser", "/bin/false", "/bin/true"].map(browserStarts)).toEqual([false, false, true]);
+});
+
+test("findChrome: CHROME_EXECUTABLE, else the first binary that starts, else google-chrome", () => {
   expect(findChrome({ CHROME_EXECUTABLE: "/my/chrome" }, () => true)).toBe("/my/chrome");
   expect(findChrome({}, (p) => p === "/usr/bin/chromium")).toBe("/usr/bin/chromium");
   expect(findChrome({}, () => false)).toBe("google-chrome");

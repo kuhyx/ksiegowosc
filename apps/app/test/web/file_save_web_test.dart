@@ -35,7 +35,7 @@ void main() {
     );
     expect(
       await s.save(f, (p) async => fail('the browser fetches it')),
-      'Pobrano: 2026-10_upo.pdf (folder Pobrane)',
+      'Pobrane: 2026-10_upo.pdf',
     );
     expect(clicked, ['2026-10_upo.pdf /api/files/upo/2026-10%2Fupo.pdf']);
     expect(web.document.querySelectorAll('a').length, 0);

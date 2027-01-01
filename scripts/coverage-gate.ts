@@ -10,103 +10,25 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, relative, isAbsolute, resolve } from "node:path";
+import { join, resolve } from "node:path";
+import {
+  WEB_ONLY, dartSources, gaps, ktSources, noDartLines, parseJacoco, parseKcov, parseLcov, shSources, tsSources, type Gap,
+} from "./coverage-reports";
 
-export interface FileCov { lf: number; lh: number; fnf: number; fnh: number }
-export interface Gap { file: string; why: string }
 export type Exec = (cmd: string[], cwd: string) => Promise<{ code: number; out: string }>;
 
-/** Reads an lcov report into per-file sums, keyed by the path relative to root. */
-export function parseLcov(text: string, root: string): Map<string, FileCov> {
-  const cov = new Map<string, FileCov>();
-  let cur: FileCov | undefined;
-  for (const raw of text.split("\n")) {
-    const line = raw.trim();
-    const [key, val = ""] = line.split(/:(.*)/s);
-    if (key === "SF") {
-      cur = { lf: 0, lh: 0, fnf: 0, fnh: 0 };
-      cov.set(isAbsolute(val) ? relative(root, val) : val, cur);
-    } else if (cur && (key === "LF" || key === "LH" || key === "FNF" || key === "FNH")) {
-      cur[key.toLowerCase() as keyof FileCov] = Number(val);
-    }
-  }
-  return cov;
-}
-
-/** The files short of 100%: lines always, functions when withFuncs (lcov from flutter has no function counts). */
-export function gaps(files: string[], cov: Map<string, FileCov>, withFuncs: boolean): Gap[] {
-  const out: Gap[] = [];
-  for (const file of files) {
-    const c = cov.get(file);
-    if (!c) out.push({ file, why: "no test loads it (0%)" });
-    else if (c.lh < c.lf || (withFuncs && c.fnh < c.fnf)) {
-      const funcs = withFuncs ? `, functions ${c.fnh}/${c.fnf}` : "";
-      out.push({ file, why: `lines ${c.lh}/${c.lf}${funcs}` });
-    }
-  }
-  return out;
-}
-
-/** The tracked sources the gate holds to 100%. */
-export function tsSources(lsFiles: string): string[] {
-  return lsFiles.split("\n").filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts") && !f.endsWith(".d.ts"));
-}
-/** Dart files only a browser can compile (dart:js_interop): tested in Chrome (apps/app/test/web), which gives no coverage. */
-export const WEB_ONLY = ["lib/passkey_web.dart", "lib/file_save_web.dart", "lib/site/client_web.dart"];
-
-export function dartSources(lsFiles: string): string[] {
-  return lsFiles.split("\n").filter((f) => f.startsWith("lib/") && f.endsWith(".dart"));
-}
-
-/** Whether a Dart file has no line that can run: only comments, directives and const strings. The VM never lists such a file. */
-export function noDartLines(source: string): boolean {
-  return source
-    .replace(/^const \w+ =\s*r?(?:'''[^]*?'''|'[^'\n]*');$/gm, "")
-    .replace(/^\s*\/\/.*$/gm, "")
-    .replace(/^(?:library|import|export|part)\b[^;]*;$/gm, "")
-    .trim() === "";
-}
-
-/** The tracked shell scripts: *.sh, the git hooks and the `ksiegowosc` command. */
-export function shSources(lsFiles: string): string[] {
-  return lsFiles.split("\n").filter((f) => f.endsWith(".sh") || f.startsWith(".githooks/") || f === "ksiegowosc");
-}
-
-/** Reads kcov's coverage.json into per-file line sums, keyed by the path relative to root (kcov counts no functions). */
-export function parseKcov(json: string, root: string): Map<string, FileCov> {
-  const cov = new Map<string, FileCov>();
-  const files = (JSON.parse(json) as { files: Array<{ file: string; covered_lines: string; total_lines: string }> }).files;
-  for (const f of files) cov.set(relative(root, f.file), { lf: Number(f.total_lines), lh: Number(f.covered_lines), fnf: 0, fnh: 0 });
-  return cov;
-}
-
-/** The tracked Kotlin sources of the Android app (paths relative to apps/app/android). */
-export function ktSources(lsFiles: string): string[] {
-  return lsFiles.split("\n").filter((f) => f.startsWith("app/src/main/kotlin/") && f.endsWith(".kt"));
-}
-
-/** Reads JaCoCo's XML report into per-file line and method sums, keyed as app/src/main/kotlin/<package>/<file>. */
-export function parseJacoco(xml: string): Map<string, FileCov> {
-  const cov = new Map<string, FileCov>();
-  for (const [, pkg, body] of xml.matchAll(/<package name="([^"]*)">(.*?)<\/package>/gs)) {
-    for (const [, name, inner] of body!.matchAll(/<sourcefile name="([^"]*)">(.*?)<\/sourcefile>/gs)) {
-      const count = (type: string) => {
-        const m = inner!.match(new RegExp(`<counter type="${type}" missed="(\\d+)" covered="(\\d+)"/>`));
-        return m ? [Number(m[1]) + Number(m[2]), Number(m[2])] : [0, 0];
-      };
-      const [lf, lh] = count("LINE");
-      const [fnf, fnh] = count("METHOD");
-      cov.set(`app/src/main/kotlin/${pkg}/${name}`, { lf: lf!, lh: lh!, fnf: fnf!, fnh: fnh! });
-    }
-  }
-  return cov;
-}
-
+/** Exit 75 is no result: the PC's build queue was busy and the command has not run, so it is asked again. */
 export const bunExec: Exec = async (cmd, cwd) => {
-  const p = Bun.spawn(cmd, { cwd, stdout: "pipe", stderr: "pipe" });
-  const [out, err] = await Promise.all([new Response(p.stdout).text(), new Response(p.stderr).text()]);
-  return { code: await p.exited, out: out + err };
+  for (;;) {
+    const p = Bun.spawn(cmd, { cwd, stdout: "pipe", stderr: "pipe" });
+    const [out, err] = await Promise.all([new Response(p.stdout).text(), new Response(p.stderr).text()]);
+    const code = await p.exited;
+    if (code !== 75) return { code, out: out + err };
+  }
 };
+
+/** Is the browser there, and does it start? An update of the PC can leave one without a library it needs. */
+export const browserStarts = (p: string): boolean => existsSync(p) && Bun.spawnSync([p, "--version"]).exitCode === 0;
 
 export interface GateDeps {
   exec: Exec; root: string; log: (s: string) => void; read: (p: string) => Promise<string>;
@@ -121,7 +43,7 @@ export const INPUTS: Record<string, (f: string) => boolean> = {
   Shell: (f) => f.startsWith("tests/shell/") || shSources(f).length > 0,
   Kotlin: (f) => f.startsWith("apps/app/android/") || /^apps\/app\/pubspec\.(yaml|lock)$/.test(f),
 };
-const SELF = "scripts/coverage-gate.ts"; // a change of the gate runs each part again
+const SELF = ["scripts/coverage-gate.ts", "scripts/coverage-reports.ts"]; // a change of the gate runs each part again
 const DAY = 24 * 3600_000; // a pass counts for a day: the tools change too, and some tests read today's date
 
 /** The passes of this repo, one empty file each, named by the part and the hash of its files. */
@@ -137,7 +59,7 @@ export function passes(root: string, now = Date.now()): Passes {
   const key = (part: string) => {
     const h = createHash("sha256");
     for (const [f, mark] of files) {
-      if (f !== SELF && !INPUTS[part]!(f)) continue;
+      if (!SELF.includes(f) && !INPUTS[part]!(f)) continue;
       const at = join(root, f), st = statSync(at, { throwIfNoEntry: false });
       h.update(`${mark} ${f} ${st?.isFile() ? `${st.mode & 0o111} ${createHash("sha256").update(readFileSync(at)).digest("hex")}` : "none"}\n`);
     }
@@ -157,9 +79,9 @@ export function passes(root: string, now = Date.now()): Passes {
 }
 
 /** CHROME_EXECUTABLE, else the first real Chromium/Chrome binary found (a wrapper script may not start headless). */
-export function findChrome(env: Record<string, string | undefined>, exists: (p: string) => boolean): string {
-  const list = ["/usr/lib/chromium/chromium", "/opt/google/chrome/chrome", "/usr/bin/chromium", "/usr/bin/google-chrome-stable"];
-  return env.CHROME_EXECUTABLE ?? list.find(exists) ?? "google-chrome";
+export function findChrome(env: Record<string, string | undefined>, starts: (p: string) => boolean): string {
+  const list = ["/usr/lib/chromium/chromium", "/opt/google/chrome/chrome", "/usr/bin/chromium", "/usr/bin/google-chrome-stable", "/opt/helium-browser-bin/helium"];
+  return env.CHROME_EXECUTABLE ?? list.find(starts) ?? "google-chrome";
 }
 
 /** The lines of a failed run that name the failure; with none of them, its last 25 lines. */
@@ -186,7 +108,8 @@ async function dartGate(d: GateDeps): Promise<Gap[] | string> {
   const app = join(d.root, "apps", "app");
   const t = await d.exec(["flutter", "test", "--coverage"], app);
   if (t.code !== 0) return `flutter test failed:\n${t.out.split("\n").slice(-15).join("\n")}`;
-  const web = await d.exec(["env", `CHROME_EXECUTABLE=${d.chrome}`, "flutter", "test", "--platform", "chrome", "test/web"], app);
+  // Without DISPLAY: a headless Chrome still connects to X, and its first frame waited 92 s while X hung.
+  const web = await d.exec(["env", "-u", "DISPLAY", `CHROME_EXECUTABLE=${d.chrome}`, "flutter", "test", "--platform", "chrome", "test/web"], app);
   if (web.code !== 0) return `flutter test in Chrome (test/web) failed:\n${web.out.split("\n").slice(-15).join("\n")}`;
   const ls = await d.exec(["git", "ls-files"], app);
   const files = dartSources(ls.out).filter((f) => !WEB_ONLY.includes(f));
@@ -249,7 +172,7 @@ export async function run(argv: string[], d: GateDeps): Promise<number> {
 }
 
 export function realDeps(root = join(import.meta.dir, "..")): GateDeps {
-  return { exec: bunExec, root, log: console.log, read: (p) => readFile(p, "utf8"), chrome: findChrome(process.env, existsSync), passes: passes(root) };
+  return { exec: bunExec, root, log: console.log, read: (p) => readFile(p, "utf8"), chrome: findChrome(process.env, browserStarts), passes: passes(root) };
 }
 
 if (import.meta.main) process.exit(await run(process.argv.slice(2), realDeps()));

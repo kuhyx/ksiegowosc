@@ -86,6 +86,19 @@ describe("remind", () => {
     expect(r.spawned).toEqual([]);
   });
 
+  test("export, and remind with an old snapshot: the cost numbers are read since the firm's start", async () => {
+    const h = mkdtempSync(join(tmpdir(), "cli-costs-")), data = join(h, ".local/share/ksiegowosc/provider");
+    put(join(h, ".config/ksiegowosc"), "tax.json", { firmStart: "2027-01-01" }); // ahead of now: no month to ask KSeF for
+    writeFileSync(join(h, ".config/ksiegowosc/ksef-read-token"), `20261001-EC-0123456789-ABCDEF0123-AB|nip-1111111111|exp-20271210|${"a".repeat(64)}`);
+    const exportAll: CliDeps["exportAll"] = async (_c, out) => { for (const n of ["jpk_files.json", "pit_rows.json", "zus_rows.json"]) put(out, n, []); };
+    const over = { home: h, exportAll, client: fakeProvider(() => Response.json({})) };
+    expect((await cli(["export"], over, "2026-12-01T09:00:00Z")).out).toStartWith("KSeF cost numbers: 0");
+    expect((await cli(["remind", "0"], over, "2026-12-03T09:00:00Z")).out).toStartWith("KSeF cost numbers: 0");
+    const kept = readdirSync(data).map((d) => readFileSync(join(data, d, "ksef-costs.json"), "utf8"));
+    rmSync(h, { recursive: true, force: true });
+    expect(kept).toEqual(["[]", "[]"]);
+  });
+
   test("the KSeF read key ends within 14 days: the note says the day and how to make a new one", async () => {
     const h = mkdtempSync(join(tmpdir(), "cli-key-")), snap = join(h, ".local/share/ksiegowosc/provider/2026-12-02T08-00-00");
     put(join(h, ".config/ksiegowosc"), "tax.json", { firmStart: "2026-12-01" });
