@@ -49,21 +49,28 @@ class SmallSum extends StatelessWidget {
 }
 
 /// A sale's payment mark: paid, to pay or late; nothing for a cost.
-class PayPill extends StatelessWidget {
+class PayStatus extends StatelessWidget {
   const new(this.state, {super.key});
 
   final PayState state;
 
   @override
   Widget build(BuildContext context) {
-    final (String text, AppPillTone tone) = switch (state) {
-      PayState.paid => ('ZAPŁACONO', AppPillTone.success),
-      PayState.open => ('NIEZAPŁACONE', AppPillTone.warning),
-      PayState.late => ('ZALEGŁE', AppPillTone.danger),
-      PayState.unknown => ('', AppPillTone.info),
+    final (String text, AppTone tone) = switch (state) {
+      PayState.paid => ('ZAPŁACONO', AppTone.success),
+      PayState.open => ('NIEZAPŁACONE', AppTone.warning),
+      PayState.late => ('ZALEGŁE', AppTone.danger),
+      PayState.unknown => ('', AppTone.info),
     };
     if (text.isEmpty) return const SizedBox.shrink();
-    return AppPill(text, tone: tone);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: AppSpacing.xs,
+      children: [
+        AppDot(tone: tone),
+        Flexible(child: Text(text)),
+      ],
+    );
   }
 }
 

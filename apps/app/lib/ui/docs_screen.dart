@@ -211,7 +211,7 @@ class DocRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          PayPill(payState(d, today)),
+          PayStatus(payState(d, today)),
         ],
       ),
     );

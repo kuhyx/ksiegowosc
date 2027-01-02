@@ -225,17 +225,21 @@ class DueTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final u = urgency(row, today);
-    final (IconData icon, String mark, AppPillTone tone) = switch (u) {
-      Urgency.late => (Icons.error, 'zaległe', AppPillTone.danger),
-      Urgency.soon => (Icons.schedule, 'wkrótce', AppPillTone.warning),
-      Urgency.diff => (Icons.difference, 'różnica', AppPillTone.info),
-      Urgency.none => (Icons.event, 'termin', AppPillTone.neutral),
+    final (IconData icon, String mark, AppTone tone) = switch (u) {
+      Urgency.late => (Icons.error, 'zaległe', AppTone.danger),
+      Urgency.soon => (Icons.schedule, 'wkrótce', AppTone.warning),
+      Urgency.diff => (Icons.difference, 'różnica', AppTone.info),
+      Urgency.none => (Icons.event, 'termin', AppTone.neutral),
     };
     return AppCard(
       margin: const EdgeInsets.symmetric(vertical: AppSpacing.xs / 2),
       padding: EdgeInsets.zero,
       child: ListTile(
-        leading: AppPill.icon(icon, label: mark, tone: tone),
+        leading: Icon(
+          icon,
+          color: tone.iconColor(Theme.of(context).colorScheme),
+          semanticLabel: mark,
+        ),
         title: Text(dutyTitle(row.kind, row.period)),
         subtitle: Text(
           [

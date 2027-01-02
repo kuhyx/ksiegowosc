@@ -96,7 +96,7 @@ class _Item extends StatelessWidget {
             spacing: AppSpacing.sm,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              if (i.paid) const PayPill(PayState.paid),
+              if (i.paid) const PayStatus(PayState.paid),
               Text(i.amount == null ? 'nieznane' : pln(i.amount)),
             ],
           ),

@@ -313,12 +313,11 @@ class _InvoiceDraftScreenState extends State<InvoiceDraftScreen> {
             margin: const EdgeInsets.all(AppSpacing.xs),
             padding: EdgeInsets.zero,
             child: ListTile(
-              leading: AppPill.icon(
+              leading: Icon(
                 Icons.info,
-                label: 'KSeF',
-                tone: _ksef?.live ?? false
-                    ? AppPillTone.warning
-                    : AppPillTone.info,
+                color: (_ksef?.live ?? false ? AppTone.warning : AppTone.info)
+                    .iconColor(Theme.of(context).colorScheme),
+                semanticLabel: 'KSeF',
               ),
               title: Text(switch (_ksef?.live) {
                 true => 'PRAWDZIWY · ${_ksef!.since ?? '?'}',
@@ -405,10 +404,10 @@ class InvoiceScreen extends StatelessWidget {
                 ],
               ),
               trailing: doc.paid
-                  ? const AppPill.icon(
+                  ? Icon(
                       Icons.check,
-                      label: 'Zapłacono',
-                      tone: AppPillTone.success,
+                      color: context.statusColors.success,
+                      semanticLabel: 'Zapłacono',
                     )
                   : null,
             ),
