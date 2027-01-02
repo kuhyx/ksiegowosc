@@ -39,9 +39,9 @@ class KsiegowoscApp extends StatelessWidget {
             message: 'DEBUG',
             location: BannerLocation.topEnd,
             color: Colors.red,
-            child: child,
+            child: ClearFocus(child: child!),
           )
-        : null,
+        : ClearFocus.builder,
     home: AuthGate(api: api, passkeys: passkeys, push: push, demo: demo),
   );
 }
