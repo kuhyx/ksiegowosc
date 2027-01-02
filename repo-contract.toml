@@ -21,6 +21,8 @@ content = [
   "apps/server/src/leave-guides.ts",
   "apps/server/src/pit36-guide.ts",
   "apps/server/src/ryczalt-guide.ts",
+  "apps/server/src/rate-guide.ts",
+  "apps/server/src/form-change.ts",
   "apps/server/src/mbank-form-pages.ts",
   "apps/server/src/demo-data.ts",
   "apps/app/lib/phone_calendar.dart",

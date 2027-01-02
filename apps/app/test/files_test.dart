@@ -380,8 +380,17 @@ void saving() {
     });
     expect(platformFileSaver().supported, isTrue);
     final f = FirmFile.fromJson(file('firma', '2026-10/upo.xml'));
-    final line = await native.PlatformFileSaver(downloads: tmp)
-        .save(f, (p) async => [1, 2, 3]);
+    final asked = <List<String>>[];
+    final saver = native.PlatformFileSaver(
+      run: (program, args) async {
+        asked.add([program, ...args]);
+        return ProcessResult(1, 0, '${tmp.path}\n', '');
+      },
+    );
+    final line = await saver.save(f, (p) async => [1, 2, 3]);
+    expect(asked, [
+      ['xdg-user-dir', 'DOWNLOAD'],
+    ]);
     expect(line, 'Zapisano: ${tmp.path}/2026-10_upo.xml');
     expect(File('${tmp.path}/2026-10_upo.xml').readAsBytesSync(), [1, 2, 3]);
   });

@@ -142,7 +142,7 @@ class _SignInScreenState extends State<SignInScreen> {
               decoration: InputDecoration(
                 labelText: 'Kod',
                 hintText: 'ABCD-EFGH',
-                errorText: _short ? 'Kod ma 8 znaków' : null,
+                errorText: _short ? 'Niepełny' : null,
               ),
               onChanged: (_) => setState(() => _short = false),
               onSubmitted: _busy ? null : (_) => _useCode(),

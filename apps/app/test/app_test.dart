@@ -291,7 +291,7 @@ void main() {
     await t.enterText(find.byType(TextField), '2137');
     await t.tap(find.text('Dodaj'));
     await t.pumpAndSettle();
-    expect(find.text('Kod ma 8 znaków'), findsOneWidget);
+    expect(find.text('Niepełny'), findsOneWidget);
     expect(s.posts, isNot(contains('/api/auth/register/options')));
     await t.enterText(find.byType(TextField), 'abcd-efgh');
     await t.pump();
@@ -302,18 +302,18 @@ void main() {
     await expectWcagAaa(t);
   });
 
-  testWidgets('no passkey on the PC yet: no dead key, the way to add one', (
+  testWidgets('no passkey here yet: no dead key, the way to add one', (
     t,
   ) async {
-    await t.pumpWidget(
+    Future<void> open(String host) => t.pumpWidget(
       MaterialApp(
         theme: buildDarkTheme(),
         home: SignInScreen(
-          status: const AuthStatus(
+          status: AuthStatus(
             signedIn: false,
             passkeys: 0,
             canAddFirst: false,
-            host: 'localhost',
+            host: host,
           ),
           api: Api(
             Uri.parse('http://localhost:8787'),
@@ -324,12 +324,19 @@ void main() {
         ),
       ),
     );
+    await open('localhost');
     await t.pumpAndSettle();
     expect(find.text('Zaloguj'), findsNothing);
     expect(find.text('Telefon'), findsOneWidget);
     expect(find.byIcon(Icons.add_to_home_screen), findsOneWidget);
     final add = find.widgetWithText(OutlinedButton, 'Dodaj');
     expect(t.widget<OutlinedButton>(add).enabled, isTrue);
+    await expectWcagAaa(t);
+    // Away from the PC, any device that is signed in can give the code.
+    await open('books.example.test');
+    await t.pumpAndSettle();
+    expect(find.text('Telefon'), findsNothing);
+    expect(find.text('Zalogowane'), findsOneWidget);
     await expectWcagAaa(t);
   });
 

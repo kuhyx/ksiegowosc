@@ -18,7 +18,7 @@ function sentStep(d: YearEndData, next: number, due: IsoDate, c: FormChange): St
   return {
     title: `Forma w ${next}`, state: c.told ? "done" : read ? "todo" : "info", ...(read ? { due } : {}),
     lines: [`Wniosek o ryczałt od 1 stycznia ${next} wysłany ${plDate(c.filed)}.`, now],
-    copies: [{ label: "Mail do biura", value: mail.text }], links: [{ label: "CEIDG", url: CEIDG_CHANGE }],
+    copies: [{ label: "Mail", value: mail.text }], links: [{ label: "CEIDG", url: CEIDG_CHANGE }],
     ...(read ? { action: { label: "Przyjęty", path: ACCEPTED } } : {}),
   };
 }

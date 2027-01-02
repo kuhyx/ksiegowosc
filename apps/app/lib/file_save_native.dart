@@ -9,10 +9,10 @@ import 'package:ksiegowosc_app/on_pc.dart';
 /// Dokumenty. Linux: Downloads, where a browser would put it. A file of the
 /// same name is written over.
 class PlatformFileSaver implements FileSaver {
-  /// [downloads] stands in for the PC's folder (tests).
-  new({this.downloads});
+  /// [run] stands in for the PC's programs (tests).
+  new({this.run = Process.run});
 
-  final Directory? downloads;
+  final Future<ProcessResult> Function(String, List<String>) run;
 
   static const _channel = MethodChannel('ksiegowosc/backup');
 
@@ -36,8 +36,7 @@ class PlatformFileSaver implements FileSaver {
 
   /// The folder the desktop names, which may have any name or place.
   Future<Directory> _downloads() async {
-    if (downloads case final d?) return d;
-    final said = await Process.run('xdg-user-dir', const ['DOWNLOAD']);
+    final said = await run('xdg-user-dir', const ['DOWNLOAD']);
     return Directory('${said.stdout}'.trim());
   }
 }

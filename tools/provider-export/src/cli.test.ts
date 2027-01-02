@@ -211,6 +211,7 @@ test("the real defaults: the home's key file for the client, console, clock, PAT
     expect(d.now()).toBeInstanceOf(Date);
     expect(d.which("no-such-program-ksiegowosc")).toBeNull();
     expect(d.spawn(["true"]).exitCode).toBe(0);
+    expect(d.tasks()).toBeUndefined(); // no Tasks app in this home
     expect(existsSync(join(d.repo, "tools/provider-export/src/cli.ts"))).toBe(true);
     const realFetch = globalThis.fetch;
     globalThis.fetch = (async () => new Response("stubbed")) as unknown as typeof fetch;

@@ -188,7 +188,7 @@ class _WebScreenState extends State<WebScreen> {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (_progress > 0 && _progress < 100)
-          LinearProgressIndicator(value: _progress / 100, minHeight: 2),
+          LinearProgressIndicator(value: _progress / 100),
         Row(
           children: [
             IconButton(
